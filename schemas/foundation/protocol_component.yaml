@@ -1,7 +1,7 @@
 id: https://w3id.org/mim/schemas/foundation/protocol_component
 name: mim_foundation_protocol_component
 title: MIM protocol component
-description: Abstract protocol component.
+description: Protocol component.
 version: 1.0.0
 license: https://creativecommons.org/licenses/by/4.0/
 
@@ -34,7 +34,6 @@ classes:
       - MIMDescribedMixin
       - MIMVersionedMixin
       - MIMCommentedMixin
-    abstract: true
     extra_slots:
       allowed: true
     attributes:
@@ -48,8 +47,8 @@ enums:
     description: Type of protocol component.
     permissible_values:
       MIMReagentComponent:
-          description: Reagent component used in a protocol.
+        description: Reagent component used in a protocol.
       MIMHardwareComponent:
-          description: Hardware component used in a protocol.
+        description: Hardware component used in a protocol.
       MIMSoftwareComponent:
-          description: Software component used in a protocol.
+        description: Software component used in a protocol.
