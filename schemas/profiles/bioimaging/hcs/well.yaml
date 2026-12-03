@@ -57,10 +57,12 @@ classes:
         description: Numerical column identifier (e.g., 1..24).
         range: integer
         slot_uri: mim:Well_column_coordinate
+        minimum_value: 1
       well_number:
         description: Sequential 1-based well index across the plate.
         range: integer
         slot_uri: mim:Well_well_number
+        minimum_value: 1
       well_role:
         description: Experimental role of the well (e.g., sample, positive control, negative control, vehicle control,
           blank).
@@ -80,10 +82,9 @@ classes:
         slot_uri: mim:Well_field_layout_pattern
       sample_reference:
         description: Reference to the biological sample/cell line seeded in this well (foundation MIMSample).
-        range: uriorcurie
+        range: MIMSample
         slot_uri: mim:Well_sample_reference
-        annotations:
-          referenced_class: MIMSample
+        inlined: false
       treatments:
         description: Experimental interventions/perturbations applied to this well (extending foundation MIMTreatment).
         range: MIMScreenTreatment
