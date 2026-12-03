@@ -12,16 +12,16 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- common
-- ontology_term
-- study_design
-- assay
-- publication
-- funding
-- license
-- agent
-- external_reference
+  - linkml:types
+  - common
+  - ontology_term
+  - study_design
+  - assay
+  - publication
+  - funding
+  - license
+  - agent
+  - external_reference
 default_prefix: mim
 default_range: string
 
@@ -40,10 +40,11 @@ classes:
     annotations:
       alignment_status: JERM_ALIGNED_WITH_MIM_EXTENSIONS
     mixins:
-    - MIMIdentifiedMixin
-    - MIMNamedMixin
-    - MIMDescribedMixin
-    - MIMProvenanceMixin
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
+      - MIMCommentedMixin
+      - MIMProvenanceMixin
     extra_slots:
       allowed: true
     attributes:
