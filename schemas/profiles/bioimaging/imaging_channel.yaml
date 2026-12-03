@@ -12,10 +12,11 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- ../../foundation/common
-- ../../foundation/ontology_term
-- ../../foundation/external_reference
+  - linkml:types
+  - ../../foundation/common
+  - ../../foundation/ontology_term
+  - ../../foundation/external_reference
+  - ../../foundation/quantity_value
 default_prefix: mim
 default_range: string
 
@@ -35,9 +36,9 @@ classes:
     annotations:
       alignment_status: REMBI_MIHCSME_ALIGNED
     mixins:
-    - MIMIdentifiedMixin
-    - MIMNamedMixin
-    - MIMCommentedMixin
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMCommentedMixin
     extra_slots:
       allowed: true
     attributes:
