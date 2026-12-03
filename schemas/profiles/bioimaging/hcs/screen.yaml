@@ -33,19 +33,42 @@ annotations:
   module_name: screen
   profile: bioimaging/hcs
 
-classes:
-  MIMScreeningLibrary:
+MIMScreeningLibrary:
     description: Reusable screening library metadata shared by one or more screens.
     annotations:
       alignment_status: MIHCSME_ALIGNED
     mixins:
     - MIMIdentifiedMixin
     - MIMNamedMixin
+    - MIMDescribedMixin
+    - MIMVersionedMixin
     - MIMCommentedMixin
     extra_slots:
       allowed: true
-    attributes: {}
-  MIMScreen:
+    attributes:
+      library_type:
+        description: Perturbation library modality or type (e.g., siRNA library, compound library).
+        range: MIMOntologyTerm
+        slot_uri: mim:ScreeningLibrary_library_type
+      manufacturer:
+        description: Commercial vendor or provider of the screening library (e.g., Ambion).
+        range: string
+        slot_uri: mim:ScreeningLibrary_manufacturer
+      experimental_conditions:
+        description: Special growth or environmental conditions applied to cells with this library.
+        range: string
+        slot_uri: mim:ScreeningLibrary_experimental_conditions
+      quality_control_description:
+        description: Summary of quality control measures applied to the screening library.
+        range: string
+        slot_uri: mim:ScreeningLibrary_quality_control_description
+      library_file:
+        description: Reference to the MIMDataFile describing the library manifest/annotation file.
+        range: MIMDataFile
+        slot_uri: mim:ScreeningLibrary_library_file
+        inlined: true
+
+MIMScreen:
     description: High-content screening assay extending foundation MIMAssay (inheriting title, description, assay_type
       [EFO], technology_type [FBbi], processes, samples, study_reference, external_references, contributors, and
       license).
@@ -84,6 +107,7 @@ classes:
         description: Reference to reusable screening-library metadata.
         range: MIMScreeningLibrary
         slot_uri: mim:Screen_library
+        inlined: false
       plates:
         description: Microplates belonging to this high-content screen.
         range: MIMPlate
