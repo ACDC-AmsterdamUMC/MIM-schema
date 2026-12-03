@@ -12,10 +12,11 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- ../../foundation/process
-- ../../foundation/ontology_term
-- imaging_instrument
+  - linkml:types
+  - ../../foundation/process
+  - ../../foundation/ontology_term
+  - ../../foundation/quantity_value
+  - imaging_instrument
 default_prefix: mim
 default_range: string
 
@@ -47,6 +48,7 @@ classes:
         description: Microscope hardware configuration used during image acquisition.
         range: MIMImagingInstrument
         slot_uri: mim:ImageAcquisition_instrument
+        inlined: false
       time_interval:
         description: Optional interval between sequential timepoints for time-lapse acquisition.
         range: MIMQuantityValue
