@@ -12,9 +12,8 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- common
-- ontology_term
+  - linkml:types
+  - common
 default_prefix: mim
 default_range: string
 
@@ -29,8 +28,6 @@ annotations:
 
 classes:
   MIMValue:
-    mixins:
-    - MIMIdentifiedMixin
     abstract: true
     extra_slots:
       allowed: true
@@ -44,7 +41,7 @@ classes:
 enums:
   MIMValueTypeEnum:
     permissible_values:
-      MIMQuantityValue:
-      MIMCategoricalValue:
-      MIMDateValue:
-      MIMTextValue:
+      MIMQuantityValue: {}
+      MIMCategoricalValue: {}
+      MIMDateValue: {}
+      MIMTextValue: {}
