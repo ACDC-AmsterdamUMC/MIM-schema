@@ -12,9 +12,9 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- common
-- ontology_term
+  - linkml:types
+  - common
+  - ontology_term
 default_prefix: mim
 default_range: string
 
@@ -28,11 +28,21 @@ annotations:
   profile: foundation
 
 classes:
+  MIMExternallyReferencedMixin:
+    mixin: true
+    attributes:
+      external_references:
+        description: Typed external database or repository cross-references.
+        range: MIMExternalReference
+        slot_uri: mim:ExternallyReferencedMixin_external_references
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
   MIMExternalReference:
     mixins:
-    - MIMIdentifiedMixin
-    - MIMNamedMixin
-    - MIMDescribedMixin
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
     extra_slots:
       allowed: true
     attributes:
