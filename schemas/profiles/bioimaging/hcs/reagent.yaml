@@ -114,7 +114,7 @@ classes:
       reagent:
         range: MIMScreeningReagent
     extra_slots:
-      allowed: true
+      allowed: false
     attributes:
       solvent_vehicle:
         description: Solvent or vehicle medium and final concentration used for reagent delivery (e.g., 0.2% v/v
