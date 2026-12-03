@@ -5,13 +5,11 @@ description: MIHCSME-aligned well coordinates, control roles, and links to found
   MIMScreenTreatment.
 version: 1.0.0
 license: https://creativecommons.org/licenses/by/4.0/
-
 prefixes:
   linkml: https://w3id.org/linkml/
   mim: https://w3id.org/mim/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
-
 imports:
 - linkml:types
 - ../../../foundation/common
@@ -24,7 +22,6 @@ imports:
 - reagent
 default_prefix: mim
 default_range: string
-
 created_by: orcid:0000-0002-4904-3269
 annotations:
   created_by_name: Tooba Abbassi-Daloii
@@ -33,7 +30,6 @@ annotations:
   semantic_basis: MIHCSME
   module_name: well
   profile: bioimaging/hcs
-
 classes:
   MIMWell:
     description: Single microplate well record linking spatial coordinates and control roles to foundation samples,
@@ -45,7 +41,7 @@ classes:
     - MIMNamedMixin
     - MIMCommentedMixin
     extra_slots:
-      allowed: true
+      allowed: false
     attributes:
       well_address:
         description: Combined alphanumeric well coordinate (e.g., A01, K09, B02).
@@ -100,6 +96,7 @@ classes:
         range: MIMDataFile
         slot_uri: mim:Well_image_files
         multivalued: true
+        inlined: false
       external_references:
         description: External repository identifiers for the well (e.g., IDR Well ID).
         range: MIMExternalReference
