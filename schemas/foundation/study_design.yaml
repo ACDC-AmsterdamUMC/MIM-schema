@@ -32,10 +32,11 @@ annotations:
 classes:
   MIMStudyDesign:
     mixins:
-    - MIMIdentifiedMixin
-    - MIMNamedMixin
-    - MIMDescribedMixin
-    - MIMProvenanceMixin
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
+      - MIMCommentedMixin
+      - MIMProvenanceMixin
     extra_slots:
       allowed: true
     attributes:
