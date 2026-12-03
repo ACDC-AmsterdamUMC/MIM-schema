@@ -12,10 +12,10 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- common
-- parameter_specification
-- value
+  - linkml:types
+  - common
+  - parameter_specification
+  - value
 default_prefix: mim
 default_range: string
 
@@ -30,8 +30,6 @@ annotations:
 
 classes:
   MIMParameterValue:
-    mixins:
-    - MIMIdentifiedMixin
     extra_slots:
       allowed: true
     attributes:
@@ -39,6 +37,7 @@ classes:
         range: MIMParameterSpecification
         slot_uri: mim:ParameterValue_specification
         required: true
+        inlined: false
       assigned_value:
         range: MIMValue
         slot_uri: mim:ParameterValue_assigned_value
