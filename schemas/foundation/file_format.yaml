@@ -10,11 +10,11 @@ prefixes:
   mim: https://w3id.org/mim/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
-  
+
 imports:
-- linkml:types
-- common
-- ontology_term
+  - linkml:types
+  - common
+  - ontology_term
 default_prefix: mim
 default_range: string
 
@@ -33,9 +33,9 @@ classes:
     annotations:
       alignment_status: JERM_ALIGNED_WITH_MIM_EXTENSIONS
     mixins:
-    - MIMIdentifiedMixin
-    - MIMNamedMixin
-    - MIMDescribedMixin
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
     extra_slots:
       allowed: true
     attributes:
@@ -49,3 +49,4 @@ classes:
       format_term:
         range: MIMOntologyTerm
         slot_uri: mim:FileFormat_format_term
+        inlined: true
