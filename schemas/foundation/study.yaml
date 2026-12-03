@@ -67,6 +67,8 @@ classes:
         range: MIMAssay
         slot_uri: mim:Study_assays
         multivalued: true
+        inlined: true
+        inlined_as_list: true
       publications:
         range: MIMPublication
         slot_uri: mim:Study_publications
@@ -85,9 +87,11 @@ classes:
       contributors:
         range: MIMAgent
         slot_uri: mim:Study_contributors
-        inlined: true
+        inlined: false
         multivalued: true
       external_references:
         range: MIMExternalReference
         slot_uri: mim:Study_external_references
         multivalued: true
+        inlined: true
+        inlined_as_list: true
