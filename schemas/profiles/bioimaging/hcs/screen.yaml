@@ -33,7 +33,8 @@ annotations:
   module_name: screen
   profile: bioimaging/hcs
 
-MIMScreeningLibrary:
+classes:
+  MIMScreeningLibrary:
     description: Reusable screening library metadata shared by one or more screens.
     annotations:
       alignment_status: MIHCSME_ALIGNED
@@ -68,7 +69,7 @@ MIMScreeningLibrary:
         slot_uri: mim:ScreeningLibrary_library_file
         inlined: true
 
-MIMScreen:
+  MIMScreen:
     description: High-content screening assay extending foundation MIMAssay (inheriting title, description, assay_type
       [EFO], technology_type [FBbi], processes, samples, study_reference, external_references, contributors, and
       license).
