@@ -49,5 +49,5 @@ classes:
       contributors:
         range: MIMAgent
         slot_uri: mim:StudyDesign_contributors
-        inlined: true
+        inlined: false
         multivalued: true
