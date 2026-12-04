@@ -13,7 +13,6 @@ prefixes:
 
 imports:
   - linkml:types
-  - common
   - sample_characteristic_definition
   - value
 default_prefix: mim
