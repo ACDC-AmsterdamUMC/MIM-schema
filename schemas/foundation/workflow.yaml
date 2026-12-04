@@ -36,6 +36,8 @@ classes:
     extra_slots:
       allowed: true
     attributes:
-      workflow_file:
+      file:
         range: MIMDataFile
-        slot_uri: mim:Workflow_workflow_file
+        slot_uri: mim:Workflow_file
+        description: Data file containing the executable or declarative workflow definition.
+        inlined: false
