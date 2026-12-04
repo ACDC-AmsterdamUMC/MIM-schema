@@ -39,3 +39,4 @@ classes:
       file:
         range: MIMDataFile
         slot_uri: mim:Presentation_file
+        inlined: false
