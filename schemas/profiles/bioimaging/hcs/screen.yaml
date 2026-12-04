@@ -12,15 +12,13 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- ../../../foundation/assay
-- ../../../foundation/data_file
-- ../../../foundation/file_format
-- ../../../foundation/ontology_term
-- ../../../foundation/external_reference
-- ../../../foundation/protocol
-- plate
-- reagent
+  - linkml:types
+  - ../../../foundation/assay
+  - ../../../foundation/data_file
+  - ../../../foundation/ontology_term
+  - ../../../foundation/external_reference
+  - plate
+  - reagent
 default_prefix: mim
 default_range: string
 
@@ -39,11 +37,11 @@ classes:
     annotations:
       alignment_status: MIHCSME_ALIGNED
     mixins:
-    - MIMIdentifiedMixin
-    - MIMNamedMixin
-    - MIMDescribedMixin
-    - MIMVersionedMixin
-    - MIMCommentedMixin
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
+      - MIMVersionedMixin
+      - MIMCommentedMixin
     extra_slots:
       allowed: true
     attributes:
@@ -51,6 +49,7 @@ classes:
         description: Perturbation library modality or type (e.g., siRNA library, compound library).
         range: MIMOntologyTerm
         slot_uri: mim:ScreeningLibrary_library_type
+        inlined: true
       manufacturer:
         description: Commercial vendor or provider of the screening library (e.g., Ambion).
         range: string
@@ -64,10 +63,11 @@ classes:
         range: string
         slot_uri: mim:ScreeningLibrary_quality_control_description
       library_file:
-        description: Reference to the MIMDataFile describing the library manifest/annotation file.
+        description: Reference to the MIMDataFile in package data_files describing the library manifest/annotation
+          file.
         range: MIMDataFile
         slot_uri: mim:ScreeningLibrary_library_file
-        inlined: true
+        inlined: false
 
   MIMScreen:
     description: High-content screening assay extending foundation MIMAssay (inheriting title, description, assay_type
@@ -84,6 +84,7 @@ classes:
           screen).
         range: MIMOntologyTerm
         slot_uri: mim:Screen_screen_stage
+        inlined: true
       declared_number_of_biological_replicates:
         description: Declared number of biological replicates in the complete screen.
         range: integer
