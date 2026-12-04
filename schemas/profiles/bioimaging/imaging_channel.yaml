@@ -57,6 +57,7 @@ classes:
           mCherryFP, propidium iodide).
         range: MIMOntologyTerm
         slot_uri: mim:ImagingChannel_visualization_method
+        inlined: true
       visualized_entity:
         description: Biological structure, macromolecule, or gene/protein visualized in this channel (e.g., DNA,
           DDIT3, LMNA, TNFAIP3).
