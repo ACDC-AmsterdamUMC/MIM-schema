@@ -13,13 +13,13 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- ../../../foundation/reagent_component
-- ../../../foundation/treatment
-- ../../../foundation/common
-- ../../../foundation/ontology_term
-- ../../../foundation/quantity_value
-- ../../../foundation/external_reference
+  - linkml:types
+  - ../../../foundation/reagent_component
+  - ../../../foundation/treatment
+  - ../../../foundation/common
+  - ../../../foundation/ontology_term
+  - ../../../foundation/quantity_value
+  - ../../../foundation/external_reference
 default_prefix: mim
 default_range: string
 
@@ -49,6 +49,7 @@ classes:
         description: Perturbation modality (e.g., small_molecule, siRNA, shRNA, gRNA_CRISPR, antibody).
         range: MIMOntologyTerm
         slot_uri: mim:ScreeningReagent_reagent_modality
+        inlined: true
       sirna_pool_type:
         description: Nucleic acid reagent pooling configuration (e.g., smartpool, single).
         range: string
@@ -113,8 +114,9 @@ classes:
     slot_usage:
       reagent:
         range: MIMScreeningReagent
+        inlined: false
     extra_slots:
-      allowed: false
+      allowed: true
     attributes:
       solvent_vehicle:
         description: Solvent or vehicle medium and final concentration used for reagent delivery (e.g., 0.2% v/v
