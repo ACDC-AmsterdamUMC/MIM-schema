@@ -12,10 +12,9 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- common
-- ontology_term
-- strain
+  - linkml:types
+  - common
+  - ontology_term
 default_prefix: mim
 default_range: string
 
@@ -34,9 +33,9 @@ classes:
     annotations:
       alignment_status: JERM_ALIGNED_WITH_MIM_EXTENSIONS
     mixins:
-    - MIMIdentifiedMixin
-    - MIMNamedMixin
-    - MIMDescribedMixin
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
     extra_slots:
       allowed: true
     attributes:
@@ -44,8 +43,4 @@ classes:
         description: Ontology-backed taxonomic concept for the organism.
         range: MIMOntologyTerm
         slot_uri: mim:Organism_taxon
-      strains:
-        description: Strains associated with the organism, when applicable.
-        range: MIMStrain
-        slot_uri: mim:Organism_strains
-        multivalued: true
+        inlined: true
