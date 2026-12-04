@@ -61,9 +61,11 @@ classes:
       study_type:
         range: MIMOntologyTerm
         slot_uri: mim:Study_study_type
+        inlined: true
       design:
         range: MIMStudyDesign
         slot_uri: mim:Study_design
+        inlined: true
       assays:
         range: MIMAssay
         slot_uri: mim:Study_assays
