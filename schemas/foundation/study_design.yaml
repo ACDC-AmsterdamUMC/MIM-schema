@@ -12,11 +12,11 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- common
-- ontology_term
-- factor
-- agent
+  - linkml:types
+  - common
+  - ontology_term
+  - factor
+  - agent
 default_prefix: mim
 default_range: string
 
@@ -43,6 +43,7 @@ classes:
       design_type:
         range: MIMOntologyTerm
         slot_uri: mim:StudyDesign_design_type
+        inlined: true
       factors:
         range: MIMFactor
         slot_uri: mim:StudyDesign_factors
