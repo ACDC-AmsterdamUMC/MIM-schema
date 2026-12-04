@@ -8,12 +8,15 @@ license: https://creativecommons.org/licenses/by/4.0/
 prefixes:
   linkml: https://w3id.org/linkml/
   mim: https://w3id.org/mim/
+  jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- ../../foundation/data_file
-- imaging_channel
+  - linkml:types
+  - ../../foundation/data_file
+  - ../../foundation/quantity_value
+  - imaging_channel
+  - image_acquisition
 default_prefix: mim
 default_range: string
 
@@ -28,7 +31,10 @@ annotations:
 
 classes:
   MIMImageData:
-    description: Microscopy image data file with encoded image dimensions and ordered channel descriptions.
+    description: Microscopy image data file with encoded image dimensions, physical voxel/pixel spacing, and ordered
+      channel descriptions.
+    annotations:
+      alignment_status: REMBI_MIHCSME_ALIGNED
     is_a: MIMDataFile
     extra_slots:
       allowed: true
@@ -58,6 +64,26 @@ classes:
         range: integer
         minimum_value: 1
         slot_uri: mim:ImageData_size_t
+      pixel_size_x:
+        description: Calibrated physical pixel spacing along the X axis with unit (e.g., 0.325 um).
+        range: MIMQuantityValue
+        slot_uri: mim:ImageData_pixel_size_x
+        inlined: true
+      pixel_size_y:
+        description: Calibrated physical pixel spacing along the Y axis with unit (e.g., 0.325 um).
+        range: MIMQuantityValue
+        slot_uri: mim:ImageData_pixel_size_y
+        inlined: true
+      pixel_size_z:
+        description: Calibrated physical Z-step spacing between planes with unit (e.g., 1.0 um).
+        range: MIMQuantityValue
+        slot_uri: mim:ImageData_pixel_size_z
+        inlined: true
+      acquisition:
+        description: Reference to the MIMImageAcquisition process that generated this image file.
+        range: MIMImageAcquisition
+        slot_uri: mim:ImageData_acquisition
+        inlined: false
       channels:
         description: Ordered channel descriptions corresponding to the encoded channel dimension.
         range: MIMImagingChannel
