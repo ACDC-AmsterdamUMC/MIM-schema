@@ -12,11 +12,10 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- ../../foundation/hardware_component
-- ../../foundation/ontology_term
-- ../../foundation/external_reference
-- ../../foundation/quantity_value
+  - linkml:types
+  - ../../foundation/hardware_component
+  - ../../foundation/ontology_term
+  - ../../foundation/external_reference
 default_prefix: mim
 default_range: string
 
@@ -38,7 +37,7 @@ classes:
     is_a: MIMHardwareComponent
     slot_usage:
       component_type:
-        equals_string: MIMHardwareComponent
+        equals_string: MIMImagingInstrument
     extra_slots:
       allowed: true
     attributes:
@@ -47,6 +46,7 @@ classes:
           microscope).
         range: MIMOntologyTerm
         slot_uri: mim:ImagingInstrument_microscope_type
+        inlined: true
       micrometa_reference:
         description: Resolvable reference to a Micro-Meta App hardware configuration file or instrument record.
         range: MIMExternalReference
@@ -64,7 +64,9 @@ classes:
         description: Optical immersion medium used with the objective lens (e.g., air, water, immersion oil).
         range: MIMOntologyTerm
         slot_uri: mim:ImagingInstrument_immersion_medium
+        inlined: true
       detector_type:
         description: Detector or camera sensor type (e.g., sCMOS, CCD, PMT, GaAsP).
         range: MIMOntologyTerm
         slot_uri: mim:ImagingInstrument_detector_type
+        inlined: true
