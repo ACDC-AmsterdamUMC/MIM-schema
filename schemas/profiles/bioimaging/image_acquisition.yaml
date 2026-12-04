@@ -36,6 +36,9 @@ classes:
     annotations:
       alignment_status: REMBI_MIHCSME_ALIGNED
     is_a: MIMProcess
+    slot_usage:
+      process_type:
+        equals_string: MIMImageAcquisition
     extra_slots:
       allowed: true
     attributes:
@@ -44,6 +47,7 @@ classes:
           microscopy, fluorescence microscopy).
         range: MIMOntologyTerm
         slot_uri: mim:ImageAcquisition_imaging_method
+        inlined: true
       instrument:
         description: Microscope hardware configuration used during image acquisition.
         range: MIMImagingInstrument
