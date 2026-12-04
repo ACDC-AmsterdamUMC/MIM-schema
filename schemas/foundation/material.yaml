@@ -12,9 +12,9 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- common
-- ontology_term
+  - linkml:types
+  - common
+  - ontology_term
 default_prefix: mim
 default_range: string
 
@@ -33,10 +33,10 @@ classes:
     annotations:
       alignment_status: JERM_ALIGNED_WITH_MIM_EXTENSIONS
     mixins:
-    - MIMIdentifiedMixin
-    - MIMNamedMixin
-    - MIMDescribedMixin
-    - MIMProvenanceMixin
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
+      - MIMProvenanceMixin
     abstract: true
     extra_slots:
       allowed: true
@@ -44,3 +44,4 @@ classes:
       material_type:
         range: MIMOntologyTerm
         slot_uri: mim:Material_material_type
+        inlined: true
