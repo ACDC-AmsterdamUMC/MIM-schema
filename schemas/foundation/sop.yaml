@@ -12,10 +12,10 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- protocol
-- file_format
-- factor
+  - linkml:types
+  - protocol
+  - factor
+  - data_file
 default_prefix: mim
 default_range: string
 
@@ -40,12 +40,6 @@ classes:
     extra_slots:
       allowed: true
     attributes:
-      format:
-        range: MIMFileFormat
-        slot_uri: jerm:hasFormat
-        annotations:
-          jerm_range: jerm:SOP_file_format
-          mim_range_adaptation: MIMFileFormat
       factors_studied:
         range: MIMFactor
         slot_uri: jerm:hasPart
@@ -53,3 +47,9 @@ classes:
         annotations:
           jerm_range: jerm:Factors_studied
           mim_range_adaptation: MIMFactor
+      file:
+        description: Data file containing the standard operating procedure. File format is recorded on the referenced
+          MIMDataFile.
+        range: MIMDataFile
+        slot_uri: mim:SOP_file
+        inlined: false
