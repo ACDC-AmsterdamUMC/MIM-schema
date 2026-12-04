@@ -44,6 +44,7 @@ classes:
       protocol_type:
         range: MIMOntologyTerm
         slot_uri: mim:Protocol_protocol_type
+        inlined: true
       components:
         range: MIMProtocolComponent
         slot_uri: mim:Protocol_components
