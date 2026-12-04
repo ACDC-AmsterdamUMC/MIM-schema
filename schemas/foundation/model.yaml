@@ -12,10 +12,10 @@ prefixes:
   orcid: https://orcid.org/
 
 imports:
-- linkml:types
-- asset
-- file_format
-- data_file
+  - linkml:types
+  - asset
+  - file_format
+  - data_file
 default_prefix: mim
 default_range: string
 
@@ -43,6 +43,7 @@ classes:
       model_format:
         range: MIMFileFormat
         slot_uri: jerm:hasFormat
+        inlined: true
         annotations:
           jerm_range: jerm:Model_format
           mim_range_adaptation: MIMFileFormat
