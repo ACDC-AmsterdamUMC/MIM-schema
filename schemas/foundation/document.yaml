@@ -10,7 +10,7 @@ prefixes:
   mim: https://w3id.org/mim/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
-  
+
 imports:
 - linkml:types
 - asset
@@ -39,3 +39,4 @@ classes:
       file:
         range: MIMDataFile
         slot_uri: mim:Document_file
+        inlined: false
