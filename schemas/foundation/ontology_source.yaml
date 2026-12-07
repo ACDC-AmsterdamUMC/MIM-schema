@@ -43,7 +43,6 @@ classes:
         description: Release date of the ontology or controlled vocabulary.
         range: date
         slot_uri: mim:OntologySource_release_date
-
       homepage:
         description: Homepage of the ontology or controlled vocabulary.
         range: uri
