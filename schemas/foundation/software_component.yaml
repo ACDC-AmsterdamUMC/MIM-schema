@@ -35,7 +35,7 @@ classes:
     extra_slots:
       allowed: true
     attributes:
-      developer:
+      developer: #TODO: This is a string for now, but should be an Agent in the future
         range: string
         slot_uri: mim:SoftwareComponent_developer
       repository_url:
