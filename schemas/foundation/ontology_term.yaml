@@ -44,7 +44,6 @@ classes:
         range: string
         slot_uri: mim:OntologyTerm_label
         required: true
-
       source:
         description: Ontology or controlled vocabulary that defines the concept.
         range: MIMOntologySource
