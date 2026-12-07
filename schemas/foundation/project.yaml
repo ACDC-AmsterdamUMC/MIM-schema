@@ -40,6 +40,7 @@ classes:
     - MIMNamedMixin
     - MIMDescribedMixin
     - MIMProvenanceMixin
+    - MIMSeekIDMixin
     extra_slots:
       allowed: true
     attributes:
@@ -55,14 +56,13 @@ classes:
         range: MIMInvestigation
         slot_uri: mim:Project_investigations
         multivalued: true
+        inlined: true
+        inlined_as_list: true
       funding:
         range: MIMFunding
         slot_uri: mim:Project_funding
         multivalued: true
-      seek_id:
-        range: uri
-        slot_uri: jerm:seekID
       web_link:
+        description: Web link for the project.
         range: uri
         slot_uri: jerm:webLink
-      
