@@ -35,6 +35,6 @@ classes:
     extra_slots:
       allowed: true
     attributes:
-      license_url:
+      url:
         range: uri
-        slot_uri: mim:License_license_url
+        slot_uri: mim:License_url
