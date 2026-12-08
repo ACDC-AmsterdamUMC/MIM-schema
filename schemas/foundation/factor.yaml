@@ -44,3 +44,4 @@ classes:
       factor_type:
         range: MIMOntologyTerm
         slot_uri: mim:Factor_factor_type
+        inlined: true

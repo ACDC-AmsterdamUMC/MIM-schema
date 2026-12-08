@@ -40,3 +40,4 @@ classes:
         range: MIMOntologyTerm
         slot_uri: mim:CategoricalValue_term_value
         required: true
+        inlined: true

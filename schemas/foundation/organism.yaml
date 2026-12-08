@@ -51,3 +51,4 @@ classes:
         slot_uri: mim:Organism_strains
         multivalued: true
         inlined: true
+        inlined_as_list: true

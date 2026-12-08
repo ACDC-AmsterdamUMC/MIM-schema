@@ -40,6 +40,7 @@ classes:
     - MIMNamedMixin
     - MIMDescribedMixin
     - MIMProvenanceMixin
+    - MIMSeekIDMixin
     extra_slots:
       allowed: true
     attributes:
@@ -47,6 +48,8 @@ classes:
         range: MIMStudy
         slot_uri: mim:Investigation_studies
         multivalued: true
+        inlined: true
+        inlined_as_list: true
       publications:
         range: MIMPublication
         slot_uri: mim:Investigation_publications
@@ -62,3 +65,4 @@ classes:
         range: MIMAgent
         slot_uri: mim:Investigation_contributors
         multivalued: true
+        inlined: false

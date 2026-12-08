@@ -79,6 +79,8 @@ classes:
         slot_uri: mim:Agent_roles
         multivalued: true
         required: true
+        inlined: true
+        inline_as_list: true
 
 enums:
   MIMAgentTypeEnum:

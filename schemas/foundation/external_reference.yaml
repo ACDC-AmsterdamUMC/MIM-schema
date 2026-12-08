@@ -49,3 +49,4 @@ classes:
       reference_type:
         range: MIMOntologyTerm
         slot_uri: mim:ExternalReference_reference_type
+        inlined: true

@@ -60,6 +60,7 @@ classes:
         description: ontology term describing the type of assay.
         range: MIMOntologyTerm
         slot_uri: mim:Assay_assay_type
+        inlined: true
         annotations:
           jerm_source_property: jerm:hasType
           jerm_range: jerm:Assay_type
@@ -67,6 +68,7 @@ classes:
         description: ontology term describing the technology type used in the assay.
         range: MIMOntologyTerm
         slot_uri: mim:Assay_technology_type
+        inlined: true
         annotations:
           jerm_source_property: jerm:hasType
           jerm_range: jerm:Technology_type

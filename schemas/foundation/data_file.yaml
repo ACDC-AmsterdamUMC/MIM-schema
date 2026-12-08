@@ -45,6 +45,7 @@ classes:
       file_format:
         range: MIMFileFormat
         slot_uri: jerm:hasFormat
+        inlined: true
         annotations:
           jerm_range: jerm:Data_file_format
           mim_range_adaptation: MIMFileFormat
