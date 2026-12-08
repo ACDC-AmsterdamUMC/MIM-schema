@@ -38,17 +38,8 @@ classes:
       allowed: true
     attributes:
       component_type:
-        range: MIMProtocolComponentTypeEnum
+        description: Concrete polymorphic protocol component class name.
+        range: string
         slot_uri: mim:ProtocolComponent_component_type
+        designates_type: true
         required: true
-
-enums:
-  MIMProtocolComponentTypeEnum:
-    description: Type of protocol component.
-    permissible_values:
-      MIMReagentComponent:
-        description: Reagent component used in a protocol.
-      MIMHardwareComponent:
-        description: Hardware component used in a protocol.
-      MIMSoftwareComponent:
-        description: Software component used in a protocol.

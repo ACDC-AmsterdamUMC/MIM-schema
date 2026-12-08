@@ -41,7 +41,7 @@ classes:
     is_a: MIMReagentComponent
     slot_usage:
       component_type:
-        equals_string: MIMReagentComponent
+        equals_string: MIMScreeningReagent
     extra_slots:
       allowed: true
     attributes:
@@ -107,11 +107,13 @@ classes:
         inlined_as_list: true
   MIMScreenTreatment:
     description: Well-level perturbation treatment extending foundation MIMTreatment (inheriting treatment_type,
-      dose [MIMQuantityValue], duration [MIMQuantityValue], protocol, input_materials, and output_data).
+      dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data).
     annotations:
       alignment_status: MIHCSME_ALIGNED
     is_a: MIMTreatment
     slot_usage:
+      process_type:
+        equals_string: MIMScreenTreatment
       reagent:
         range: MIMScreeningReagent
         inlined: false

@@ -42,9 +42,20 @@ classes:
     - MIMNamedMixin
     - MIMDescribedMixin
     - MIMProvenanceMixin
+    - MIMSeekIDMixin
     extra_slots:
       allowed: true
     attributes:
+      assay_category:
+        description: Concrete polymorphic assay class discriminator.
+        range: string
+        slot_uri: mim:Assay_assay_category
+        designates_type: true
+        ifabsent: string(MIMAssay)
+      internal_id:
+        description: Internal experimental or ELN identifier for the assay.
+        range: string
+        slot_uri: mim:Assay_internal_id
       assay_type:
         description: ontology term describing the type of assay.
         range: MIMOntologyTerm
@@ -63,10 +74,13 @@ classes:
         range: MIMProcess
         slot_uri: mim:Assay_processes
         multivalued: true
+        inlined: true
+        inlined_as_list: true
       samples:
         range: MIMSample
         slot_uri: mim:Assay_samples
         multivalued: true
+        inlined: false
       study_reference:
         description: Reference to the study that this assay is part of.
         range: uriorcurie
@@ -85,7 +99,7 @@ classes:
         range: MIMAgent
         slot_uri: mim:Assay_contributors
         multivalued: true
-        inlined: true
+        inlined: false
       license:
         range: MIMLicense
         slot_uri: mim:Assay_license

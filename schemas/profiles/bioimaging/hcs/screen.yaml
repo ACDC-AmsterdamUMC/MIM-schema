@@ -76,6 +76,9 @@ classes:
     annotations:
       alignment_status: MIHCSME_ALIGNED
     is_a: MIMAssay
+    slot_usage:
+      assay_category:
+        equals_string: MIMScreen
     extra_slots:
       allowed: true
     attributes:
