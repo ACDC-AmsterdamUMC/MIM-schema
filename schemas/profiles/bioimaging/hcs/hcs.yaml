@@ -1,0 +1,71 @@
+id: https://w3id.org/mim/schemas/profiles/bioimaging/hcs
+name: mim_bioimaging_hcs_profile
+title: MIM bioimaging HCS profile
+description: Umbrella profile and root package schema for MIHCSME-aligned high-content screening metadata.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+  - linkml:types
+  - ../../../foundation/package
+  - ../bioimaging
+  - screen
+  - plate
+  - well
+  - reagent
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  schema_status: draft
+  semantic_basis: MIHCSME / REMBI
+  module_name: hcs
+  profile: bioimaging/hcs
+
+classes:
+  MIMHCSPackage:
+    description: Root object for an HCS metadata package. Extends MIMPackage with reusable imaging and screening
+      registries; store MIMImageData objects in image_data_files and non-image files (such as library manifests or
+      SOPs) in inherited data_files.
+    is_a: MIMPackage
+    tree_root: true
+    extra_slots:
+      allowed: true
+    attributes:
+      imaging_instruments:
+        description: Reusable microscope and optical hardware configurations referenced by image acquisitions.
+        range: MIMImagingInstrument
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:HCSPackage_imaging_instruments
+      image_data_files:
+        description: Registry of MIMImageData files referenced by wells and acquisition processes.
+        range: MIMImageData
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:HCSPackage_image_data_files
+      screening_libraries:
+        description: Reusable perturbation library metadata referenced by screens.
+        range: MIMScreeningLibrary
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:HCSPackage_screening_libraries
+      screening_reagents:
+        description: Reusable perturbation reagent definitions referenced by well-level MIMScreenTreatment records.
+        range: MIMScreeningReagent
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:HCSPackage_screening_reagents
