@@ -36,6 +36,9 @@ classes:
     annotations:
       alignment_status: REMBI_MIHCSME_ALIGNED
     is_a: MIMDataFile
+    slot_usage:
+      asset_type:
+        equals_string: MIMImageData
     extra_slots:
       allowed: true
     attributes:

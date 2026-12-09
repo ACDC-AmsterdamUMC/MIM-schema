@@ -15,7 +15,6 @@ imports:
   - linkml:types
   - common
   - ontology_term
-  - organism
 default_prefix: mim
 default_range: string
 
@@ -33,8 +32,10 @@ classes:
     class_uri: jerm:Strain
     annotations:
       alignment_status: JERM_ALIGNED_WITH_MIM_EXTENSIONS
-    is_a: MIMOrganism
     mixins:
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
       - MIMCommentedMixin
     extra_slots:
       allowed: true

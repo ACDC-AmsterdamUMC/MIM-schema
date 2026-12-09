@@ -80,7 +80,7 @@ classes:
         multivalued: true
         required: true
         inlined: true
-        inline_as_list: true
+        inlined_as_list: true
 
 enums:
   MIMAgentTypeEnum:

@@ -32,6 +32,7 @@ classes:
       allowed: true
     attributes:
       value_type:
+        description: Concrete polymorphic value class discriminator.
         range: MIMValueTypeEnum
         slot_uri: mim:Value_value_type
         designates_type: true
@@ -39,6 +40,7 @@ classes:
 
 enums:
   MIMValueTypeEnum:
+    description: Foundation value subtype names permitted by MIMValue.value_type.
     permissible_values:
       MIMQuantityValue: {}
       MIMCategoricalValue: {}
