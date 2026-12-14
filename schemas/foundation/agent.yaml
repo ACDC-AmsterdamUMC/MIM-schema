@@ -29,17 +29,6 @@ annotations:
   profile: foundation
 
 classes:
-  MIMContributedMixin:
-    mixin: true
-    attributes:
-      contributors:
-        description: Agents who contributed to this entity.
-        range: MIMAgent
-        slot_uri: mim:ContributedMixin_contributors
-        multivalued: true
-        inlined: false
-        related_mappings:
-          - jerm:hasContributor
   MIMAgent:
     description: Agent participating in MIM metadata, such as a person, organization, group, or software agent.
     mixins:
@@ -47,11 +36,9 @@ classes:
       - MIMNamedMixin
       - MIMDescribedMixin
       - MIMCommentedMixin
-    extra_slots:
-      allowed: true
     attributes:
       agent_type:
-        range: MIMAgentTypeEnum
+        range: MIMAgentType
         slot_uri: mim:Agent_agent_type
         required: true
       first_name:
@@ -83,7 +70,7 @@ classes:
         inlined_as_list: true
 
 enums:
-  MIMAgentTypeEnum:
+  MIMAgentType:
     permissible_values:
       person: {}
       organization: {}
