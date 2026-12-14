@@ -33,11 +33,10 @@ classes:
     slot_usage:
       value_type:
         equals_string: MIMCategoricalValue
-    extra_slots:
-      allowed: true
     attributes:
       term_value:
         range: MIMOntologyTerm
         slot_uri: mim:CategoricalValue_term_value
         required: true
         inlined: true
+        inlined_as_list: false
