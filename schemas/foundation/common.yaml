@@ -28,8 +28,6 @@ annotations:
 classes:
   MIMProvenanceMixin:
     mixin: true
-    extra_slots:
-      allowed: true
     attributes:
       created_on:
         description: Date and time when the metadata record was created.
