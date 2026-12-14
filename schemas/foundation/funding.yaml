@@ -35,8 +35,6 @@ classes:
     - MIMNamedMixin
     - MIMDescribedMixin
     - MIMProvenanceMixin
-    extra_slots:
-      allowed: true
     attributes:
       funder:
         range: MIMInstitution

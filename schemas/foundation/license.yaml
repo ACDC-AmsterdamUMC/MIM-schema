@@ -32,8 +32,6 @@ classes:
     - MIMIdentifiedMixin
     - MIMNamedMixin
     - MIMDescribedMixin
-    extra_slots:
-      allowed: true
     attributes:
       url:
         range: uri

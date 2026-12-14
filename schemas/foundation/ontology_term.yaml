@@ -36,8 +36,6 @@ classes:
       The inherited identifier stores the concept URI or CURIE.
     mixins:
       - MIMIdentifiedMixin
-    extra_slots:
-      allowed: true
     attributes:
       label:
         description: Human-readable label of the ontology concept.

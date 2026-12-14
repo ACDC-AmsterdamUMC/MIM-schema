@@ -32,8 +32,6 @@ classes:
     slot_usage:
       component_type:
         equals_string: MIMHardwareComponent
-    extra_slots:
-      allowed: true
     attributes:
       manufacturer:
         range: string

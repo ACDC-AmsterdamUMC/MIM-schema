@@ -32,8 +32,6 @@ classes:
     slot_usage:
       value_type:
         equals_string: MIMTextValue
-    extra_slots:
-      allowed: true
     attributes:
       text_value:
         range: string

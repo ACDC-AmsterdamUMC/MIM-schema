@@ -34,8 +34,6 @@ classes:
     annotations:
       alignment_status: JERM_ALIGNED_WITH_MIM_EXTENSIONS
     is_a: MIMMaterial
-    extra_slots:
-      allowed: true
     attributes:
       derived_from:
         description: Material from which the sample was derived.

@@ -32,8 +32,6 @@ classes:
     slot_usage:
       component_type:
         equals_string: MIMReagentComponent
-    extra_slots:
-      allowed: true
     attributes:
       catalog_number:
         range: string

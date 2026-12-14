@@ -33,8 +33,6 @@ classes:
     slot_usage:
       asset_type:
         equals_string: MIMDocument
-    extra_slots:
-      allowed: true
     attributes:
       file:
         range: MIMDataFile

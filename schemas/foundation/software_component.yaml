@@ -32,8 +32,6 @@ classes:
     slot_usage:
       component_type:
         equals_string: MIMSoftwareComponent
-    extra_slots:
-      allowed: true
     attributes:
       developer: #TODO: This is a string for now, but should be an Agent in the future
         range: string

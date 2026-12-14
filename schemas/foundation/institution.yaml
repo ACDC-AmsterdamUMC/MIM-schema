@@ -36,8 +36,6 @@ classes:
       - MIMIdentifiedMixin
       - MIMNamedMixin
       - MIMDescribedMixin
-    extra_slots:
-      allowed: true
     attributes:
       ror:
         range: uriorcurie

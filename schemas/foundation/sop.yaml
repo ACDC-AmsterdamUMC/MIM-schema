@@ -37,8 +37,6 @@ classes:
     slot_usage:
       asset_type:
         equals_string: MIMSOP
-    extra_slots:
-      allowed: true
     attributes:
       factors_studied:
         range: MIMFactor

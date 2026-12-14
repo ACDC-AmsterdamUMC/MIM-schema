@@ -32,8 +32,6 @@ classes:
     slot_usage:
       value_type:
         equals_string: MIMDateValue
-    extra_slots:
-      allowed: true
     attributes:
       date_value:
         range: date

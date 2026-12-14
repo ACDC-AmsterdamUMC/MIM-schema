@@ -36,8 +36,6 @@ classes:
     slot_usage:
       asset_type:
         equals_string: MIMPublication
-    extra_slots:
-      allowed: true
     attributes:
       authors:
         range: MIMAgent

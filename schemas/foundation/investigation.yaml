@@ -41,8 +41,6 @@ classes:
     - MIMDescribedMixin
     - MIMProvenanceMixin
     - MIMSeekIDMixin
-    extra_slots:
-      allowed: true
     attributes:
       studies:
         range: MIMStudy

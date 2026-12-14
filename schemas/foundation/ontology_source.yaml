@@ -36,8 +36,6 @@ classes:
       - MIMNamedMixin
       - MIMDescribedMixin
       - MIMVersionedMixin
-    extra_slots:
-      allowed: true
     attributes:
       release_date:
         description: Release date of the ontology or controlled vocabulary.
