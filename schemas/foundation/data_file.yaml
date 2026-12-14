@@ -36,8 +36,6 @@ classes:
     slot_usage:
       asset_type:
         equals_string: MIMDataFile
-    extra_slots:
-      allowed: true
     attributes:
       location:
         range: uri
@@ -46,6 +44,7 @@ classes:
         range: MIMFileFormat
         slot_uri: jerm:hasFormat
         inlined: true
+        inlined_as_list: false
         annotations:
           jerm_range: jerm:Data_file_format
           mim_range_adaptation: MIMFileFormat
