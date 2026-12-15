@@ -40,8 +40,6 @@ classes:
       - MIMNamedMixin
       - MIMDescribedMixin
       - MIMCommentedMixin
-    extra_slots:
-      allowed: true
     attributes:
       plate_type:
         description: Commercial or structural plate model/type name (e.g., uclear, SensoPlate, 384 imaging plate
@@ -75,11 +73,13 @@ classes:
         range: MIMOntologyTerm
         slot_uri: mim:Plate_bottom_material
         inlined: true
+        inlined_as_list: false
       bottom_thickness:
         description: Physical thickness of the well bottom with unit (e.g., 190 um).
         range: MIMQuantityValue
         slot_uri: mim:Plate_bottom_thickness
         inlined: true
+        inlined_as_list: true
       external_references:
         description: External repository identifiers for the plate (e.g., IDR Plate ID).
         range: MIMExternalReference
@@ -99,3 +99,4 @@ classes:
         range: MIMQuantityValue
         slot_uri: mim:Plate_maximum_well_volume
         inlined: true
+        inlined_as_list: true

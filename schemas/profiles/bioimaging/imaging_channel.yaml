@@ -39,8 +39,6 @@ classes:
       - MIMIdentifiedMixin
       - MIMNamedMixin
       - MIMCommentedMixin
-    extra_slots:
-      allowed: true
     attributes:
       channel_index:
         description: Sequential 1-based channel order identifier in the image stack.
@@ -58,6 +56,7 @@ classes:
         range: MIMOntologyTerm
         slot_uri: mim:ImagingChannel_visualization_method
         inlined: true
+        inlined_as_list: false
       visualized_entity:
         description: Biological structure, macromolecule, or gene/protein visualized in this channel (e.g., DNA,
           DDIT3, LMNA, TNFAIP3).
@@ -69,6 +68,7 @@ classes:
         range: MIMExternalReference
         slot_uri: mim:ImagingChannel_visualized_entity_reference
         inlined: true
+        inlined_as_list: false
       channel_label:
         description: Short human- and pipeline-readable label assigned to the channel (e.g., Nuclei, CHOP-GFP, PI,
           AnV).
@@ -79,13 +79,16 @@ classes:
         range: MIMQuantityValue
         slot_uri: mim:ImagingChannel_excitation_wavelength
         inlined: true
+        inlined_as_list: true
       emission_wavelength:
         description: Emission wavelength or filter center with unit (e.g., 525 nm).
         range: MIMQuantityValue
         slot_uri: mim:ImagingChannel_emission_wavelength
         inlined: true
+        inlined_as_list: true
       exposure_time:
         description: Detector exposure duration for this channel with unit (e.g., 100 ms).
         range: MIMQuantityValue
         slot_uri: mim:ImagingChannel_exposure_time
         inlined: true
+        inlined_as_list: true

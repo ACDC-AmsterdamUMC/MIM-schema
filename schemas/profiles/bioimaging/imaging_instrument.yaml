@@ -38,8 +38,6 @@ classes:
     slot_usage:
       component_type:
         equals_string: MIMImagingInstrument
-    extra_slots:
-      allowed: true
     attributes:
       microscope_type:
         description: Ontology term (e.g., FBbi) describing the microscope modality (e.g., confocal microscope, widefield
@@ -47,11 +45,13 @@ classes:
         range: MIMOntologyTerm
         slot_uri: mim:ImagingInstrument_microscope_type
         inlined: true
+        inlined_as_list: false
       micrometa_reference:
         description: Resolvable reference to a Micro-Meta App hardware configuration file or instrument record.
         range: MIMExternalReference
         slot_uri: mim:ImagingInstrument_micrometa_reference
         inlined: true
+        inlined_as_list: false
       objective_magnification:
         description: Nominal magnification of the objective lens (e.g., 10, 20, 40, 63).
         range: float
@@ -65,8 +65,10 @@ classes:
         range: MIMOntologyTerm
         slot_uri: mim:ImagingInstrument_immersion_medium
         inlined: true
+        inlined_as_list: false
       detector_type:
         description: Detector or camera sensor type (e.g., sCMOS, CCD, PMT, GaAsP).
         range: MIMOntologyTerm
         slot_uri: mim:ImagingInstrument_detector_type
         inlined: true
+        inlined_as_list: false

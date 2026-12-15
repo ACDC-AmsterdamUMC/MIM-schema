@@ -14,6 +14,7 @@ prefixes:
 imports:
   - linkml:types
   - ../../../foundation/assay
+  - ../../../foundation/common
   - ../../../foundation/data_file
   - ../../../foundation/ontology_term
   - ../../../foundation/external_reference
@@ -42,14 +43,13 @@ classes:
       - MIMDescribedMixin
       - MIMVersionedMixin
       - MIMCommentedMixin
-    extra_slots:
-      allowed: true
     attributes:
       library_type:
         description: Perturbation library modality or type (e.g., siRNA library, compound library).
         range: MIMOntologyTerm
         slot_uri: mim:ScreeningLibrary_library_type
         inlined: true
+        inlined_as_list: false
       manufacturer:
         description: Commercial vendor or provider of the screening library (e.g., Ambion).
         range: string
@@ -79,8 +79,6 @@ classes:
     slot_usage:
       assay_category:
         equals_string: MIMScreen
-    extra_slots:
-      allowed: true
     attributes:
       screen_stage:
         description: Screening campaign stage (e.g., primary screen, secondary screen, counter screen, validation
@@ -88,6 +86,7 @@ classes:
         range: MIMOntologyTerm
         slot_uri: mim:Screen_screen_stage
         inlined: true
+        inlined_as_list: false
       declared_number_of_biological_replicates:
         description: Declared number of biological replicates in the complete screen.
         range: integer

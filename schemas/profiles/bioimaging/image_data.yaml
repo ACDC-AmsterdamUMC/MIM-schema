@@ -39,8 +39,6 @@ classes:
     slot_usage:
       asset_type:
         equals_string: MIMImageData
-    extra_slots:
-      allowed: true
     attributes:
       size_x:
         description: Number of pixels along the X axis.
@@ -72,16 +70,19 @@ classes:
         range: MIMQuantityValue
         slot_uri: mim:ImageData_pixel_size_x
         inlined: true
+        inlined_as_list: true
       pixel_size_y:
         description: Calibrated physical pixel spacing along the Y axis with unit (e.g., 0.325 um).
         range: MIMQuantityValue
         slot_uri: mim:ImageData_pixel_size_y
         inlined: true
+        inlined_as_list: true
       pixel_size_z:
         description: Calibrated physical Z-step spacing between planes with unit (e.g., 1.0 um).
         range: MIMQuantityValue
         slot_uri: mim:ImageData_pixel_size_z
         inlined: true
+        inlined_as_list: true
       acquisition:
         description: Reference to the MIMImageAcquisition process that generated this image file.
         range: MIMImageAcquisition

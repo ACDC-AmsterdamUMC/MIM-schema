@@ -42,14 +42,13 @@ classes:
     slot_usage:
       component_type:
         equals_string: MIMScreeningReagent
-    extra_slots:
-      allowed: true
     attributes:
       reagent_modality:
         description: Perturbation modality (e.g., small_molecule, siRNA, shRNA, gRNA_CRISPR, antibody).
         range: MIMOntologyTerm
         slot_uri: mim:ScreeningReagent_reagent_modality
         inlined: true
+        inlined_as_list: false
       sirna_pool_type:
         description: Nucleic acid reagent pooling configuration (e.g., smartpool, single).
         range: string
@@ -117,8 +116,6 @@ classes:
       reagent:
         range: MIMScreeningReagent
         inlined: false
-    extra_slots:
-      allowed: true
     attributes:
       solvent_vehicle:
         description: Solvent or vehicle medium and final concentration used for reagent delivery (e.g., 0.2% v/v

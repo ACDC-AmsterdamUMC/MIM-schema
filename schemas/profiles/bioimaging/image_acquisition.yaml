@@ -39,8 +39,6 @@ classes:
     slot_usage:
       process_type:
         equals_string: MIMImageAcquisition
-    extra_slots:
-      allowed: true
     attributes:
       imaging_method:
         description: FBbi ontology term describing the microscopy imaging modality (e.g., confocal microscopy, bright-field
@@ -48,6 +46,7 @@ classes:
         range: MIMOntologyTerm
         slot_uri: mim:ImageAcquisition_imaging_method
         inlined: true
+        inlined_as_list: false
       instrument:
         description: Microscope hardware configuration used during image acquisition.
         range: MIMImagingInstrument
@@ -58,3 +57,4 @@ classes:
         range: MIMQuantityValue
         slot_uri: mim:ImageAcquisition_time_interval
         inlined: true
+        inlined_as_list: true
