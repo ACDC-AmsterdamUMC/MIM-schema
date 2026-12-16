@@ -33,10 +33,13 @@ classes:
   MIMOntologyTerm:
     description: >-
       Reference to a concept defined by an ontology or controlled vocabulary.
-      The inherited identifier stores the concept URI or CURIE.
-    mixins:
-      - MIMIdentifiedMixin
+      The ontology concept is stored in the required curie attribute.
     attributes:
+      curie:
+        description: Ontology concept URI or CURIE (for example, EFO:0007550).
+        range: uriorcurie
+        slot_uri: mim:OntologyTerm_curie
+        required: true
       label:
         description: Human-readable label of the ontology concept.
         range: string
