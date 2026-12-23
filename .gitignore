@@ -7,3 +7,4 @@ MIM-schema.code-workspace
 /build/
 /dist/
 /mim_schema.ttl
+/examples/bioimaging/hcs/legacy/

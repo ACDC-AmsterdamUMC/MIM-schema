@@ -1,0 +1,78 @@
+name: Validate LinkML
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install project and dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Check package and schema version
+        run: |
+          python -c "import mim_schema; assert mim_schema.__version__ == '1.0.0'; assert mim_schema.SCHEMA_VERSION == '1.0.0'"
+
+      - name: Lint schema
+        run: linkml-lint schemas/mim.yaml --ignore-warnings
+
+      - name: Validate schema against the LinkML metamodel
+        run: linkml-validate schemas/mim.yaml
+
+      - name: Check module dependency graph
+        run: python scripts/check_schema_graph.py
+
+      - name: Generate JSON Schema for foundation packages
+        run: gen-json-schema schemas/mim.yaml -t MIMPackage > /tmp/mim.schema.json
+
+      - name: Generate JSON Schema for HCS packages
+        run: gen-json-schema schemas/mim.yaml -t MIMHCSPackage > /tmp/mim-hcs.schema.json
+
+      - name: Generate Pydantic models
+        run: gen-pydantic --extra-fields allow schemas/mim.yaml > /tmp/mim_pydantic.py
+
+      - name: Generate SHACL shapes
+        run: gen-shacl schemas/mim.yaml > /tmp/mim.shacl.ttl
+
+      - name: Generate OWL
+        run: gen-owl schemas/mim.yaml > /tmp/mim.owl.ttl
+
+      - name: Build merged schema
+        run: python scripts/build_merged_schema.py
+
+      - name: Generate Python dataclasses from merged schema
+        run: gen-python build/mim.merged.yaml > /tmp/mim_generated.py
+
+      - name: Generate JSON-LD context from merged schema
+        run: gen-jsonld-context build/mim.merged.yaml > /tmp/mim.context.jsonld
+
+      - name: Build documentation data
+        run: python scripts/build_docs_data.py
+
+      - name: Runtime smoke tests for generated models
+        run: python scripts/smoke_test_generated.py
+
+      - name: Validate the test package
+        run: |
+          linkml-validate -s schemas/mim.yaml -C MIMHCSPackage \
+            tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml
+
+      - name: Check identifiers and cross-references in the test package
+        run: |
+          python scripts/check_instance_integrity.py --strict -C MIMHCSPackage \
+            tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml
+
+      - name: Run test suite
+        run: python -m pytest -q

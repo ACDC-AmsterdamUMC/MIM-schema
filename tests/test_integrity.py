@@ -1,0 +1,164 @@
+"""Cross-object integrity checks (mim_schema.integrity)."""
+
+from __future__ import annotations
+
+import copy
+
+import pytest
+from helpers import AGENT, codes, hcs_package, package, project_with_assays
+
+
+def test_valid_package_has_no_issues(checker, validate):
+    pkg = package(agents=[AGENT])
+    pkg["project"]["members"] = ["ex:alice"]
+    assert validate(pkg) == []
+    assert checker.check(pkg, "MIMPackage") == []
+
+
+def test_duplicate_id_with_different_content_is_an_error(checker):
+    pkg = package(agents=[AGENT, {**AGENT, "title": "Somebody else"}])
+    issues = checker.check(pkg, "MIMPackage")
+    assert [(i.code, i.level) for i in issues] == [("DUPLICATE_ID", "error")]
+
+
+def test_duplicate_id_with_identical_content_is_a_warning(checker):
+    pkg = package(agents=[AGENT, dict(AGENT)])
+    assert [(i.code, i.level) for i in checker.check(pkg, "MIMPackage")] == [("DUPLICATE_ID_IDENTICAL", "warning")]
+    assert [(i.code, i.level) for i in checker.check(pkg, "MIMPackage", strict=True)] == [
+        ("DUPLICATE_ID_IDENTICAL", "error")
+    ]
+
+
+def test_dangling_reference_is_an_error(checker, validate):
+    pkg = package()
+    pkg["project"]["members"] = ["ex:nobody"]
+    assert validate(pkg) == []  # JSON Schema cannot see this
+    issues = checker.check(pkg, "MIMPackage")
+    assert codes(issues) == ["DANGLING_REFERENCE"]
+    assert issues[0].path == "/project/members/0"
+
+
+def test_reference_to_an_object_of_the_wrong_class_is_an_error(checker):
+    pkg = package(samples=[{"id": "ex:sample"}])
+    pkg["project"]["members"] = ["ex:sample"]
+    assert codes(checker.check(pkg, "MIMPackage")) == ["REFERENCE_TYPE"]
+
+
+def test_reference_to_a_subclass_instance_is_accepted(checker):
+    # MIMDocument.file expects a MIMDataFile; MIMImageData is a MIMDataFile.
+    pkg = package(
+        image_data_files=[{"id": "ex:img", "asset_type": "MIMImageData"}],
+        documents=[{"id": "ex:doc", "asset_type": "MIMDocument", "file": "ex:img"}],
+    )
+    assert checker.check(pkg, "MIMHCSPackage") == []
+
+
+def test_back_reference_must_match_embedding_study(checker, validate):
+    assay = {"id": "ex:assay", "study_reference": "ex:study"}
+    pkg = {"id": "ex:pkg", "project": project_with_assays(assay)}
+    assert validate(pkg) == []
+    assert checker.check(pkg, "MIMPackage") == []
+
+    wrong = copy.deepcopy(pkg)
+    studies = wrong["project"]["investigations"][0]["studies"]
+    studies[0]["assays"][0]["study_reference"] = "ex:other-study"
+    studies.append({"id": "ex:other-study"})
+    issues = checker.check(wrong, "MIMPackage")
+    assert codes(issues) == ["BACK_REFERENCE_MISMATCH"]
+    assert issues[0].path == "/project/investigations/0/studies/0/assays/0/study_reference"
+
+
+def test_back_reference_of_well_treatment_must_match_screen(checker, validate):
+    pkg = hcs_package()
+    assert validate(pkg, "MIMHCSPackage") == []
+    assert checker.check(pkg, "MIMHCSPackage") == []
+
+    wrong = hcs_package(treatment_assay="ex:other-screen")
+    wrong["project"]["investigations"][0]["studies"][0]["assays"].append(
+        {"id": "ex:other-screen", "assay_category": "MIMScreen"}
+    )
+    assert codes(checker.check(wrong, "MIMHCSPackage")) == ["BACK_REFERENCE_MISMATCH"]
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [{"column_coordinate": 7}, {"row_coordinate": "C"}, {"well_address": "C03"}],
+    ids=["column", "row", "address"],
+)
+def test_well_coordinates_must_agree_with_address(checker, overrides):
+    assert codes(checker.check(hcs_package(overrides), "MIMHCSPackage")) == ["WELL_COORDINATES"]
+
+
+@pytest.mark.parametrize("address", ["B3", "B03", "b003"])
+def test_well_address_leading_zeros_and_case_are_accepted(checker, address):
+    assert checker.check(hcs_package({"well_address": address}), "MIMHCSPackage") == []
+
+
+def test_image_data_belongs_in_image_data_files_in_hcs_packages(checker):
+    pkg = package(data_files=[{"id": "ex:img", "asset_type": "MIMImageData"}])
+    assert codes(checker.check(pkg, "MIMHCSPackage")) == ["REGISTRY_PLACEMENT"]
+    # The foundation package has no image_data_files registry: data_files is correct there.
+    assert checker.check(pkg, "MIMPackage") == []
+
+
+def test_undeclared_key_is_valid_but_reported_with_a_typo_hint(checker, validate):
+    pkg = package(agnets=[AGENT])
+    assert validate(pkg) == []  # every class allows extra slots
+    issues = checker.check(pkg, "MIMPackage")
+    assert [(i.code, i.level) for i in issues] == [("UNDECLARED_SLOT", "warning")]
+    assert "Did you mean 'agents'?" in issues[0].message
+    assert [i.level for i in checker.check(pkg, "MIMPackage", strict=True)] == ["error"]
+
+
+def test_undeclared_key_hint_for_a_missing_type_designator(checker):
+    pkg = {"id": "ex:pkg", "project": project_with_assays({"id": "ex:assay", "plates": []})}
+    issues = checker.check(pkg, "MIMHCSPackage")
+    assert codes(issues) == ["UNDECLARED_SLOT"]
+    assert "set assay_category: MIMScreen" in issues[0].message
+
+
+def test_characteristic_definitions_and_strains_are_references(checker, validate):
+    pkg = package(
+        samples=[
+            {
+                "id": "ex:sample",
+                "organism": "ex:organism",
+                "strain": "ex:strain",
+                "characteristics": [
+                    {
+                        "definition": "ex:passage-number",
+                        "assigned_value": {"value_type": "MIMTextValue", "text_value": "18"},
+                    }
+                ],
+            }
+        ],
+        sample_characteristic_definitions=[{"id": "ex:passage-number", "title": "passage number"}],
+        organisms=[{"id": "ex:organism", "strains": [{"id": "ex:strain"}]}],
+    )
+    assert validate(pkg) == []
+    assert checker.check(pkg, "MIMPackage") == []
+
+    pkg["samples"][0]["characteristics"][0]["definition"] = "ex:undeclared"
+    pkg["samples"][0]["strain"] = "ex:organism"
+    assert codes(checker.check(pkg, "MIMPackage")) == ["DANGLING_REFERENCE", "REFERENCE_TYPE"]
+
+
+def test_embedded_characteristic_definition_is_rejected_by_the_schema(validate):
+    pkg = package(
+        samples=[
+            {
+                "id": "ex:sample",
+                "characteristics": [
+                    {
+                        "definition": {"id": "ex:passage-number", "title": "passage number"},
+                        "assigned_value": {"value_type": "MIMTextValue", "text_value": "18"},
+                    }
+                ],
+            }
+        ]
+    )
+    assert validate(pkg) != []
+
+
+def test_agent_roles_are_optional(validate):
+    assert validate(package(agents=[{"id": "ex:pipeline", "agent_type": "MIMSoftwareAgent"}])) == []
