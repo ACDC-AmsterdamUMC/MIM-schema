@@ -1,4 +1,4 @@
-id: https://w3id.org/mim/schemas/foundation/publication
+id: https://w3id.org/mim/schemas/1.0.0/foundation/publication
 name: mim_foundation_publication
 title: MIM publication
 description: Publication represented as a JERM research asset.
@@ -7,7 +7,7 @@ license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/
+  mim: https://w3id.org/mim/v1/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -19,10 +19,12 @@ default_prefix: mim
 default_range: string
 
 created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
 annotations:
   created_by_name: Tooba Abbassi-Daloii
   created_by_affiliation: Amsterdam UMC; ACDC
-  schema_status: draft
   semantic_basis: JERM
   module_name: publication
   profile: foundation
@@ -30,23 +32,51 @@ annotations:
 classes:
   MIMPublication:
     class_uri: jerm:Publication
+    instantiates:
+      - mim:AlignmentMetadata
     annotations:
-      alignment_status: JERM_ALIGNED_WITH_MIM_EXTENSIONS
+      alignment_status: aligned_with_mim_extensions
+      aligned_standards: JERM
     is_a: MIMAsset
     slot_usage:
       asset_type:
         equals_string: MIMPublication
+    extra_slots:
+      allowed: true
     attributes:
       authors:
+        description: Agents listed as authors of the publication.
         range: MIMAgent
-        slot_uri: mim:Publication_authors
+        slot_uri: jerm:hasCreator
         multivalued: true
+        inlined: false
+        instantiates:
+          - mim:JermRangeMetadata
+        annotations:
+          jerm_range: jerm:Person
       publication_year:
+        description: Calendar year in which the publication appeared.
         range: integer
-        slot_uri: mim:Publication_publication_year
+        slot_uri: mim:hasPublicationYear
       journal:
+        description: Journal, venue, or publisher name for the publication.
         range: string
-        slot_uri: mim:Publication_journal
+        slot_uri: mim:hasJournal
       doi:
+        description: Digital Object Identifier (DOI) URI for the publication.
         range: uri
-        slot_uri: mim:Publication_doi
+        slot_uri: jerm:DOI
+
+  MIMPublicationsMixin:
+    class_uri: mim:PublicationsMixin
+    description: Adds the publications associated with a record.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      publications:
+        description: Publications associated with this investigation or study.
+        range: MIMPublication
+        slot_uri: mim:hasPublications
+        multivalued: true
+        inlined: false
