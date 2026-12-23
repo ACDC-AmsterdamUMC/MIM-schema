@@ -1,4 +1,4 @@
-id: https://w3id.org/mim/schemas/1.0.0/extensions/mim_annotations
+id: https://w3id.org/mim/schemas/0.1.0/extensions/mim_annotations
 name: mim_annotations
 title: MIM schema annotations
 description: >-
@@ -9,12 +9,12 @@ description: >-
   `instantiates` metaslot (for example `instantiates: [mim:JermRangeMetadata]`).
   scripts/check_schema_graph.py checks every annotation of every module
   against these classes. LinkML tools ignore the annotations.
-version: 1.0.0
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   orcid: https://orcid.org/
 
 imports:

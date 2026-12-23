@@ -30,7 +30,7 @@ from pydantic import (
 
 
 metamodel_version = "1.12.0"
-version = "1.0.0"
+version = "0.1.0"
 
 
 class ConfiguredBaseModel(BaseModel):
@@ -70,7 +70,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'mim',
      'default_range': 'string',
      'description': 'Unified LinkML schema combining MIM foundation, domain '
                     'specific profiles.',
-     'id': 'https://w3id.org/mim/schemas/1.0.0/mim',
+     'id': 'https://w3id.org/mim/schemas/0.1.0/mim',
      'imports': ['linkml:types',
                  'foundation/package',
                  'profiles/bioimaging/hcs/hcs'],
@@ -81,7 +81,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'mim',
                   'linkml': {'prefix_prefix': 'linkml',
                              'prefix_reference': 'https://w3id.org/linkml/'},
                   'mim': {'prefix_prefix': 'mim',
-                          'prefix_reference': 'https://w3id.org/mim/v1/'},
+                          'prefix_reference': 'https://w3id.org/mim/v0/'},
                   'orcid': {'prefix_prefix': 'orcid',
                             'prefix_reference': 'https://orcid.org/'},
                   'prov': {'prefix_prefix': 'prov',
@@ -115,7 +115,7 @@ class MIMWellQCStatus(str, Enum):
 class MIMProvenanceMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ProvenanceMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
@@ -125,7 +125,7 @@ class MIMProvenanceMixin(ConfiguredBaseModel):
 class MIMIdentifiedMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:IdentifiedMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
@@ -134,7 +134,7 @@ class MIMIdentifiedMixin(ConfiguredBaseModel):
 class MIMSeekIDMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:SeekIDMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     seek_id: Optional[str] = Field(default=None, description="""SEEK identifier for the entity (e.g., https://www.ebi.ac.uk/seek/projects/1).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSeekIDMixin'], 'slot_uri': 'jerm:seekID'} })
@@ -143,7 +143,7 @@ class MIMSeekIDMixin(ConfiguredBaseModel):
 class MIMNamedMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:NamedMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
@@ -152,7 +152,7 @@ class MIMNamedMixin(ConfiguredBaseModel):
 class MIMDescribedMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:DescribedMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
@@ -161,7 +161,7 @@ class MIMDescribedMixin(ConfiguredBaseModel):
 class MIMCommentedMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:CommentedMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
@@ -170,7 +170,7 @@ class MIMCommentedMixin(ConfiguredBaseModel):
 class MIMVersionedMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:VersionedMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     version: Optional[str] = Field(default=None, description="""Version string of the entity or artifact.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMVersionedMixin'], 'slot_uri': 'jerm:version'} })
@@ -182,7 +182,7 @@ class MIMPackage(MIMVersionedMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNam
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Package',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/package',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/package',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -223,7 +223,7 @@ class MIMCatalogItemMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:CatalogItemMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     catalog_number: Optional[str] = Field(default=None, description="""Vendor catalog, product, or part number (e.g., 781081).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCatalogItemMixin'], 'slot_uri': 'mim:hasCatalogNumber'} })
@@ -236,7 +236,7 @@ class MIMManufacturerMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ManufacturerMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     manufacturer: Optional[str] = Field(default=None, description="""Commercial manufacturer or vendor (e.g., Greiner Bio-One for a microplate, Ambion for a screening library).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMManufacturerMixin'],
@@ -250,7 +250,7 @@ class MIMProfileSpecificMetadata(MIMIdentifiedMixin):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ProfileSpecificMetadata',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/profile_specific_metadata',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/profile_specific_metadata',
          'mixins': ['MIMIdentifiedMixin']})
 
     profile_uri: str = Field(default=..., description="""Persistent URI identifying the MIM domain profile that defines the additional fields in this block.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProfileSpecificMetadata'], 'slot_uri': 'mim:hasProfileUri'} })
@@ -269,7 +269,7 @@ class MIMAgent(MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifie
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'abstract': True,
          'class_uri': 'prov:Agent',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -311,7 +311,7 @@ class MIMPerson(MIMAgent):
          'broad_mappings': ['prov:Person'],
          'class_uri': 'jerm:Person',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'agent_type': {'equals_string': 'MIMPerson',
                                        'name': 'agent_type'}}})
@@ -353,7 +353,7 @@ class MIMOrganization(MIMAgent):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Organization',
          'close_mappings': ['prov:Organization'],
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
          'slot_usage': {'agent_type': {'equals_string': 'MIMOrganization',
                                        'name': 'agent_type'}}})
 
@@ -390,7 +390,7 @@ class MIMDepartment(MIMAgent):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'broad_mappings': ['prov:Organization'],
          'class_uri': 'mim:Department',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
          'slot_usage': {'agent_type': {'equals_string': 'MIMDepartment',
                                        'name': 'agent_type'}}})
 
@@ -427,7 +427,7 @@ class MIMGroup(MIMAgent):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'broad_mappings': ['prov:Organization'],
          'class_uri': 'mim:Group',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
          'slot_usage': {'agent_type': {'equals_string': 'MIMGroup',
                                        'name': 'agent_type'}}})
 
@@ -463,7 +463,7 @@ class MIMSoftwareAgent(MIMAgent):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'prov:SoftwareAgent',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
          'slot_usage': {'agent_type': {'equals_string': 'MIMSoftwareAgent',
                                        'name': 'agent_type'}}})
 
@@ -499,7 +499,7 @@ class MIMContributorsMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ContributorsMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
          'mixin': True})
 
     contributors: Optional[list[str]] = Field(default=None, description="""Agents who contributed to this record, for example by creating or curating a research asset, or by designing or carrying out a study, assay, or investigation.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Person'}},
@@ -515,7 +515,7 @@ class MIMInstitution(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
                                               'value': 'mim_extended_with_mapping'}},
          'class_uri': 'prov:Organization',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/institution',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/institution',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
@@ -530,7 +530,7 @@ class MIMInstitution(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
 class MIMProtocolComponent(MIMVersionedMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ProtocolComponent',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/protocol_component',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/protocol_component',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -554,7 +554,7 @@ class MIMHardwareComponent(MIMProtocolComponent, MIMManufacturerMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Instrument',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/hardware_component',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/hardware_component',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMManufacturerMixin'],
          'slot_usage': {'component_type': {'equals_string': 'MIMHardwareComponent',
@@ -582,7 +582,7 @@ class MIMSoftwareComponent(MIMProtocolComponent):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Software',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/software_component',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/software_component',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'component_type': {'equals_string': 'MIMSoftwareComponent',
                                            'name': 'component_type'}}})
@@ -603,7 +603,7 @@ class MIMSoftwareComponent(MIMProtocolComponent):
 class MIMReagentComponent(MIMProtocolComponent, MIMCatalogItemMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ReagentComponent',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/reagent_component',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/reagent_component',
          'mixins': ['MIMCatalogItemMixin'],
          'slot_usage': {'component_type': {'equals_string': 'MIMReagentComponent',
                                            'name': 'component_type'}}})
@@ -628,7 +628,7 @@ class MIMFileMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:FileMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/data_file',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/data_file',
          'mixin': True})
 
     file: Optional[str] = Field(default=None, description="""Data file that holds this record's content (the document, presentation, standard operating procedure, or workflow definition). The file format is recorded on the referenced MIMDataFile.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMFileMixin'], 'slot_uri': 'mim:hasFile'} })
@@ -640,7 +640,7 @@ class MIMFormatMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:FormatMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/file_format',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/file_format',
          'mixin': True})
 
     format: Optional[MIMFileFormat] = Field(default=None, description="""File format of the data file or model.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMFormatMixin'], 'slot_uri': 'jerm:hasFormat'} })
@@ -653,7 +653,7 @@ class MIMFileFormat(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Format',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/file_format',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/file_format',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
@@ -673,7 +673,7 @@ class MIMFactor(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProvena
          'broad_mappings': ['jerm:Experimental_factors'],
          'class_uri': 'mim:Factor',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/factor',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/factor',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -693,7 +693,7 @@ class MIMValue(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'abstract': True,
          'class_uri': 'mim:Value',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/value'})
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/value'})
 
     value_type: Literal["MIMValue"] = Field(default="MIMValue", description="""Concrete polymorphic value class discriminator.""", json_schema_extra = { "linkml_meta": {'designates_type': True,
          'domain_of': ['MIMValue'],
@@ -706,7 +706,7 @@ class MIMAssignedValueMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:AssignedValueMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/value',
          'mixin': True})
 
     assigned_value: Union[MIMQuantityValue,MIMCategoricalValue,MIMDateValue,MIMTextValue] = Field(default=..., description="""Typed value assigned to the parameter during process execution, or to the sample characteristic.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAssignedValueMixin'], 'slot_uri': 'mim:hasAssignedValue'} })
@@ -718,7 +718,7 @@ class MIMOntologyTerm(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:OntologyTerm',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/ontology_term'})
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/ontology_term'})
 
     curie: str = Field(default=..., description="""Ontology concept URI or CURIE (for example, EFO:0007550).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMOntologyTerm'], 'slot_uri': 'mim:hasCurie'} })
     label: str = Field(default=..., description="""Human-readable label of the ontology concept.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMOntologyTerm'], 'slot_uri': 'mim:hasLabel'} })
@@ -731,7 +731,7 @@ class MIMUnitMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:UnitMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/ontology_term',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/ontology_term',
          'mixin': True})
 
     unit: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology unit term (e.g., from UO). On a quantity value it is the unit of the numeric value; on a sample characteristic definition it is the default unit for numeric values of the characteristic.""", json_schema_extra = { "linkml_meta": {'close_mappings': ['jerm:units'],
@@ -742,7 +742,7 @@ class MIMUnitMixin(ConfiguredBaseModel):
 class MIMSampleCharacteristicDefinition(MIMUnitMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:SampleCharacteristicDefinition',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/sample_characteristic_definition',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/sample_characteristic_definition',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -762,7 +762,7 @@ class MIMSampleCharacteristicDefinition(MIMUnitMixin, MIMDescribedMixin, MIMName
 class MIMQuantityValue(MIMUnitMixin, MIMValue):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:QuantityValue',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/quantity_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/quantity_value',
          'mixins': ['MIMUnitMixin'],
          'slot_usage': {'value_type': {'equals_string': 'MIMQuantityValue',
                                        'name': 'value_type'}}})
@@ -780,7 +780,7 @@ class MIMQuantityValue(MIMUnitMixin, MIMValue):
 class MIMCategoricalValue(MIMValue):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:CategoricalValue',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/categorical_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/categorical_value',
          'slot_usage': {'value_type': {'equals_string': 'MIMCategoricalValue',
                                        'name': 'value_type'}}})
 
@@ -794,7 +794,7 @@ class MIMCategoricalValue(MIMValue):
 class MIMDateValue(MIMValue):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:DateValue',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/date_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/date_value',
          'slot_usage': {'value_type': {'equals_string': 'MIMDateValue',
                                        'name': 'value_type'}}})
 
@@ -808,7 +808,7 @@ class MIMDateValue(MIMValue):
 class MIMTextValue(MIMValue):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:TextValue',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/text_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/text_value',
          'slot_usage': {'value_type': {'equals_string': 'MIMTextValue',
                                        'name': 'value_type'}}})
 
@@ -825,7 +825,7 @@ class MIMOntologySource(MIMVersionedMixin, MIMDescribedMixin, MIMNamedMixin, MIM
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:OntologySource',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/ontology_source',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/ontology_source',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -845,7 +845,7 @@ class MIMPublicationsMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:PublicationsMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/publication',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/publication',
          'mixin': True})
 
     publications: Optional[list[str]] = Field(default=None, description="""Publications associated with this investigation or study.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMPublicationsMixin'],
@@ -855,7 +855,7 @@ class MIMPublicationsMixin(ConfiguredBaseModel):
 class MIMFunding(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Funding',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/funding',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/funding',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -878,7 +878,7 @@ class MIMFundingMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:FundingMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/funding',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/funding',
          'mixin': True})
 
     funding: Optional[list[str]] = Field(default=None, description="""Funding awards supporting this project, investigation, or study.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMFundingMixin'], 'slot_uri': 'mim:hasFunding'} })
@@ -891,7 +891,7 @@ class MIMProject(MIMFundingMixin, MIMDescribedMixin, MIMNamedMixin, MIMSeekIDMix
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Project',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/project',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/project',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -919,7 +919,7 @@ class MIMProject(MIMFundingMixin, MIMDescribedMixin, MIMNamedMixin, MIMSeekIDMix
 class MIMLicense(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:License',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/license',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/license',
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
     url: Optional[str] = Field(default=None, description="""Canonical URL for the license text or specification.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMLicense'], 'slot_uri': 'mim:hasUrl'} })
@@ -934,7 +934,7 @@ class MIMLicenseMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:LicenseMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/license',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/license',
          'mixin': True})
 
     license: Optional[str] = Field(default=None, description="""License governing the use, reuse, and distribution of this record and its outputs.""", json_schema_extra = { "linkml_meta": {'close_mappings': ['jerm:termsOfDistribution'],
@@ -949,7 +949,7 @@ class MIMOrganism(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Organism',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/organism',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/organism',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
@@ -969,7 +969,7 @@ class MIMStrain(MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifi
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Strain',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/strain',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/strain',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -994,7 +994,7 @@ class MIMImagingChannel(MIMCommentedMixin, MIMNamedMixin, MIMIdentifiedMixin):
                                               'value': 'aligned'}},
          'class_uri': 'mim:ImagingChannel',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/imaging_channel',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/imaging_channel',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMCommentedMixin']})
 
@@ -1023,7 +1023,7 @@ class MIMImagingInstrument(MIMHardwareComponent):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'mim:ImagingInstrument',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/imaging_instrument',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/imaging_instrument',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'component_type': {'equals_string': 'MIMImagingInstrument',
                                            'name': 'component_type'}}})
@@ -1054,7 +1054,7 @@ class MIMImagingInstrument(MIMHardwareComponent):
 class MIMExternalReference(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ExternalReference',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/external_reference',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/external_reference',
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
     reference_type: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology term classifying the external repository or reference type.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMExternalReference'], 'slot_uri': 'mim:hasReferenceType'} })
@@ -1069,7 +1069,7 @@ class MIMExternalReferencesMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ExternalReferencesMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/external_reference',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/external_reference',
          'mixin': True})
 
     external_references: Optional[list[MIMExternalReference]] = Field(default=None, description="""External repository or database cross-references for this record (e.g., IDR plate or well IDs; PubChem CID, ChEBI ID, or CAS number for a reagent).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMExternalReferencesMixin'],
@@ -1083,7 +1083,7 @@ class MIMAssay(MIMExternalReferencesMixin, MIMLicenseMixin, MIMContributorsMixin
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Assay',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/assay',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/assay',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -1147,7 +1147,7 @@ class MIMAssayReferenceMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:AssayReferenceMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/assay',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/assay',
          'mixin': True})
 
     assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
@@ -1169,7 +1169,7 @@ class MIMAsset(MIMAssayReferenceMixin, MIMExternalReferencesMixin, MIMLicenseMix
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Asset',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/asset',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/asset',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -1222,7 +1222,7 @@ class MIMProtocol(MIMAsset):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Protocol',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/protocol',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/protocol',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMProtocol',
                                        'name': 'asset_type'}}})
@@ -1270,7 +1270,7 @@ class MIMDataFile(MIMAsset, MIMFormatMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Data',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/data_file',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/data_file',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMFormatMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMDataFile',
@@ -1325,7 +1325,7 @@ class MIMDataFile(MIMAsset, MIMFormatMixin):
 class MIMDocument(MIMAsset, MIMFileMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Document',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/document',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/document',
          'mixins': ['MIMFileMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMDocument',
                                        'name': 'asset_type'}}})
@@ -1371,7 +1371,7 @@ class MIMModel(MIMAsset, MIMFormatMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Model',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/model',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/model',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMFormatMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMModel',
@@ -1426,7 +1426,7 @@ class MIMModel(MIMAsset, MIMFormatMixin):
 class MIMPresentation(MIMAsset, MIMFileMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Presentation',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/presentation',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/presentation',
          'mixins': ['MIMFileMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMPresentation',
                                        'name': 'asset_type'}}})
@@ -1472,7 +1472,7 @@ class MIMSOP(MIMProtocol, MIMFileMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:SOP',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/sop',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/sop',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMFileMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMSOP',
@@ -1523,7 +1523,7 @@ class MIMSOP(MIMProtocol, MIMFileMixin):
 class MIMWorkflow(MIMAsset, MIMFileMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Workflow',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/workflow',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/workflow',
          'mixins': ['MIMFileMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMWorkflow',
                                        'name': 'asset_type'}}})
@@ -1569,7 +1569,7 @@ class MIMPublication(MIMAsset):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Publication',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/publication',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/publication',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMPublication',
                                        'name': 'asset_type'}}})
@@ -1624,7 +1624,7 @@ class MIMImageData(MIMDataFile):
                                               'value': 'aligned'}},
          'class_uri': 'mim:ImageData',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/image_data',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/image_data',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMImageData',
                                        'name': 'asset_type'}}})
@@ -1689,7 +1689,7 @@ class MIMScreeningReagent(MIMExternalReferencesMixin, MIMReagentComponent):
                                               'value': 'aligned'}},
          'class_uri': 'mim:ScreeningReagent',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/reagent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/reagent',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMExternalReferencesMixin'],
          'slot_usage': {'component_type': {'equals_string': 'MIMScreeningReagent',
@@ -1734,7 +1734,7 @@ class MIMReplicateMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ReplicateMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/well',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/well',
          'mixin': True})
 
     replicate_id: Optional[str] = Field(default=None, description="""Biological or technical replicate identifier (e.g., Rep1, 1), for plates that correspond to replicate runs and for wells of a replicated condition.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMReplicateMixin'], 'slot_uri': 'mim:hasReplicateId'} })
@@ -1750,7 +1750,7 @@ class MIMPlate(MIMReplicateMixin, MIMExternalReferencesMixin, MIMManufacturerMix
                                               'value': 'aligned'}},
          'class_uri': 'mim:Plate',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/plate',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/plate',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -1787,7 +1787,7 @@ class MIMSitesPerWellMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:SitesPerWellMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/well',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/well',
          'mixin': True})
 
     sites_per_well: Optional[int] = Field(default=None, description="""Number of acquisition fields (sites) imaged per well. On a screen it is the default for all its wells; on a well it overrides the screen-level value.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSitesPerWellMixin'], 'slot_uri': 'mim:hasSitesPerWell'} })
@@ -1803,7 +1803,7 @@ class MIMWell(MIMSitesPerWellMixin, MIMReplicateMixin, MIMExternalReferencesMixi
                                               'value': 'aligned'}},
          'class_uri': 'mim:Well',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/well',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/well',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -1868,7 +1868,7 @@ class MIMScreeningLibrary(MIMManufacturerMixin, MIMVersionedMixin, MIMCommentedM
                                               'value': 'aligned'}},
          'class_uri': 'mim:ScreeningLibrary',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/screen',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/screen',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -1904,7 +1904,7 @@ class MIMScreen(MIMSitesPerWellMixin, MIMAssay):
          'broad_mappings': ['jerm:Experimental_assay'],
          'class_uri': 'mim:Screen',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/screen',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/screen',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMSitesPerWellMixin'],
          'slot_usage': {'assay_category': {'equals_string': 'MIMScreen',
@@ -1974,7 +1974,7 @@ class MIMProcess(MIMAssayReferenceMixin, MIMDescribedMixin, MIMNamedMixin, MIMId
          'broad_mappings': ['jerm:process'],
          'class_uri': 'prov:Activity',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/process',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/process',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -2025,7 +2025,7 @@ class MIMTreatment(MIMProcess):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:treatment',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/treatment',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/treatment',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'process_type': {'equals_string': 'MIMTreatment',
                                          'name': 'process_type'}}})
@@ -2081,7 +2081,7 @@ class MIMImageAcquisition(MIMProcess):
                                               'value': 'aligned'}},
          'class_uri': 'mim:ImageAcquisition',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/image_acquisition',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/image_acquisition',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'process_type': {'equals_string': 'MIMImageAcquisition',
                                          'name': 'process_type'}}})
@@ -2136,7 +2136,7 @@ class MIMScreenTreatment(MIMTreatment):
                                               'value': 'aligned'}},
          'class_uri': 'mim:ScreenTreatment',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/reagent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/reagent',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'process_type': {'equals_string': 'MIMScreenTreatment',
                                          'name': 'process_type'},
@@ -2189,7 +2189,7 @@ class MIMScreenTreatment(MIMTreatment):
 class MIMParameterSpecification(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ParameterSpecification',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/parameter_specification',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/parameter_specification',
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
     parameter_term: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology term defining the protocol or process parameter.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMParameterSpecification'], 'slot_uri': 'mim:hasParameterTerm'} })
@@ -2206,7 +2206,7 @@ class MIMMaterial(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProve
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Material_entity',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/material',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/material',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -2228,7 +2228,7 @@ class MIMSample(MIMMaterial):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Sample',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/sample',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/sample',
          'instantiates': ['mim:AlignmentMetadata']})
 
     derived_from: Optional[list[str]] = Field(default=None, description="""Material from which the sample was derived.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSample'], 'slot_uri': 'jerm:isDerivedFrom'} })
@@ -2246,7 +2246,7 @@ class MIMSample(MIMMaterial):
 class MIMParameterValue(MIMAssignedValueMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ParameterValue',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/parameter_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/parameter_value',
          'mixins': ['MIMAssignedValueMixin']})
 
     specification: str = Field(default=..., description="""Reference to the parameter specification defining this parameter.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMParameterValue'], 'slot_uri': 'mim:hasSpecification'} })
@@ -2256,7 +2256,7 @@ class MIMParameterValue(MIMAssignedValueMixin):
 class MIMMeasurement(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Measurement',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/measurement',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/measurement',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -2279,7 +2279,7 @@ class MIMSampleCharacteristicValue(MIMAssignedValueMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Characteristics_for_sample',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/sample_characteristic_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/sample_characteristic_value',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMAssignedValueMixin']})
 
@@ -2290,7 +2290,7 @@ class MIMSampleCharacteristicValue(MIMAssignedValueMixin):
 class MIMStudyDesign(MIMContributorsMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:StudyDesign',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/study_design',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/study_design',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -2319,7 +2319,7 @@ class MIMStudy(MIMExternalReferencesMixin, MIMLicenseMixin, MIMFundingMixin, MIM
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Study',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/study',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/study',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -2370,7 +2370,7 @@ class MIMInvestigation(MIMFundingMixin, MIMPublicationsMixin, MIMContributorsMix
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Investigation',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/investigation',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/investigation',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -2406,7 +2406,7 @@ class MIMHCSPackage(MIMPackage):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:HCSPackage',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs'})
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs'})
 
     imaging_instruments: Optional[list[MIMImagingInstrument]] = Field(default=None, description="""Reusable microscope and optical hardware configurations referenced by image acquisitions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasImagingInstruments'} })
     image_data_files: Optional[list[MIMImageData]] = Field(default=None, description="""Registry of MIMImageData files referenced by wells and acquisition processes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasImageDataFiles'} })

@@ -25,7 +25,7 @@
 #
 id: https://example.org/package/20230120-v3h-lei-mihcsme-imv01smv03amv01
 title: MIM HCS metadata package
-description: MIM 1.0.0 HCS metadata bundle serialized with the MIM bioimaging/HCS profile 1.0.0
+description: MIM 0.1.0 HCS metadata bundle serialized with the MIM bioimaging/HCS profile 0.1.0
 version: 0.1.0
 comments:
 - 'Source workbook: 20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01.xlsx'
@@ -450,6 +450,6 @@ screening_reagents:
 profile_specific_metadata:
 - id: https://example.org/profile-metadata/20230120-v3h-lei-mihcsme-imv01smv03amv01
   profile_uri: https://w3id.org/mim/profiles/bioimaging/hcs
-  profile_version: 1.0.0
-  mim_schema_version: 1.0.0
-  conforms_to: https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs
+  profile_version: 0.1.0
+  mim_schema_version: 0.1.0
+  conforms_to: https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs

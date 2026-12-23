@@ -11,8 +11,8 @@ from linkml_runtime import SchemaView
 
 from mim_schema.integrity import IntegrityChecker, IntegrityIssue
 
-__version__ = "1.0.0"
-SCHEMA_VERSION = "1.0.0"
+__version__ = "0.1.0"
+SCHEMA_VERSION = "0.1.0"
 
 
 def get_schema_path(relative: str = "mim.yaml") -> Path:

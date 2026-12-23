@@ -58,14 +58,14 @@ MUTATIONS = [
     ("foundation/factor.yaml", "      - jerm:Experimental_factors\n", "      - efo:EFO_0000001\n",
      "broad_mappings 'efo:EFO_0000001' is not a URI or a CURIE with a prefix declared in this module"),
     # Guideline 4.2: versioned publication and term URIs, separate data namespace.
-    ("foundation/license.yaml", "id: https://w3id.org/mim/schemas/1.0.0/foundation/license\n",
+    ("foundation/license.yaml", "id: https://w3id.org/mim/schemas/0.1.0/foundation/license\n",
      "id: https://w3id.org/mim/schemas/foundation/license\n",
      "id 'https://w3id.org/mim/schemas/foundation/license' should be "
-     "'https://w3id.org/mim/schemas/1.0.0/foundation/license'"),
-    ("foundation/factor.yaml", "  mim: https://w3id.org/mim/v1/\n", "  mim: https://w3id.org/mim/\n",
-     "prefix 'mim' is 'https://w3id.org/mim/', expected 'https://w3id.org/mim/v1/'"),
-    ("foundation/sop.yaml", "\nversion: 1.0.0\n", "\nversion: 1.0.1\n",
-     "version '1.0.1' differs from mim.yaml ('1.0.0')"),
+     "'https://w3id.org/mim/schemas/0.1.0/foundation/license'"),
+    ("foundation/factor.yaml", "  mim: https://w3id.org/mim/v0/\n", "  mim: https://w3id.org/mim/\n",
+     "prefix 'mim' is 'https://w3id.org/mim/', expected 'https://w3id.org/mim/v0/'"),
+    ("foundation/sop.yaml", "\nversion: 0.1.0\n", "\nversion: 0.1.1\n",
+     "version '0.1.1' differs from mim.yaml ('0.1.0')"),
     # Every back-reference candidate states must_match_embedding_parent (true or false).
     ("foundation/assay.yaml", "          jerm_range: jerm:Assay\n          must_match_embedding_parent: true\n",
      "          jerm_range: jerm:Assay\n",

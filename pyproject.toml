@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mim-schema"
-version = "1.0.0"
+version = "0.1.0"
 description = "Multiomics and bioImaging Metadata (MIM) LinkML schemas and validation tooling"
 readme = "README.md"
 requires-python = ">=3.10"

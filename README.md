@@ -114,7 +114,9 @@ The repository holds no filled examples. The test suite and CI use `tests/data/2
 
 MIM uses semantic versioning for schema releases:
 
-- **Schema version proper:** each module stores the full schema version in `version` (currently `1.0.0`).
+- **Schema version proper:** each module stores the full schema version in `version` (currently `0.1.0`).
+- **0.x releases:** MIM stays below 1.0.0 until every planned domain is in. Until then any release may rename, remove or tighten elements, and the release notes list each such change. Terms use the `v0` namespace (`https://w3id.org/mim/v0/`).
+- **1.0.0:** the first stable release. Every term moves once from `v0` to `v1`, and the two rules below apply from then on.
 - **Backward-compatible minor releases:** may add classes, attributes, enums, or permissible values; must not remove or rename existing elements or tighten constraints.
 - **Major releases:** may contain breaking changes.
 
@@ -122,10 +124,10 @@ Following LinkML guideline §4.2, the version also appears in two kinds of URI:
 
 | URI | Form | Example | Changes at |
 |-----|------|---------|------------|
-| Publication URI (each module's `id`) | `https://w3id.org/mim/schemas/<full version>/<module path>` | `https://w3id.org/mim/schemas/1.0.0/foundation/assay` | every release |
-| Term URIs (the `mim:` prefix) | `https://w3id.org/mim/v<major>/<term>` | `mim:Well` = `https://w3id.org/mim/v1/Well` | major releases only |
+| Publication URI (each module's `id`) | `https://w3id.org/mim/schemas/<full version>/<module path>` | `https://w3id.org/mim/schemas/0.1.0/foundation/assay` | every release |
+| Term URIs (the `mim:` prefix) | `https://w3id.org/mim/v<major>/<term>` | `mim:Well` = `https://w3id.org/mim/v0/Well` | major releases only |
 
-A profile's index module is published under its directory: `hcs/hcs.yaml` is `https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs`. Point `profile_specific_metadata.conforms_to` at the publication URI of the schema the data conform to.
+A profile's index module is published under its directory: `hcs/hcs.yaml` is `https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs`. Point `profile_specific_metadata.conforms_to` at the publication URI of the schema the data conform to.
 
 **Identifiers in data** do not use `mim:`, because that namespace belongs to the schema's terms and moves with each major version. MIM has no namespace for data: use identifiers in a namespace you control, for example an ORCID for a person, a ROR identifier for an institution, or SEEK or OMERO URLs for records. The test data use full URIs under `https://example.org/`, a domain reserved for examples (`https://example.org/agent/vlasveldmp`).
 
@@ -133,12 +135,13 @@ A profile's index module is published under its directory: `hcs/hcs.yaml` is `ht
 
 **Making a release:**
 1. Replace the version string in every module under `schemas/`; this updates both `version` and `id`.
-2. Update `pyproject.toml`, `mim_schema/__init__.py`, the version check in `.github/workflows/validate.yml`, and the `mim_schema_version` and `conforms_to` values in the test data (`tests/data/`).
-3. For a major release, also change the `mim:` prefix in every module from `v1` to the new major version.
+2. Update `pyproject.toml`, `mim_schema/__init__.py`, the version check in `.github/workflows/validate.yml`, the version strings in the `tests/test_guidelines.py` mutations, and the `mim_schema_version` and `conforms_to` values in the test data (`tests/data/`).
+3. For a major release (including 1.0.0, which moves `v0` to `v1`), also change the `mim:` prefix in every module to the new major version.
+4. Regenerate what is built from the schema: `python scripts/build_models.py` and `python scripts/build_docs_data.py`.
 
 `scripts/check_schema_graph.py` fails if any module's `version`, `id` or `mim:` prefix is out of step with `schemas/mim.yaml`.
 
-The `w3id.org/mim` redirects are not registered yet, so none of these URIs resolve. Before the first release, they need rules for `/mim/schemas/<version>/…` (the tagged schema files) and `/mim/v1/…` (term documentation).
+The `w3id.org/mim` redirects are not registered yet, so none of these URIs resolve. Before the first release, they need rules for `/mim/schemas/<version>/…` (the tagged schema files) and `/mim/v<major>/…` (term documentation).
 
 ## LinkML authoring conventions
 
