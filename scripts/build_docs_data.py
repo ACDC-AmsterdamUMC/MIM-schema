@@ -1,183 +1,155 @@
 #!/usr/bin/env python3
-"""
-Build script for Multi-omics and (bio)Imaging Metadata (MIM).
-Parses modular LinkML YAML schemas across schemas/foundation and schemas/profiles,
-resolves mixins and inheritance (is_a), and outputs model.json and details.json.
+"""Build the MIM documentation model from the resolved LinkML schema.
+
+The output files consumed by ``docs/model.md`` are:
+
+- ``docs/data/model.json`` — class tree and field summaries
+- ``docs/data/details.json`` — per-field inspector details
+
+Unlike the previous implementation, this version uses LinkML ``SchemaView`` so
+imports, inheritance, mixins, and ``slot_usage`` overrides are resolved by
+LinkML itself rather than by a custom YAML walker.
 """
 
-import os
-import glob
+from __future__ import annotations
+
 import json
-import yaml
+from pathlib import Path
+
+from linkml_runtime import SchemaView
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA_PATH = ROOT / "schemas" / "mim.yaml"
+OUTPUT_DIR = ROOT / "docs" / "data"
 
 
-def load_all_schemas(schema_root="schemas"):
-    """Recursively scan and load all active LinkML YAML schema files under schema_root."""
-    schemas = {}
-    yaml_files = glob.glob(os.path.join(schema_root, "**/*.yaml"), recursive=True)
-    
-    for filepath in yaml_files:
-        # Ignore legacy/archived version files to prevent syntax error noise
-        if "older_versions" in filepath or "to_be_checked" in filepath:
-            continue
-            
-        try:
-            with open(filepath, "r", encoding="utf-8") as f:
-                data = yaml.safe_load(f)
-                if data and isinstance(data, dict):
-                    schema_id = data.get("id") or os.path.basename(filepath)
-                    schemas[schema_id] = data
-        except Exception as e:
-            print(f"[Schema Parser] Error loading {filepath}: {e}")
-            
-    return schemas
+def _schema_metadata(sv: SchemaView) -> dict[str, dict]:
+    """Map schema id to its module/profile annotations."""
+    metadata: dict[str, dict] = {}
+    for schema in sv.schema_map.values():
+        annotations = schema.annotations or {}
+        def annotation_value(key: str, default: str) -> str:
+            annotation = (annotations or {}).get(key)
+            if annotation is None:
+                return default
+            return str(getattr(annotation, "value", annotation))
+
+        metadata[str(schema.id)] = {
+            "module": annotation_value("module_name", "general"),
+            "profile": annotation_value("profile", "foundation"),
+        }
+    return metadata
 
 
-def consolidate_model(schemas):
-    """Parse LinkML schemas, resolve class inheritance & mixins, and extract field details."""
-    classes = {}
-    enums = {}
-    total_fields_count = 0
+def consolidate_model(sv: SchemaView) -> tuple[dict, dict]:
+    """Build the model tree and field-detail map from a resolved SchemaView."""
+    classes = sv.all_classes()
+    enums = sv.all_enums() or {}
+    schema_meta = _schema_metadata(sv)
 
-    # Pass 1: Extract all raw class definitions and enumerations
-    for schema_id, schema in schemas.items():
-        module_name = schema.get("annotations", {}).get("module_name", "general")
-        profile_name = schema.get("annotations", {}).get("profile", "foundation")
-
-        # Parse Enumerations
-        for enum_name, enum_def in schema.get("enums", {}).items():
-            p_vals = []
-            if isinstance(enum_def, dict) and "permissible_values" in enum_def:
-                pv_data = enum_def["permissible_values"]
-                if isinstance(pv_data, dict):
-                    p_vals = list(pv_data.keys())
-                elif isinstance(pv_data, list):
-                    p_vals = pv_data
-            enums[enum_name] = {
-                "name": enum_name,
-                "permissible_values": p_vals,
-                "description": enum_def.get("description", "") if isinstance(enum_def, dict) else ""
-            }
-
-        # Parse Classes
-        for cls_name, cls_def in schema.get("classes", {}).items():
-            if not isinstance(cls_def, dict):
-                continue
-            classes[cls_name] = {
-                "name": cls_name,
-                "description": cls_def.get("description", ""),
-                "class_uri": cls_def.get("class_uri", ""),
-                "is_a": cls_def.get("is_a", None),
-                "mixins": cls_def.get("mixins", []),
-                "abstract": cls_def.get("abstract", False),
-                "module": module_name,
-                "profile": profile_name,
-                "attributes": cls_def.get("attributes", {}),
-                "slot_usage": cls_def.get("slot_usage", {})
-            }
-
-    # Recursive attribute resolution function (is_a + mixins)
-    def get_all_attributes(cls_name, visited=None):
-        if visited is None:
-            visited = set()
-        if cls_name in visited or cls_name not in classes:
-            return {}
-        visited.add(cls_name)
-
-        cls = classes[cls_name]
-        resolved_attrs = {}
-
-        # 1. Inherit from parent class (is_a)
-        if cls.get("is_a"):
-            resolved_attrs.update(get_all_attributes(cls["is_a"], visited.copy()))
-
-        # 2. Inherit from mixins
-        for mixin in cls.get("mixins", []):
-            resolved_attrs.update(get_all_attributes(mixin, visited.copy()))
-
-        # 3. Apply class's own declared attributes
-        for attr_name, attr_def in cls.get("attributes", {}).items():
-            if isinstance(attr_def, dict):
-                attr_data = dict(attr_def)
-                attr_data["declared_in"] = cls_name
-                resolved_attrs[attr_name] = attr_data
-
-        return resolved_attrs
+    enum_data = {}
+    for enum_name, enum in sorted(enums.items()):
+        enum_data[enum_name] = {
+            "name": enum_name,
+            "permissible_values": list((enum.permissible_values or {}).keys()),
+            "description": str(enum.description or ""),
+        }
 
     model_tree = []
     details_map = {}
+    total_fields_count = 0
 
-    # Pass 2: Build tree structure and full details dictionary
-    for cls_name, cls in sorted(classes.items()):
-        all_attrs = get_all_attributes(cls_name)
-        fields_list = []
+    for class_name, class_def in sorted(classes.items()):
+        class_meta = schema_meta.get(str(class_def.from_schema), {})
+        fields = []
+        induced_slots = sorted(sv.class_induced_slots(class_name), key=lambda slot: slot.name)
 
-        for attr_name, attr_info in sorted(all_attrs.items()):
-            field_path = f"{cls_name}.{attr_name}"
-            attr_range = attr_info.get("range", "string")
-            is_enum = attr_range in enums
+        for slot in induced_slots:
+            field_path = f"{class_name}.{slot.name}"
+            slot_range = str(slot.range or "string")
+            is_enum = slot_range in enum_data
+            required = bool(slot.required)
+            multivalued = bool(slot.multivalued)
+            inlined = bool(slot.inlined)
+            declared_in = str(slot.owner or class_name)
+            description = str(slot.description or "")
+            slot_uri = str(slot.slot_uri or "")
+            pattern = str(slot.pattern) if slot.pattern else None
+
             total_fields_count += 1
-
-            fields_list.append({
-                "path": field_path,
-                "name": attr_name,
-                "range": attr_range,
-                "required": attr_info.get("required", False),
-                "multivalued": attr_info.get("multivalued", False),
-                "inlined": attr_info.get("inlined", False),
-                "declared_in": attr_info.get("declared_in", cls_name),
-                "is_enum": is_enum
-            })
-
+            fields.append(
+                {
+                    "path": field_path,
+                    "name": str(slot.name),
+                    "range": slot_range,
+                    "required": required,
+                    "multivalued": multivalued,
+                    "inlined": inlined,
+                    "declared_in": declared_in,
+                    "is_enum": is_enum,
+                }
+            )
             details_map[field_path] = {
-                "class": cls_name,
-                "attribute": attr_name,
-                "description": attr_info.get("description", ""),
-                "slot_uri": attr_info.get("slot_uri", ""),
-                "range": attr_range,
-                "required": attr_info.get("required", False),
-                "multivalued": attr_info.get("multivalued", False),
-                "inlined": attr_info.get("inlined", False),
-                "pattern": attr_info.get("pattern", None),
-                "declared_in": attr_info.get("declared_in", cls_name),
+                "class": class_name,
+                "attribute": str(slot.name),
+                "description": description,
+                "slot_uri": slot_uri,
+                "range": slot_range,
+                "required": required,
+                "multivalued": multivalued,
+                "inlined": inlined,
+                "pattern": pattern,
+                "declared_in": declared_in,
                 "is_enum": is_enum,
-                "enum_values": enums[attr_range]["permissible_values"] if is_enum else []
+                "enum_values": enum_data[slot_range]["permissible_values"] if is_enum else [],
             }
 
-        model_tree.append({
-            "class": cls_name,
-            "description": cls["description"],
-            "module": cls["module"],
-            "profile": cls["profile"],
-            "abstract": cls["abstract"],
-            "is_a": cls["is_a"],
-            "mixins": cls["mixins"],
-            "fields": fields_list
-        })
+        model_tree.append(
+            {
+                "class": class_name,
+                "description": str(class_def.description or ""),
+                "module": class_meta.get("module", "general"),
+                "profile": class_meta.get("profile", "foundation"),
+                "abstract": bool(class_def.abstract),
+                "is_a": str(class_def.is_a) if class_def.is_a else None,
+                "mixins": [str(mixin) for mixin in (class_def.mixins or [])],
+                "fields": fields,
+            }
+        )
 
-    summary_stats = {
-        "classes_count": len(classes),
-        "enums_count": len(enums),
-        "total_fields": total_fields_count
+    model_data = {
+        "summary": {
+            "classes_count": len(classes),
+            "enums_count": len(enum_data),
+            "total_fields": total_fields_count,
+        },
+        "classes": model_tree,
+        "enums": enum_data,
     }
+    return model_data, details_map
 
-    return {"summary": summary_stats, "classes": model_tree, "enums": enums}, details_map
 
+def build() -> None:
+    """Build ``docs/data/model.json`` and ``docs/data/details.json``."""
+    sv = SchemaView(str(SCHEMA_PATH))
+    model_data, details_data = consolidate_model(sv)
 
-def build():
-    """Build task outputting model.json and details.json to docs/data/."""
-    os.makedirs("docs/data", exist_ok=True)
-    schemas = load_all_schemas("schemas")
-    model_data, details_data = consolidate_model(schemas)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUTPUT_DIR / "model.json").write_text(
+        json.dumps(model_data, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (OUTPUT_DIR / "details.json").write_text(
+        json.dumps(details_data, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
-    with open("docs/data/model.json", "w", encoding="utf-8") as f:
-        json.dump(model_data, f, indent=2)
-
-    with open("docs/data/details.json", "w", encoding="utf-8") as f:
-        json.dump(details_data, f, indent=2)
-
-    print(f"[Schema Parser] Built docs/data/model.json ({model_data['summary']['classes_count']} classes, "
-          f"{model_data['summary']['enums_count']} enums) & details.json.")
+    summary = model_data["summary"]
+    print(
+        "[Schema Parser] Built docs/data/model.json "
+        f"({summary['classes_count']} classes, {summary['enums_count']} enums, "
+        f"{summary['total_fields']} fields) & details.json."
+    )
 
 
 def on_config(config, **kwargs):
