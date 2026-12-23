@@ -1,4 +1,4 @@
-id: https://w3id.org/mim/schemas/foundation/parameter_specification
+id: https://w3id.org/mim/schemas/1.0.0/foundation/parameter_specification
 name: mim_foundation_parameter_specification
 title: MIM parameter specification
 description: Definition of a protocol or process parameter.
@@ -7,7 +7,7 @@ license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/
+  mim: https://w3id.org/mim/v1/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -19,16 +19,19 @@ default_prefix: mim
 default_range: string
 
 created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
 annotations:
   created_by_name: Tooba Abbassi-Daloii
   created_by_affiliation: Amsterdam UMC; ACDC
-  schema_status: draft
   semantic_basis: JERM
   module_name: parameter_specification
   profile: foundation
 
 classes:
   MIMParameterSpecification:
+    class_uri: mim:ParameterSpecification
     mixins:
       - MIMIdentifiedMixin
       - MIMNamedMixin
@@ -37,6 +40,7 @@ classes:
       allowed: true
     attributes:
       parameter_term:
+        description: Ontology term defining the protocol or process parameter.
         range: MIMOntologyTerm
-        slot_uri: mim:ParameterSpecification_parameter_term
+        slot_uri: mim:hasParameterTerm
         inlined: true
