@@ -106,7 +106,7 @@ This produces `my_package_MIHCSME_view.xlsx` (including a `Registries` sheet), `
 
 The empty MIHCSME workbook (`LEI-MIHCSME.xlsx`) is published on FAIRDOMHub as [LEI-MIHCSME - empty template](https://fairdomhub.org/data_files/6300). MIHCSME is described in [Hosseini et al., 2023](https://doi.org/10.1038/s41597-023-02367-w). The workbook has four metadata sheets (`InvestigationInformation`, `StudyInformation`, `AssayInformation`, `AssayConditions`) and four ontology lookup sheets. An empty MIM HCS workbook, in the MIHCSME layout with dropdowns for ontology terms, will follow in this repository.
 
-The repository holds no filled examples. The test suite and CI use `tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml`: five wells of one MIHCSME screen, mapped to MIM. It is test data, not a template.
+The repository holds no filled examples. The test suite and CI use `tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml`: five wells of one MIHCSME screen (an FDA compound, a kinase inhibitor, a Tunicamycin and a DMSO control on one plate, and an FDA compound on a plate whose Plate and CellLine columns are swapped in the source). It is generated from the screen's MIHCSME workbook by a converter that is not in this repository; its header lists the wells and the conversion notes, and the data owner's email is replaced. It is test data, not a template.
 
 ---
 
