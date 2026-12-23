@@ -1,4 +1,4 @@
-id: https://w3id.org/mim/schemas/foundation/presentation
+id: https://w3id.org/mim/schemas/1.0.0/foundation/presentation
 name: mim_foundation_presentation
 title: MIM presentation
 description: Presentation research asset.
@@ -7,7 +7,7 @@ license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/
+  mim: https://w3id.org/mim/v1/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -19,22 +19,24 @@ default_prefix: mim
 default_range: string
 
 created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
 annotations:
   created_by_name: Tooba Abbassi-Daloii
   created_by_affiliation: Amsterdam UMC; ACDC
-  schema_status: draft
   semantic_basis: JERM
   module_name: presentation
   profile: foundation
 
 classes:
   MIMPresentation:
+    class_uri: mim:Presentation
     is_a: MIMAsset
     slot_usage:
       asset_type:
         equals_string: MIMPresentation
-    attributes:
-      file:
-        range: MIMDataFile
-        slot_uri: mim:Presentation_file
-        inlined: false
+    mixins:
+      - MIMFileMixin
+    extra_slots:
+      allowed: true
