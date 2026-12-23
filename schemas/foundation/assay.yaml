@@ -128,8 +128,9 @@ classes:
     attributes:
       assay_reference:
         description: Back-reference to the assay that this record (a research asset or a process) is part of. When the
-          record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must
-          equal that assay's id.
+          record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id.
+          A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a
+          well) must name that assay.
         range: MIMAssay
         slot_uri: jerm:isPartOf
         inlined: false

@@ -147,10 +147,12 @@ def test_back_reference_candidates_cover_the_example(schema_view, checker):
         for ref in state.references
         if any(cls in checker.descendants(ref.slot.range) for cls, _ in ref.ancestors)
     }
+    # Screen treatments are declared in screen_treatments and referenced from wells, so their
+    # assay_reference is not inside an embedding chain here (the integrity check compares it with
+    # the screen of every referencing well instead).
     assert in_chain == {
         ("MIMScreen", "study_reference"),
         ("MIMImageAcquisition", "assay_reference"),
-        ("MIMScreenTreatment", "assay_reference"),
     }
     assert in_chain <= set(candidates)
 

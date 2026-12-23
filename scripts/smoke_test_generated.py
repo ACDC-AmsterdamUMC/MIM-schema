@@ -105,7 +105,9 @@ def main() -> int:
         screen = package.project.investigations[0].studies[0].assays[0]
         assert type(screen).__name__ == "MIMScreen"
         assert type(screen.processes[0]).__name__ == "MIMImageAcquisition"
-        assert type(screen.plates[0].wells[0].treatments[0]).__name__ == "MIMScreenTreatment"
+        # Wells reference the treatments declared once in screen_treatments.
+        assert type(package.screen_treatments[0]).__name__ == "MIMScreenTreatment"
+        assert type(screen.plates[0].wells[0].treatments[0]).__name__ == "MIMScreenTreatmentId"
         assert type(package.image_data_files[0]).__name__ == "MIMImageData"
 
     print("Generated Pydantic and Python runtime smoke tests passed.")

@@ -2,7 +2,7 @@
 # Source workbook: 20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01.xlsx
 # Schema entry point: schemas/mim.yaml
 # Target class: MIMHCSPackage
-# Plates: 2 | Wells: 5 | Reagents: 4 | Treatments: 5
+# Plates: 2 | Wells: 5 | Reagents: 4 | Treatments: 4
 # Review subset: only 5 of 7084 source wells are included.
 # Declared screen totals remain the source-workbook totals.
 # Wells: 20190207-p1-KIN1:K09, 20190207-p1-KIN1:C03, 20190207-p1-KIN1:J03, 20190207-p1-KIN1:I19, 20190222-p7-KIN1:E02
@@ -13,6 +13,7 @@
 # - The workbook declares 24 plates while 23 plates are present in AssayConditions.
 # - The workbook reports Image number of channels = 2 while three channel definitions are present.
 # - screen_stage is not populated because the workbook has no explicit screen-stage field.
+# - Each distinct treatment is declared once in screen_treatments; wells reference it by id.
 # - Control wells name their compound with a position label (DMSO_1, Mitomycin_3, Tunicamycin_c5b).
 #   Each label is kept as a treatment title and linked to one reagent per compound.
 # - Wells whose remarks are 'Control' get well_role control (EFO:0001461); the source has no well-role column.
@@ -113,24 +114,7 @@ project:
             sample_reference: https://example.org/sample/hepg2-chop-gfp
             image_acquisition: https://example.org/acquisition/amv01
             treatments:
-            - id: https://example.org/treatment/amv01/20190207-p1-kin1/k09
-              process_type: MIMScreenTreatment
-              assay_reference: https://example.org/screen/amv01
-              title: S2549
-              reagent: https://example.org/reagent/amv01/s2549
-              protocol: https://example.org/protocol/amv01/treatment-protocol
-              dose:
-                value_type: MIMQuantityValue
-                numeric_value: 50.0
-                unit:
-                  curie: UO:0000064
-                  label: micromolar
-              duration:
-                value_type: MIMQuantityValue
-                numeric_value: 24.0
-                unit:
-                  curie: UO:0000032
-                  label: hour
+            - https://example.org/treatment/amv01/s2549
             comments:
             - FDA
           - id: https://example.org/well/amv01/20190207-p1-kin1/c03
@@ -142,24 +126,7 @@ project:
             sample_reference: https://example.org/sample/hepg2-chop-gfp
             image_acquisition: https://example.org/acquisition/amv01
             treatments:
-            - id: https://example.org/treatment/amv01/20190207-p1-kin1/c03
-              process_type: MIMScreenTreatment
-              assay_reference: https://example.org/screen/amv01
-              title: S4123
-              reagent: https://example.org/reagent/amv01/s4123
-              protocol: https://example.org/protocol/amv01/treatment-protocol
-              dose:
-                value_type: MIMQuantityValue
-                numeric_value: 50.0
-                unit:
-                  curie: UO:0000064
-                  label: micromolar
-              duration:
-                value_type: MIMQuantityValue
-                numeric_value: 24.0
-                unit:
-                  curie: UO:0000032
-                  label: hour
+            - https://example.org/treatment/amv01/s4123
             comments:
             - KI
           - id: https://example.org/well/amv01/20190207-p1-kin1/j03
@@ -171,24 +138,7 @@ project:
             sample_reference: https://example.org/sample/hepg2-chop-gfp
             image_acquisition: https://example.org/acquisition/amv01
             treatments:
-            - id: https://example.org/treatment/amv01/20190207-p1-kin1/j03
-              process_type: MIMScreenTreatment
-              assay_reference: https://example.org/screen/amv01
-              title: Tunicamycin_c1a
-              reagent: https://example.org/reagent/amv01/tunicamycin
-              protocol: https://example.org/protocol/amv01/treatment-protocol
-              dose:
-                value_type: MIMQuantityValue
-                numeric_value: 0.15
-                unit:
-                  curie: UO:0000064
-                  label: micromolar
-              duration:
-                value_type: MIMQuantityValue
-                numeric_value: 24.0
-                unit:
-                  curie: UO:0000032
-                  label: hour
+            - https://example.org/treatment/amv01/tunicamycin-c1a
             well_role:
               curie: EFO:0001461
               label: control
@@ -203,24 +153,7 @@ project:
             sample_reference: https://example.org/sample/hepg2-chop-gfp
             image_acquisition: https://example.org/acquisition/amv01
             treatments:
-            - id: https://example.org/treatment/amv01/20190207-p1-kin1/i19
-              process_type: MIMScreenTreatment
-              assay_reference: https://example.org/screen/amv01
-              title: DMSO_1
-              reagent: https://example.org/reagent/amv01/dmso
-              protocol: https://example.org/protocol/amv01/treatment-protocol
-              dose:
-                value_type: MIMQuantityValue
-                numeric_value: 0.5
-                unit:
-                  curie: UO:0000064
-                  label: micromolar
-              duration:
-                value_type: MIMQuantityValue
-                numeric_value: 24.0
-                unit:
-                  curie: UO:0000032
-                  label: hour
+            - https://example.org/treatment/amv01/dmso-1
             well_role:
               curie: EFO:0001461
               label: control
@@ -244,24 +177,7 @@ project:
             sample_reference: https://example.org/sample/hepg2-chop-gfp
             image_acquisition: https://example.org/acquisition/amv01
             treatments:
-            - id: https://example.org/treatment/amv01/20190222-p7-kin1/e02
-              process_type: MIMScreenTreatment
-              assay_reference: https://example.org/screen/amv01
-              title: S2549
-              reagent: https://example.org/reagent/amv01/s2549
-              protocol: https://example.org/protocol/amv01/treatment-protocol
-              dose:
-                value_type: MIMQuantityValue
-                numeric_value: 50.0
-                unit:
-                  curie: UO:0000064
-                  label: micromolar
-              duration:
-                value_type: MIMQuantityValue
-                numeric_value: 24.0
-                unit:
-                  curie: UO:0000032
-                  label: hour
+            - https://example.org/treatment/amv01/s2549
             comments:
             - FDA
 agents:
@@ -447,6 +363,79 @@ screening_reagents:
   title: Tunicamycin
   comments:
   - Control compound. The source workbook names its wells with the position label Tunicamycin_c1a, kept as the treatment title.
+screen_treatments:
+- id: https://example.org/treatment/amv01/s2549
+  process_type: MIMScreenTreatment
+  assay_reference: https://example.org/screen/amv01
+  title: S2549
+  reagent: https://example.org/reagent/amv01/s2549
+  protocol: https://example.org/protocol/amv01/treatment-protocol
+  dose:
+    value_type: MIMQuantityValue
+    numeric_value: 50.0
+    unit:
+      curie: UO:0000064
+      label: micromolar
+  duration:
+    value_type: MIMQuantityValue
+    numeric_value: 24.0
+    unit:
+      curie: UO:0000032
+      label: hour
+- id: https://example.org/treatment/amv01/s4123
+  process_type: MIMScreenTreatment
+  assay_reference: https://example.org/screen/amv01
+  title: S4123
+  reagent: https://example.org/reagent/amv01/s4123
+  protocol: https://example.org/protocol/amv01/treatment-protocol
+  dose:
+    value_type: MIMQuantityValue
+    numeric_value: 50.0
+    unit:
+      curie: UO:0000064
+      label: micromolar
+  duration:
+    value_type: MIMQuantityValue
+    numeric_value: 24.0
+    unit:
+      curie: UO:0000032
+      label: hour
+- id: https://example.org/treatment/amv01/tunicamycin-c1a
+  process_type: MIMScreenTreatment
+  assay_reference: https://example.org/screen/amv01
+  title: Tunicamycin_c1a
+  reagent: https://example.org/reagent/amv01/tunicamycin
+  protocol: https://example.org/protocol/amv01/treatment-protocol
+  dose:
+    value_type: MIMQuantityValue
+    numeric_value: 0.15
+    unit:
+      curie: UO:0000064
+      label: micromolar
+  duration:
+    value_type: MIMQuantityValue
+    numeric_value: 24.0
+    unit:
+      curie: UO:0000032
+      label: hour
+- id: https://example.org/treatment/amv01/dmso-1
+  process_type: MIMScreenTreatment
+  assay_reference: https://example.org/screen/amv01
+  title: DMSO_1
+  reagent: https://example.org/reagent/amv01/dmso
+  protocol: https://example.org/protocol/amv01/treatment-protocol
+  dose:
+    value_type: MIMQuantityValue
+    numeric_value: 0.5
+    unit:
+      curie: UO:0000064
+      label: micromolar
+  duration:
+    value_type: MIMQuantityValue
+    numeric_value: 24.0
+    unit:
+      curie: UO:0000032
+      label: hour
 profile_specific_metadata:
 - id: https://example.org/profile-metadata/20230120-v3h-lei-mihcsme-imv01smv03amv01
   profile_uri: https://w3id.org/mim/profiles/bioimaging/hcs

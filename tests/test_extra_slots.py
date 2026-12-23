@@ -14,13 +14,12 @@ def nested_package_with_extras() -> dict:
         "id": "ex:well",
         "well_address": "A01",
         **EXTRA,
-        "treatments": [
-            {
-                "id": "ex:treatment",
-                **EXTRA,
-                "dose": {"value_type": "MIMQuantityValue", "numeric_value": 1.0, **EXTRA},
-            }
-        ],
+        "treatments": ["ex:treatment"],
+    }
+    treatment = {
+        "id": "ex:treatment",
+        **EXTRA,
+        "dose": {"value_type": "MIMQuantityValue", "numeric_value": 1.0, **EXTRA},
     }
     screen = {
         "id": "ex:screen",
@@ -39,6 +38,7 @@ def nested_package_with_extras() -> dict:
         **EXTRA,
         "project": {"id": "ex:project", **EXTRA, "investigations": [{"id": "ex:inv", **EXTRA, "studies": [study]}]},
         "agents": [{"id": "ex:alice", "agent_type": "MIMPerson", **EXTRA}],
+        "screen_treatments": [treatment],
     }
 
 
@@ -76,4 +76,5 @@ def test_bundled_pydantic_models_keep_extra_fields():
     screen = package.project.investigations[0].studies[0].assays[0]
     assert type(screen).__name__ == "MIMScreen"
     assert screen.model_extra == EXTRA
-    assert screen.plates[0].wells[0].treatments[0].dose.model_extra == EXTRA
+    assert screen.plates[0].wells[0].model_extra == EXTRA
+    assert package.screen_treatments[0].dose.model_extra == EXTRA

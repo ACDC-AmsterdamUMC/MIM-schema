@@ -40,7 +40,7 @@ classes:
     class_uri: mim:HCSPackage
     description: Root object for an HCS metadata package. Extends MIMPackage with reusable imaging and screening
       registries; store MIMImageData objects in image_data_files and non-image files (such as library manifests or
-      SOPs) in inherited data_files.
+      SOPs) in inherited data_files, and declare each distinct treatment once in screen_treatments.
     is_a: MIMPackage
     extra_slots:
       allowed: true
@@ -67,9 +67,18 @@ classes:
         inlined_as_list: true
         slot_uri: mim:hasScreeningLibraries
       screening_reagents:
-        description: Reusable perturbation reagent definitions referenced by well-level MIMScreenTreatment records.
+        description: Reusable perturbation reagent definitions referenced by MIMScreenTreatment records.
         range: MIMScreeningReagent
         multivalued: true
         inlined: true
         inlined_as_list: true
         slot_uri: mim:hasScreeningReagents
+      screen_treatments:
+        description: Registry of screen treatments. Each distinct treatment (reagent, dose, duration, vehicle and
+          protocol) is declared once and referenced from every well it was applied to. A shared record describes what
+          was applied, not one treatment event, so it has no performed_on or performers.
+        range: MIMScreenTreatment
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasScreenTreatments
