@@ -66,7 +66,7 @@ Limitations of the legacy `gen-python` dataclasses: required type designators (`
 
 ### Validating an instance
 
-`linkml-validate` checks the shape of every object. It cannot check links between objects, so also run the integrity check, which reports duplicate identifiers, references to undeclared or wrongly typed objects, back-references (`assay_reference`, `study_reference`) that disagree with the object they are embedded in (for a screen treatment, with the screen of every well that references it), HCS registry placement, and well coordinates that disagree with `well_address`:
+`linkml-validate` checks the shape of every object. It cannot check links between objects, so also run the integrity check, which reports duplicate identifiers, references to undeclared or wrongly typed objects, back-references (`assay_reference`, `study_reference`) that disagree with the object they are embedded in (for a screen treatment, with the screen of every well that references it), HCS registry placement (image data in `image_data_files`, screen treatments in `screen_treatments`), and well coordinates that disagree with `well_address`:
 
 ```bash
 linkml-validate -s schemas/mim.yaml -C MIMHCSPackage my_package.yaml

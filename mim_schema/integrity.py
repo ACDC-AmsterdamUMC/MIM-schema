@@ -14,8 +14,9 @@ Errors
                              in a registry, with the object that references it (a process is part
                              of one assay, so a screen treatment's ``assay_reference`` must name the
                              screen of every well that references it)
-    REGISTRY_PLACEMENT       a ``MIMImageData`` record declared outside ``image_data_files`` in an
-                             HCS package
+    REGISTRY_PLACEMENT       in an HCS package, a ``MIMImageData`` record declared outside
+                             ``image_data_files``, or a ``MIMScreenTreatment`` declared outside
+                             ``screen_treatments`` (for example in a screen's ``processes``)
     WELL_COORDINATES         ``well_address`` disagrees with ``row_coordinate``/``column_coordinate``
 
 Warnings
@@ -45,6 +46,13 @@ BACK_REFERENCE_ANNOTATION = "must_match_embedding_parent"
 REPEATS_ANNOTATION = "identical_repeats_allowed"
 
 _WELL_ADDRESS = re.compile(r"^([A-Za-z]+)0*([0-9]+)$")
+
+# Records that an HCS package declares in one registry of MIMHCSPackage (see its description):
+# (record class, registry, what refers to the records).
+_HCS_REGISTRIES = (
+    ("MIMImageData", "image_data_files", "wells and acquisition processes"),
+    ("MIMScreenTreatment", "screen_treatments", "wells"),
+)
 
 
 @dataclass(frozen=True)
@@ -342,21 +350,22 @@ class IntegrityChecker:
         return issues
 
     def _check_registry_placement(self, state: _State, target_class: str) -> list[IntegrityIssue]:
-        """HCS packages keep MIMImageData in image_data_files (see MIMHCSPackage description)."""
-        if "MIMHCSPackage" not in self._classes or "MIMImageData" not in self._classes:
+        """HCS packages keep MIMImageData in image_data_files and MIMScreenTreatment in screen_treatments."""
+        if "MIMHCSPackage" not in self._classes or target_class not in self.descendants("MIMHCSPackage"):
             return []
-        if target_class not in self.descendants("MIMHCSPackage"):
-            return []
-        image_classes = self.descendants("MIMImageData")
         issues = []
-        for identifier, declared in state.declarations.items():
-            for class_name, path, _ in declared:
-                if class_name in image_classes and path.startswith("/data_files/"):
-                    issues.append(IntegrityIssue(
-                        ERROR, "REGISTRY_PLACEMENT", path,
-                        f"MIMImageData '{identifier}' is declared in data_files; an HCS package declares "
-                        "image data in image_data_files.",
-                    ))
+        for record_class, registry, referrers in _HCS_REGISTRIES:
+            if record_class not in self._classes:
+                continue
+            record_classes = self.descendants(record_class)
+            for identifier, declared in state.declarations.items():
+                for class_name, path, _ in declared:
+                    if class_name in record_classes and not path.startswith(f"/{registry}/"):
+                        issues.append(IntegrityIssue(
+                            ERROR, "REGISTRY_PLACEMENT", path,
+                            f"{record_class} '{identifier}' is declared at {path}; an HCS package declares it "
+                            f"in {registry}, and {referrers} reference it by id.",
+                        ))
         return issues
 
 

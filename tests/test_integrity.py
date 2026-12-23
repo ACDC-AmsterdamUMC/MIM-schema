@@ -169,6 +169,19 @@ def test_image_data_belongs_in_image_data_files_in_hcs_packages(checker):
     assert checker.check(pkg, "MIMPackage") == []
 
 
+def test_screen_treatment_belongs_in_screen_treatments_in_hcs_packages(checker, validate):
+    pkg = hcs_package()
+    treatment = pkg.pop("screen_treatments")[0]
+    _screen(pkg)["processes"] = [{**treatment, "process_type": "MIMScreenTreatment"}]
+    assert validate(pkg, "MIMHCSPackage") == []  # the schema allows a treatment among the processes ...
+    issues = checker.check(pkg, "MIMHCSPackage")  # ... but an HCS package declares it in screen_treatments
+    assert codes(issues) == ["REGISTRY_PLACEMENT"]
+    assert issues[0].path.endswith("/assays/0/processes/0")
+    assert "declares it in screen_treatments, and wells reference it by id" in issues[0].message
+    # The foundation package has no screen_treatments registry: processes is correct there.
+    assert checker.check(pkg, "MIMPackage") == []
+
+
 def test_undeclared_key_is_valid_but_reported_with_a_typo_hint(checker, validate):
     pkg = package(agnets=[AGENT])
     assert validate(pkg) == []  # every class allows extra slots

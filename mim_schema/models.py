@@ -2407,7 +2407,7 @@ class MIMInvestigation(MIMFundingMixin, MIMPublicationsMixin, MIMContributorsMix
 
 class MIMHCSPackage(MIMPackage):
     """
-    Root object for an HCS metadata package. Extends MIMPackage with reusable imaging and screening registries; store MIMImageData objects in image_data_files and non-image files (such as library manifests or SOPs) in inherited data_files, and declare each distinct treatment once in screen_treatments.
+    Root object for an HCS metadata package. Extends MIMPackage with reusable imaging and screening registries; store MIMImageData objects in image_data_files and non-image files (such as library manifests or SOPs) in inherited data_files, and declare each distinct treatment once in screen_treatments. The integrity check reports image data or a screen treatment declared anywhere else.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:HCSPackage',
          'extra_slots': {'allowed': True},
