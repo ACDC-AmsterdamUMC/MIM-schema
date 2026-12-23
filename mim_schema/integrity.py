@@ -14,9 +14,11 @@ Errors
                              in a registry, with the object that references it (a process is part
                              of one assay, so a screen treatment's ``assay_reference`` must name the
                              screen of every well that references it)
-    REGISTRY_PLACEMENT       in an HCS package, a ``MIMImageData`` record declared outside
-                             ``image_data_files``, or a ``MIMScreenTreatment`` declared outside
-                             ``screen_treatments`` (for example in a screen's ``processes``)
+    REGISTRY_PLACEMENT       a record declared outside the one registry a package keeps for it: a
+                             ``MIMInstitution`` outside ``institutions`` (for example in ``agents``); in an
+                             HCS package also a ``MIMImageData`` outside ``image_data_files``, or a
+                             ``MIMScreenTreatment`` outside ``screen_treatments`` (for example in a screen's
+                             ``processes``)
     WELL_COORDINATES         ``well_address`` disagrees with ``row_coordinate``/``column_coordinate``
 
 Warnings
@@ -47,11 +49,12 @@ REPEATS_ANNOTATION = "identical_repeats_allowed"
 
 _WELL_ADDRESS = re.compile(r"^([A-Za-z]+)0*([0-9]+)$")
 
-# Records that an HCS package declares in one registry of MIMHCSPackage (see its description):
-# (record class, registry, what refers to the records).
-_HCS_REGISTRIES = (
-    ("MIMImageData", "image_data_files", "wells and acquisition processes"),
-    ("MIMScreenTreatment", "screen_treatments", "wells"),
+# Records that a package declares in one registry only (see the descriptions of MIMPackage and
+# MIMHCSPackage): (package class, record class, registry, what refers to the records).
+_REGISTRIES = (
+    ("MIMPackage", "MIMInstitution", "institutions", "affiliations, funders, projects and contributors"),
+    ("MIMHCSPackage", "MIMImageData", "image_data_files", "wells and acquisition processes"),
+    ("MIMHCSPackage", "MIMScreenTreatment", "screen_treatments", "wells"),
 )
 
 
@@ -350,12 +353,13 @@ class IntegrityChecker:
         return issues
 
     def _check_registry_placement(self, state: _State, target_class: str) -> list[IntegrityIssue]:
-        """HCS packages keep MIMImageData in image_data_files and MIMScreenTreatment in screen_treatments."""
-        if "MIMHCSPackage" not in self._classes or target_class not in self.descendants("MIMHCSPackage"):
-            return []
+        """A package declares institutions in institutions; an HCS package also keeps MIMImageData in
+        image_data_files and MIMScreenTreatment in screen_treatments (see _REGISTRIES)."""
         issues = []
-        for record_class, registry, referrers in _HCS_REGISTRIES:
-            if record_class not in self._classes:
+        for package_class, record_class, registry, referrers in _REGISTRIES:
+            if package_class not in self._classes or record_class not in self._classes:
+                continue
+            if target_class not in self.descendants(package_class):
                 continue
             record_classes = self.descendants(record_class)
             for identifier, declared in state.declarations.items():
@@ -363,7 +367,7 @@ class IntegrityChecker:
                     if class_name in record_classes and not path.startswith(f"/{registry}/"):
                         issues.append(IntegrityIssue(
                             ERROR, "REGISTRY_PLACEMENT", path,
-                            f"{record_class} '{identifier}' is declared at {path}; an HCS package declares it "
+                            f"{record_class} '{identifier}' is declared at {path}; a {package_class} declares it "
                             f"in {registry}, and {referrers} reference it by id.",
                         ))
         return issues

@@ -19,6 +19,7 @@ imports:
   - profile_specific_metadata
   - agent
   - institution
+  - person
   - protocol
   - hardware_component
   - software_component
@@ -87,14 +88,16 @@ classes:
         inlined_as_list: true
         slot_uri: mim:hasProfileSpecificMetadata
       agents:
-        description: Registry of reusable agent records (people, organizations, groups, software) referenced by ID.
+        description: Registry of reusable agent records (persons, departments, groups, software) referenced by ID.
+          Institutions are agents too, but are declared in institutions.
         range: MIMAgent
         multivalued: true
         inlined: true
         inlined_as_list: true
         slot_uri: mim:hasAgents
       institutions:
-        description: Registry of reusable institution records referenced by ID.
+        description: Registry of reusable institution records referenced by ID, for example from affiliations,
+          funders, projects, or contributors.
         range: MIMInstitution
         multivalued: true
         inlined: true

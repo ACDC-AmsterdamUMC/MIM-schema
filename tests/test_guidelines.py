@@ -176,17 +176,34 @@ def test_agent_kinds_are_type_designated_subclasses(schema_view):
     designator = schema_view.induced_slot("agent_type", "MIMAgent")
     assert designator.designates_type and designator.range == "string" and designator.required
     assert set(schema_view.class_children("MIMAgent")) == {
-        "MIMPerson", "MIMOrganization", "MIMDepartment", "MIMGroup", "MIMSoftwareAgent",
+        "MIMPerson", "MIMInstitution", "MIMDepartment", "MIMGroup", "MIMSoftwareAgent",
     }
-    person_only = {"first_name", "middle_name", "last_name", "orcid"}
+    person_only = {"first_name", "middle_name", "last_name", "orcid", "affiliations"}
     assert person_only <= set(schema_view.class_slots("MIMPerson"))
-    assert not person_only & set(schema_view.class_slots("MIMOrganization"))
+    for other in ("MIMInstitution", "MIMDepartment", "MIMGroup", "MIMSoftwareAgent"):
+        assert not person_only & set(schema_view.class_slots(other)), other
     assert "MIMAgentType" not in schema_view.all_enums()
 
 
-@pytest.mark.parametrize("agent_type", ["MIMPerson", "MIMOrganization", "MIMDepartment", "MIMGroup", "MIMSoftwareAgent"])
+def test_an_institution_is_the_organization_agent(schema_view):
+    """Project decision (2026-12-23): one class for institutions, a prov:Organization and so a prov:Agent."""
+    institution = schema_view.get_class("MIMInstitution")
+    assert institution.is_a == "MIMAgent" and institution.class_uri == "prov:Organization"
+    assert "MIMOrganization" not in schema_view.all_classes()
+    assert {"part_of"} <= set(schema_view.class_slots("MIMDepartment")) & set(schema_view.class_slots("MIMGroup"))
+    assert schema_view.induced_slot("part_of", "MIMDepartment").range == "MIMInstitution"
+    assert schema_view.induced_slot("affiliations", "MIMPerson").range == "MIMInstitution"
+
+
+@pytest.mark.parametrize("agent_type", ["MIMPerson", "MIMDepartment", "MIMGroup", "MIMSoftwareAgent"])
 def test_every_agent_kind_validates(validate, agent_type):
     assert validate(package(agents=[{"id": "ex:agent", "agent_type": agent_type}])) == []
+
+
+def test_an_institution_validates_in_institutions(validate):
+    assert validate(package(institutions=[{"id": "ex:institute", "agent_type": "MIMInstitution"}])) == []
+    # Like every agent, an institution names its class in agent_type.
+    assert validate(package(institutions=[{"id": "ex:institute", "title": "Institute"}])) != []
 
 
 @pytest.mark.parametrize("agent", [
@@ -198,8 +215,8 @@ def test_agent_needs_a_concrete_agent_class(validate, agent):
     assert validate(package(agents=[agent])) != []
 
 
-def test_person_fields_on_an_organization_are_reported(checker, validate):
-    pkg = package(agents=[{"id": "ex:core", "agent_type": "MIMOrganization", "first_name": "Core"}])
+def test_person_fields_on_a_department_are_reported(checker, validate):
+    pkg = package(agents=[{"id": "ex:core", "agent_type": "MIMDepartment", "first_name": "Core"}])
     assert validate(pkg) == []  # extra slots are allowed (project policy) ...
     issues = checker.check(pkg, "MIMPackage")  # ... but reported
     assert [(issue.code, issue.path) for issue in issues] == [("UNDECLARED_SLOT", "/agents/0/first_name")]

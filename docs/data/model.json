@@ -2,12 +2,12 @@
   "summary": {
     "classes_count": 82,
     "enums_count": 1,
-    "total_fields": 692
+    "total_fields": 687
   },
   "classes": [
     {
       "class": "MIMAgent",
-      "description": "Agent participating in MIM metadata, such as a person, organization, department, group, or software agent. Abstract; agent_type names the concrete subclass of each agent record.",
+      "description": "Agent participating in MIM metadata, such as a person, institution, department, group, or software agent. Abstract; agent_type names the concrete subclass of each agent record.",
       "module": "agent",
       "profile": "foundation",
       "abstract": true,
@@ -19,16 +19,6 @@
         "MIMCommentedMixin"
       ],
       "fields": [
-        {
-          "path": "MIMAgent.affiliations",
-          "name": "affiliations",
-          "range": "MIMInstitution",
-          "required": false,
-          "multivalued": true,
-          "inlined": false,
-          "declared_in": "MIMAgent",
-          "is_enum": false
-        },
         {
           "path": "MIMAgent.agent_type",
           "name": "agent_type",
@@ -807,22 +797,14 @@
     {
       "class": "MIMDepartment",
       "description": "A department or other organizational unit acting as an agent.",
-      "module": "agent",
+      "module": "institution",
       "profile": "foundation",
       "abstract": false,
       "is_a": "MIMAgent",
-      "mixins": [],
+      "mixins": [
+        "MIMPartOfMixin"
+      ],
       "fields": [
-        {
-          "path": "MIMDepartment.affiliations",
-          "name": "affiliations",
-          "range": "MIMInstitution",
-          "required": false,
-          "multivalued": true,
-          "inlined": false,
-          "declared_in": "MIMDepartment",
-          "is_enum": false
-        },
         {
           "path": "MIMDepartment.agent_type",
           "name": "agent_type",
@@ -869,6 +851,16 @@
           "range": "uriorcurie",
           "required": true,
           "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMDepartment",
+          "is_enum": false
+        },
+        {
+          "path": "MIMDepartment.part_of",
+          "name": "part_of",
+          "range": "MIMInstitution",
+          "required": false,
+          "multivalued": true,
           "inlined": false,
           "declared_in": "MIMDepartment",
           "is_enum": false
@@ -1478,22 +1470,14 @@
     {
       "class": "MIMGroup",
       "description": "A group of people acting as an agent, for example a research group or a consortium.",
-      "module": "agent",
+      "module": "institution",
       "profile": "foundation",
       "abstract": false,
       "is_a": "MIMAgent",
-      "mixins": [],
+      "mixins": [
+        "MIMPartOfMixin"
+      ],
       "fields": [
-        {
-          "path": "MIMGroup.affiliations",
-          "name": "affiliations",
-          "range": "MIMInstitution",
-          "required": false,
-          "multivalued": true,
-          "inlined": false,
-          "declared_in": "MIMGroup",
-          "is_enum": false
-        },
         {
           "path": "MIMGroup.agent_type",
           "name": "agent_type",
@@ -1540,6 +1524,16 @@
           "range": "uriorcurie",
           "required": true,
           "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMGroup",
+          "is_enum": false
+        },
+        {
+          "path": "MIMGroup.part_of",
+          "name": "part_of",
+          "range": "MIMInstitution",
+          "required": false,
+          "multivalued": true,
           "inlined": false,
           "declared_in": "MIMGroup",
           "is_enum": false
@@ -2741,16 +2735,12 @@
     },
     {
       "class": "MIMInstitution",
-      "description": "",
+      "description": "An institution, such as a university, research institute, hospital, company, or funder. It is an agent (a prov:Organization is a prov:Agent), so it can be credited as a contributor or member like a person. Persons name it in affiliations, departments and groups in part_of, and funding records as funder. A package declares it in its institutions registry.",
       "module": "institution",
       "profile": "foundation",
       "abstract": false,
-      "is_a": null,
-      "mixins": [
-        "MIMIdentifiedMixin",
-        "MIMNamedMixin",
-        "MIMDescribedMixin"
-      ],
+      "is_a": "MIMAgent",
+      "mixins": [],
       "fields": [
         {
           "path": "MIMInstitution.address",
@@ -2758,6 +2748,26 @@
           "range": "string",
           "required": false,
           "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMInstitution",
+          "is_enum": false
+        },
+        {
+          "path": "MIMInstitution.agent_type",
+          "name": "agent_type",
+          "range": "string",
+          "required": true,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMInstitution",
+          "is_enum": false
+        },
+        {
+          "path": "MIMInstitution.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
           "inlined": false,
           "declared_in": "MIMInstitution",
           "is_enum": false
@@ -2773,12 +2783,32 @@
           "is_enum": false
         },
         {
+          "path": "MIMInstitution.email",
+          "name": "email",
+          "range": "string",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMInstitution",
+          "is_enum": false
+        },
+        {
           "path": "MIMInstitution.id",
           "name": "id",
           "range": "uriorcurie",
           "required": true,
           "multivalued": false,
           "inlined": false,
+          "declared_in": "MIMInstitution",
+          "is_enum": false
+        },
+        {
+          "path": "MIMInstitution.roles",
+          "name": "roles",
+          "range": "MIMOntologyTerm",
+          "required": false,
+          "multivalued": true,
+          "inlined": true,
           "declared_in": "MIMInstitution",
           "is_enum": false
         },
@@ -3590,97 +3620,6 @@
       ]
     },
     {
-      "class": "MIMOrganization",
-      "description": "An organization acting as an agent, for example a company or a core facility credited as a contributor. Institutions used as affiliations or funders are MIMInstitution records.",
-      "module": "agent",
-      "profile": "foundation",
-      "abstract": false,
-      "is_a": "MIMAgent",
-      "mixins": [],
-      "fields": [
-        {
-          "path": "MIMOrganization.affiliations",
-          "name": "affiliations",
-          "range": "MIMInstitution",
-          "required": false,
-          "multivalued": true,
-          "inlined": false,
-          "declared_in": "MIMOrganization",
-          "is_enum": false
-        },
-        {
-          "path": "MIMOrganization.agent_type",
-          "name": "agent_type",
-          "range": "string",
-          "required": true,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMOrganization",
-          "is_enum": false
-        },
-        {
-          "path": "MIMOrganization.comments",
-          "name": "comments",
-          "range": "string",
-          "required": false,
-          "multivalued": true,
-          "inlined": false,
-          "declared_in": "MIMOrganization",
-          "is_enum": false
-        },
-        {
-          "path": "MIMOrganization.description",
-          "name": "description",
-          "range": "string",
-          "required": false,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMOrganization",
-          "is_enum": false
-        },
-        {
-          "path": "MIMOrganization.email",
-          "name": "email",
-          "range": "string",
-          "required": false,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMOrganization",
-          "is_enum": false
-        },
-        {
-          "path": "MIMOrganization.id",
-          "name": "id",
-          "range": "uriorcurie",
-          "required": true,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMOrganization",
-          "is_enum": false
-        },
-        {
-          "path": "MIMOrganization.roles",
-          "name": "roles",
-          "range": "MIMOntologyTerm",
-          "required": false,
-          "multivalued": true,
-          "inlined": true,
-          "declared_in": "MIMOrganization",
-          "is_enum": false
-        },
-        {
-          "path": "MIMOrganization.title",
-          "name": "title",
-          "range": "string",
-          "required": false,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMOrganization",
-          "is_enum": false
-        }
-      ]
-    },
-    {
       "class": "MIMPackage",
       "description": "Root object for one serialized MIM metadata package. The project hierarchy is embedded; reusable entities are declared once in registries and referenced by identifier elsewhere.",
       "module": "package",
@@ -4016,9 +3955,30 @@
       ]
     },
     {
+      "class": "MIMPartOfMixin",
+      "description": "Adds the institutions that a department or group is part of.",
+      "module": "institution",
+      "profile": "foundation",
+      "abstract": false,
+      "is_a": null,
+      "mixins": [],
+      "fields": [
+        {
+          "path": "MIMPartOfMixin.part_of",
+          "name": "part_of",
+          "range": "MIMInstitution",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMPartOfMixin",
+          "is_enum": false
+        }
+      ]
+    },
+    {
       "class": "MIMPerson",
       "description": "A person acting as an agent, for example a contributor, author, applicant, or contact person.",
-      "module": "agent",
+      "module": "person",
       "profile": "foundation",
       "abstract": false,
       "is_a": "MIMAgent",
@@ -6794,16 +6754,6 @@
       "is_a": "MIMAgent",
       "mixins": [],
       "fields": [
-        {
-          "path": "MIMSoftwareAgent.affiliations",
-          "name": "affiliations",
-          "range": "MIMInstitution",
-          "required": false,
-          "multivalued": true,
-          "inlined": false,
-          "declared_in": "MIMSoftwareAgent",
-          "is_enum": false
-        },
         {
           "path": "MIMSoftwareAgent.agent_type",
           "name": "agent_type",

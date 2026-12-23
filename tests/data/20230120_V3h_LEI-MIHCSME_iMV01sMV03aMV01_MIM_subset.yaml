@@ -191,6 +191,7 @@ agents:
   - https://example.org/institution/lacdr
 institutions:
 - id: https://example.org/institution/lacdr
+  agent_type: MIMInstitution
   title: LACDR
 protocols:
 - id: https://example.org/protocol/amv01/library-protocol

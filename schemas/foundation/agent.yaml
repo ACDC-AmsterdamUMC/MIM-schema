@@ -1,7 +1,8 @@
 id: https://w3id.org/mim/schemas/0.1.0/foundation/agent
 name: mim_foundation_agent
 title: MIM agent
-description: Agent participating in metadata.
+description: Agent participating in metadata. This module has the abstract MIMAgent, software agents and the
+  contributors mixin; persons are in person.yaml, and institutions, departments and groups in institution.yaml.
 version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
@@ -15,7 +16,6 @@ prefixes:
 imports:
   - linkml:types
   - common
-  - institution
   - ontology_term
 default_prefix: mim
 default_range: string
@@ -34,7 +34,7 @@ annotations:
 classes:
   MIMAgent:
     class_uri: prov:Agent
-    description: Agent participating in MIM metadata, such as a person, organization, department, group, or software
+    description: Agent participating in MIM metadata, such as a person, institution, department, group, or software
       agent. Abstract; agent_type names the concrete subclass of each agent record.
     abstract: true
     mixins:
@@ -46,7 +46,7 @@ classes:
       allowed: true
     attributes:
       agent_type:
-        description: Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization,
+        description: Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution,
           MIMDepartment, MIMGroup, or MIMSoftwareAgent).
         range: string
         slot_uri: mim:hasAgentType
@@ -57,91 +57,14 @@ classes:
         range: string
         pattern: ^[^@\s]+@[^@\s]+\.[^@\s]+$
         slot_uri: mim:hasEmail
-      affiliations:
-        description: Institutions with which the agent is affiliated.
-        range: MIMInstitution
-        slot_uri: mim:hasAffiliations
-        multivalued: true
-        inlined: false
       roles:
         description: Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms).
-          Optional, because software, organization, and group agents often have no contributor role.
+          Optional, because software agents, institutions and groups often have no contributor role.
         range: MIMOntologyTerm
         slot_uri: mim:hasRoles
         multivalued: true
         inlined: true
         inlined_as_list: true
-
-  MIMPerson:
-    class_uri: jerm:Person
-    description: A person acting as an agent, for example a contributor, author, applicant, or contact person.
-    is_a: MIMAgent
-    instantiates:
-      - mim:AlignmentMetadata
-    annotations:
-      alignment_status: aligned_with_mim_extensions
-      aligned_standards: JERM
-    broad_mappings:
-      - prov:Person
-    slot_usage:
-      agent_type:
-        equals_string: MIMPerson
-    extra_slots:
-      allowed: true
-    attributes:
-      first_name:
-        description: Given name of the person.
-        range: string
-        slot_uri: mim:hasFirstName
-      middle_name:
-        description: Middle name or initials of the person.
-        range: string
-        slot_uri: mim:hasMiddleName
-      last_name:
-        description: Family name of the person.
-        range: string
-        slot_uri: mim:hasLastName
-      orcid:
-        description: ORCID identifier (URI or CURIE) of the person.
-        range: uriorcurie
-        slot_uri: mim:hasOrcid
-
-  MIMOrganization:
-    class_uri: mim:Organization
-    description: An organization acting as an agent, for example a company or a core facility credited as a
-      contributor. Institutions used as affiliations or funders are MIMInstitution records.
-    is_a: MIMAgent
-    close_mappings:
-      - prov:Organization
-    slot_usage:
-      agent_type:
-        equals_string: MIMOrganization
-    extra_slots:
-      allowed: true
-
-  MIMDepartment:
-    class_uri: mim:Department
-    description: A department or other organizational unit acting as an agent.
-    is_a: MIMAgent
-    broad_mappings:
-      - prov:Organization
-    slot_usage:
-      agent_type:
-        equals_string: MIMDepartment
-    extra_slots:
-      allowed: true
-
-  MIMGroup:
-    class_uri: mim:Group
-    description: A group of people acting as an agent, for example a research group or a consortium.
-    is_a: MIMAgent
-    broad_mappings:
-      - prov:Organization
-    slot_usage:
-      agent_type:
-        equals_string: MIMGroup
-    extra_slots:
-      allowed: true
 
   MIMSoftwareAgent:
     class_uri: prov:SoftwareAgent
