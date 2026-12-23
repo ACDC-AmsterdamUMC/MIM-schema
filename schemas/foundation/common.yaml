@@ -1,4 +1,4 @@
-id: https://w3id.org/mim/schemas/foundation/common
+id: https://w3id.org/mim/schemas/1.0.0/foundation/common
 name: mim_foundation_common
 title: MIM common mixins
 description: Shared local mixins for identifier, name, description, provenance, versioning, comments, and SEEK IDs.
@@ -7,7 +7,7 @@ license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/
+  mim: https://w3id.org/mim/v1/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -17,65 +17,125 @@ default_prefix: mim
 default_range: string
 
 created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
 annotations:
   created_by_name: Tooba Abbassi-Daloii
   created_by_affiliation: Amsterdam UMC; ACDC
-  schema_status: draft
   semantic_basis: JERM
   module_name: common
   profile: foundation
 
 classes:
   MIMProvenanceMixin:
+    class_uri: mim:ProvenanceMixin
     mixin: true
+    extra_slots:
+      allowed: true
     attributes:
       created_on:
         description: Date and time when the metadata record was created.
         range: datetime
-        slot_uri: mim:ProvenanceMixin_created_on
+        slot_uri: mim:createdOn
       modified_on:
         description: Date and time when the metadata record was last modified.
         range: datetime
-        slot_uri: mim:ProvenanceMixin_modified_on
+        slot_uri: mim:modifiedOn
   MIMIdentifiedMixin:
+    class_uri: mim:IdentifiedMixin
     mixin: true
+    extra_slots:
+      allowed: true
     attributes:
       id:
+        description: >-
+          Unique URI or CURIE identifier for the entity, in a namespace the data provider controls
+          (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the
+          namespace of the schema's own terms.
         range: uriorcurie
-        slot_uri: mim:IdentifiedMixin_id
+        slot_uri: mim:hasId
         identifier: true
         required: true
   MIMSeekIDMixin:
+    class_uri: mim:SeekIDMixin
     mixin: true
+    extra_slots:
+      allowed: true
     attributes:
       seek_id:
         description: SEEK identifier for the entity (e.g., https://www.ebi.ac.uk/seek/projects/1).
         range: uri
-        slot_uri: mim:SeekIDMixin_seek_id
-        exact_mappings:
-          - jerm:seekID
+        slot_uri: jerm:seekID
   MIMNamedMixin:
+    class_uri: mim:NamedMixin
     mixin: true
+    extra_slots:
+      allowed: true
     attributes:
       title:
+        description: Human-readable title or name of the entity.
         range: string
-        slot_uri: mim:NamedMixin_title
+        slot_uri: jerm:title
   MIMDescribedMixin:
+    class_uri: mim:DescribedMixin
     mixin: true
+    extra_slots:
+      allowed: true
     attributes:
       description:
+        description: Free-text description of the entity.
         range: string
-        slot_uri: mim:DescribedMixin_description
+        slot_uri: jerm:description
   MIMCommentedMixin:
+    class_uri: mim:CommentedMixin
     mixin: true
+    extra_slots:
+      allowed: true
     attributes:
       comments:
+        description: Free-text notes or curator comments associated with the entity.
         range: string
         multivalued: true
-        slot_uri: mim:CommentedMixin_comments
+        slot_uri: mim:hasComments
   MIMVersionedMixin:
+    class_uri: mim:VersionedMixin
     mixin: true
+    extra_slots:
+      allowed: true
     attributes:
       version:
+        description: Version string of the entity or artifact.
         range: string
-        slot_uri: mim:VersionedMixin_version
+        slot_uri: jerm:version
+
+  MIMCatalogItemMixin:
+    class_uri: mim:CatalogItemMixin
+    description: Adds the vendor catalog and lot numbers of a commercial product.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      catalog_number:
+        description: Vendor catalog, product, or part number (e.g., 781081).
+        range: string
+        slot_uri: mim:hasCatalogNumber
+      lot_number:
+        description: Manufacturing batch or lot number.
+        range: string
+        slot_uri: mim:hasLotNumber
+
+  MIMManufacturerMixin:
+    class_uri: mim:ManufacturerMixin
+    description: Adds the commercial manufacturer or vendor of a product.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      manufacturer:
+        description: Commercial manufacturer or vendor (e.g., Greiner Bio-One for a microplate, Ambion for a screening
+          library).
+        range: string
+        slot_uri: mim:hasManufacturer
+        narrow_mappings:
+          - jerm:manufacturer
