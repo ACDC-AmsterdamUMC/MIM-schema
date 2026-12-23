@@ -1,4 +1,4 @@
-id: https://w3id.org/mim/schemas/profiles/bioimaging/hcs/screen
+id: https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/screen
 name: mim_bioimaging_hcs_screen
 title: MIM HCS screen
 description: MIHCSME-aligned high-content screening assay extending foundation MIMAssay.
@@ -7,7 +7,7 @@ license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/
+  mim: https://w3id.org/mim/v1/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -20,102 +20,111 @@ imports:
   - ../../../foundation/external_reference
   - plate
   - reagent
+  - well
 default_prefix: mim
 default_range: string
 
 created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
 annotations:
   created_by_name: Tooba Abbassi-Daloii
   created_by_affiliation: Amsterdam UMC; ACDC
-  schema_status: draft
   semantic_basis: MIHCSME / EFO / JERM
   module_name: screen
   profile: bioimaging/hcs
 
 classes:
   MIMScreeningLibrary:
+    class_uri: mim:ScreeningLibrary
     description: Reusable screening library metadata shared by one or more screens.
+    instantiates:
+      - mim:AlignmentMetadata
     annotations:
-      alignment_status: MIHCSME_ALIGNED
+      alignment_status: aligned
+      aligned_standards: MIHCSME
     mixins:
       - MIMIdentifiedMixin
       - MIMNamedMixin
       - MIMDescribedMixin
       - MIMVersionedMixin
       - MIMCommentedMixin
+      - MIMManufacturerMixin
+    extra_slots:
+      allowed: true
     attributes:
       library_type:
         description: Perturbation library modality or type (e.g., siRNA library, compound library).
         range: MIMOntologyTerm
-        slot_uri: mim:ScreeningLibrary_library_type
+        slot_uri: mim:hasLibraryType
         inlined: true
-        inlined_as_list: false
-      manufacturer:
-        description: Commercial vendor or provider of the screening library (e.g., Ambion).
-        range: string
-        slot_uri: mim:ScreeningLibrary_manufacturer
       experimental_conditions:
         description: Special growth or environmental conditions applied to cells with this library.
         range: string
-        slot_uri: mim:ScreeningLibrary_experimental_conditions
+        slot_uri: mim:hasExperimentalConditions
       quality_control_description:
         description: Summary of quality control measures applied to the screening library.
         range: string
-        slot_uri: mim:ScreeningLibrary_quality_control_description
+        slot_uri: mim:hasQualityControlDescription
       library_file:
         description: Reference to the MIMDataFile in package data_files describing the library manifest/annotation
           file.
         range: MIMDataFile
-        slot_uri: mim:ScreeningLibrary_library_file
+        slot_uri: mim:hasLibraryFile
         inlined: false
 
   MIMScreen:
+    class_uri: mim:Screen
     description: High-content screening assay extending foundation MIMAssay (inheriting title, description, assay_type
       [EFO], technology_type [FBbi], processes, samples, study_reference, external_references, contributors, and
       license).
+    instantiates:
+      - mim:AlignmentMetadata
     annotations:
-      alignment_status: MIHCSME_ALIGNED
+      alignment_status: aligned
+      aligned_standards: MIHCSME
     is_a: MIMAssay
     slot_usage:
       assay_category:
         equals_string: MIMScreen
+    mixins:
+      - MIMSitesPerWellMixin
+    broad_mappings:
+      - jerm:Experimental_assay
+    extra_slots:
+      allowed: true
     attributes:
       screen_stage:
         description: Screening campaign stage (e.g., primary screen, secondary screen, counter screen, validation
           screen).
         range: MIMOntologyTerm
-        slot_uri: mim:Screen_screen_stage
+        slot_uri: mim:hasScreenStage
         inlined: true
-        inlined_as_list: false
       declared_number_of_biological_replicates:
         description: Declared number of biological replicates in the complete screen.
         range: integer
-        slot_uri: mim:Screen_declared_number_of_biological_replicates
+        slot_uri: mim:hasDeclaredNumberOfBiologicalReplicates
         minimum_value: 1
       declared_number_of_plates:
         description: Declared total number of plates in the complete screen; may exceed the number of plate objects
           included in a partial package.
         range: integer
-        slot_uri: mim:Screen_declared_number_of_plates
-        minimum_value: 1
-      sites_per_well:
-        description: Default number of acquisition fields/sites imaged per well across the screen.
-        range: integer
-        slot_uri: mim:Screen_sites_per_well
+        slot_uri: mim:hasDeclaredNumberOfPlates
         minimum_value: 1
       omero_screen_url:
         description: Direct OMERO or IDR webclient URI for the screen (e.g., show=screen-1460).
         range: uri
-        slot_uri: mim:Screen_omero_screen_url
+        slot_uri: mim:hasOmeroScreenUrl
       library:
         description: Reference to reusable screening-library metadata.
         range: MIMScreeningLibrary
-        slot_uri: mim:Screen_library
+        slot_uri: mim:hasLibrary
         inlined: false
       plates:
         description: Microplates belonging to this high-content screen.
         range: MIMPlate
-        slot_uri: mim:Screen_plates
+        slot_uri: mim:hasPlates
         multivalued: true
         inlined: true
         inlined_as_list: true
