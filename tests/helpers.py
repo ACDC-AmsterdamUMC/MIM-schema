@@ -6,8 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas" / "mim.yaml"
-# A two-well subset of one converted MIHCSME screen; the data owner's email is replaced.
-TWO_WELL_EXAMPLE = ROOT / "tests" / "data" / "20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_2wells.yaml"
+# Five wells of one MIHCSME screen, mapped to MIM; the data owner's email is replaced.
+TEST_PACKAGE = ROOT / "tests" / "data" / "20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml"
 
 AGENT = {"id": "ex:alice", "agent_type": "MIMPerson", "title": "Alice"}
 

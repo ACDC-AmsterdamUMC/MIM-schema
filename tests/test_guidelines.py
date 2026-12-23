@@ -9,7 +9,7 @@ import sys
 
 import pytest
 import yaml
-from helpers import ROOT, TWO_WELL_EXAMPLE, package, project_with_assays
+from helpers import ROOT, TEST_PACKAGE, package, project_with_assays
 
 # Each mutation breaks one rule of scripts/check_schema_graph.py in a copy of
 # schemas/; the check must report it with the given message fragment.
@@ -245,7 +245,7 @@ def test_publication_and_term_uris_are_versioned(schema_view):
 
 
 def test_test_data_keep_identifiers_out_of_mim_and_use_current_schema_uri(schema_view):
-    text = TWO_WELL_EXAMPLE.read_text(encoding="utf-8")
+    text = TEST_PACKAGE.read_text(encoding="utf-8")
     # Identifiers in data never use the term namespace mim:; the test data use example.org.
     assert re.search(r"(?<![\w-])mim:", text) is None
     assert "id: https://example.org/package/" in text

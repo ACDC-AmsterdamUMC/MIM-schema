@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import yaml
-from helpers import ROOT, TWO_WELL_EXAMPLE
+from helpers import ROOT, TEST_PACKAGE
 
 
 def _load_script(name: str):
@@ -133,12 +133,12 @@ def test_agent_roles_are_optional(schema_view):
 
 
 def test_back_reference_candidates_cover_the_example(schema_view, checker):
-    """The graph check's back-reference rule finds every reference in the 2-well example that points
+    """The graph check's back-reference rule finds every reference in the test package that points
     into its own embedding chain, as the integrity check sees it."""
     from mim_schema.integrity import _State
 
     candidates = _load_script("check_schema_graph").back_reference_candidates(schema_view)
-    data = yaml.safe_load(TWO_WELL_EXAMPLE.read_text(encoding="utf-8"))
+    data = yaml.safe_load(TEST_PACKAGE.read_text(encoding="utf-8"))
     state = _State()
     # The traversal IntegrityChecker.check() uses; private, so this test follows any change to it.
     checker._walk(data, checker.resolve_class(data, "MIMHCSPackage"), "", (), state)
