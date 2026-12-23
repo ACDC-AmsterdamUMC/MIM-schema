@@ -1,0 +1,129 @@
+id: https://w3id.org/mim/schemas/1.0.0/extensions/mim_annotations
+name: mim_annotations
+title: MIM schema annotations
+description: >-
+  Meta-model extension (LinkML guidelines, section 4.3) that defines the custom
+  annotations used in the MIM schema modules. It describes the schemas, not
+  instance data, so schemas/mim.yaml does not import it. An element that
+  carries one of these annotations lists the extension class by URI in its
+  `instantiates` metaslot (for example `instantiates: [mim:JermRangeMetadata]`).
+  scripts/check_schema_graph.py checks every annotation of every module
+  against these classes. LinkML tools ignore the annotations.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  orcid: https://orcid.org/
+
+imports:
+  - linkml:types
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+
+classes:
+  MIMModuleMetadata:
+    class_uri: mim:ModuleMetadata
+    description: Schema-level annotations of a MIM schema module.
+    attributes:
+      module_name:
+        description: Short module name; scripts/build_docs_data.py groups the documentation by it.
+        range: string
+        slot_uri: mim:hasModuleName
+        pattern: ^[a-z][a-z0-9_]*$
+        required: true
+      profile:
+        description: Profile the module belongs to, either foundation or a domain profile path such as bioimaging/hcs.
+        range: string
+        slot_uri: mim:hasProfile
+        pattern: ^[a-z][a-z0-9_]*(/[a-z][a-z0-9_]*)*$
+        required: true
+      semantic_basis:
+        description: Standards and ontologies the module is based on, separated by " / " (for example MIHCSME / JERM).
+        range: string
+        slot_uri: mim:hasSemanticBasis
+        pattern: ^[A-Za-z0-9][A-Za-z0-9-]*( / [A-Za-z0-9][A-Za-z0-9-]*)*$
+        required: true
+      created_by_name:
+        description: Name of the author identified by the module's created_by ORCID.
+        range: string
+        slot_uri: mim:hasCreatedByName
+        required: true
+      created_by_affiliation:
+        description: Affiliation of that author.
+        range: string
+        slot_uri: mim:hasCreatedByAffiliation
+        required: true
+      serialization_policy:
+        description: How instance data rooted in the module are serialized (for example hybrid hierarchical bundle).
+        range: string
+        slot_uri: mim:hasSerializationPolicy
+      namespace_status:
+        description: Stability of the namespace the module uses (for example provisional).
+        range: string
+        slot_uri: mim:hasNamespaceStatus
+      ecosystem_name:
+        description: Name of the metadata ecosystem the module belongs to.
+        range: string
+        slot_uri: mim:hasEcosystemName
+
+  MIMAlignmentMetadata:
+    class_uri: mim:AlignmentMetadata
+    description: Class-level annotations that say how and with which external standards a class is aligned. The
+      aligned terms themselves are the class_uri and the builtin mapping metaslots (exact_mappings, broad_mappings,
+      ...). A new domain profile names its standards in aligned_standards and needs no change to this file.
+    attributes:
+      alignment_status:
+        description: Kind of alignment of the class; the values name no standard.
+        range: MIMAlignmentStatus
+        slot_uri: mim:hasAlignmentStatus
+        required: true
+      aligned_standards:
+        description: Standards the class is aligned with, separated by " / " as in semantic_basis (for example
+          MIHCSME / REMBI).
+        range: string
+        slot_uri: mim:hasAlignedStandards
+        pattern: ^[A-Za-z0-9][A-Za-z0-9-]*( / [A-Za-z0-9][A-Za-z0-9-]*)*$
+        required: true
+
+  MIMJermRangeMetadata:
+    class_uri: mim:JermRangeMetadata
+    description: Attribute-level annotation that records the class JERM uses as the range of the attribute's
+      relationship. The attribute's own range can be broader or MIM-specific, for example MIMAgent where JERM uses
+      jerm:Person.
+    attributes:
+      jerm_range:
+        description: CURIE of the JERM range class.
+        range: uriorcurie
+        slot_uri: mim:hasJermRange
+        pattern: ^jerm:[A-Za-z_][A-Za-z0-9_]*$
+        required: true
+
+  MIMBackReferenceMetadata:
+    class_uri: mim:BackReferenceMetadata
+    description: Attribute-level annotation for an optional back-reference to the object that embeds the record.
+      mim_schema.integrity (scripts/check_instance_integrity.py) reports a value that differs from the id of the
+      embedding parent.
+    attributes:
+      must_match_embedding_parent:
+        description: Whether the value must equal the id of the embedding parent.
+        range: boolean
+        slot_uri: mim:mustMatchEmbeddingParent
+        required: true
+
+enums:
+  MIMAlignmentStatus:
+    enum_uri: mim:AlignmentStatus
+    description: Kind of alignment of a MIM class with the external standards named in aligned_standards.
+    permissible_values:
+      aligned:
+        description: The class follows the standards in aligned_standards.
+      aligned_with_mim_extensions:
+        description: The class follows the standards in aligned_standards; MIM adds attributes they do not define.
+      mim_extended_with_mapping:
+        description: A MIM-specific class whose class_uri is a general class of a standard in aligned_standards (for
+          example prov:Activity); related classes of the other standards, if any, are recorded as mappings.
