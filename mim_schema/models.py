@@ -192,8 +192,8 @@ class MIMPackage(MIMVersionedMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNam
 
     project: MIMProject = Field(default=..., description="""Embedded top-level project hierarchy (investigations, studies, assays, processes).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProject'} })
     profile_specific_metadata: Optional[list[MIMProfileSpecificMetadata]] = Field(default=None, description="""Profile-scoped metadata records describing conformance and profile versions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProfileSpecificMetadata'} })
-    agents: Optional[list[Union[MIMPerson,MIMOrganization,MIMDepartment,MIMGroup,MIMSoftwareAgent]]] = Field(default=None, description="""Registry of reusable agent records (people, organizations, groups, software) referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasAgents'} })
-    institutions: Optional[list[MIMInstitution]] = Field(default=None, description="""Registry of reusable institution records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMProject'], 'slot_uri': 'mim:hasInstitutions'} })
+    agents: Optional[list[Union[MIMSoftwareAgent,MIMInstitution,MIMDepartment,MIMGroup,MIMPerson]]] = Field(default=None, description="""Registry of reusable agent records (persons, departments, groups, software) referenced by ID. Institutions are agents too, but are declared in institutions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasAgents'} })
+    institutions: Optional[list[MIMInstitution]] = Field(default=None, description="""Registry of reusable institution records referenced by ID, for example from affiliations, funders, projects, or contributors.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMProject'], 'slot_uri': 'mim:hasInstitutions'} })
     protocols: Optional[list[Union[MIMProtocol,MIMSOP]]] = Field(default=None, description="""Registry of reusable protocol and SOP records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProtocols'} })
     samples: Optional[list[MIMSample]] = Field(default=None, description="""Registry of reusable biological or experimental sample records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMAssay'], 'slot_uri': 'mim:hasSamples'} })
     sample_characteristic_definitions: Optional[list[MIMSampleCharacteristicDefinition]] = Field(default=None, description="""Registry of reusable sample characteristic definitions referenced by ID from samples[].characteristics[].definition.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'],
@@ -264,7 +264,7 @@ class MIMProfileSpecificMetadata(MIMIdentifiedMixin):
 
 class MIMAgent(MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     """
-    Agent participating in MIM metadata, such as a person, organization, department, group, or software agent. Abstract; agent_type names the concrete subclass of each agent record.
+    Agent participating in MIM metadata, such as a person, institution, department, group, or software agent. Abstract; agent_type names the concrete subclass of each agent record.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'abstract': True,
          'class_uri': 'prov:Agent',
@@ -275,169 +275,11 @@ class MIMAgent(MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifie
                     'MIMDescribedMixin',
                     'MIMCommentedMixin']})
 
-    agent_type: Literal["MIMAgent"] = Field(default="MIMAgent", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+    agent_type: Literal["MIMAgent"] = Field(default="MIMAgent", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
          'domain_of': ['MIMAgent'],
          'slot_uri': 'mim:hasAgentType'} })
     email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
-    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
-    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
-    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
-    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
-
-    @field_validator('email')
-    def pattern_email(cls, v):
-        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-        if isinstance(v, list):
-            for element in v:
-                if isinstance(element, str) and not pattern.search(element):
-                    err_msg = f"Invalid email format: {element}"
-                    raise ValueError(err_msg)
-        elif isinstance(v, str) and not pattern.search(v):
-            err_msg = f"Invalid email format: {v}"
-            raise ValueError(err_msg)
-        return v
-
-
-class MIMPerson(MIMAgent):
-    """
-    A person acting as an agent, for example a contributor, author, applicant, or contact person.
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
-                                               'value': 'JERM'},
-                         'alignment_status': {'tag': 'alignment_status',
-                                              'value': 'aligned_with_mim_extensions'}},
-         'broad_mappings': ['prov:Person'],
-         'class_uri': 'jerm:Person',
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
-         'instantiates': ['mim:AlignmentMetadata'],
-         'slot_usage': {'agent_type': {'equals_string': 'MIMPerson',
-                                       'name': 'agent_type'}}})
-
-    first_name: Optional[str] = Field(default=None, description="""Given name of the person.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasFirstName'} })
-    middle_name: Optional[str] = Field(default=None, description="""Middle name or initials of the person.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasMiddleName'} })
-    last_name: Optional[str] = Field(default=None, description="""Family name of the person.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasLastName'} })
-    orcid: Optional[str] = Field(default=None, description="""ORCID identifier (URI or CURIE) of the person.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasOrcid'} })
-    agent_type: Literal["MIMPerson"] = Field(default="MIMPerson", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
-         'domain_of': ['MIMAgent'],
-         'equals_string': 'MIMPerson',
-         'slot_uri': 'mim:hasAgentType'} })
-    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
-    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
-    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
-    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
-    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
-
-    @field_validator('email')
-    def pattern_email(cls, v):
-        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-        if isinstance(v, list):
-            for element in v:
-                if isinstance(element, str) and not pattern.search(element):
-                    err_msg = f"Invalid email format: {element}"
-                    raise ValueError(err_msg)
-        elif isinstance(v, str) and not pattern.search(v):
-            err_msg = f"Invalid email format: {v}"
-            raise ValueError(err_msg)
-        return v
-
-
-class MIMOrganization(MIMAgent):
-    """
-    An organization acting as an agent, for example a company or a core facility credited as a contributor. Institutions used as affiliations or funders are MIMInstitution records.
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Organization',
-         'close_mappings': ['prov:Organization'],
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
-         'slot_usage': {'agent_type': {'equals_string': 'MIMOrganization',
-                                       'name': 'agent_type'}}})
-
-    agent_type: Literal["MIMOrganization"] = Field(default="MIMOrganization", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
-         'domain_of': ['MIMAgent'],
-         'equals_string': 'MIMOrganization',
-         'slot_uri': 'mim:hasAgentType'} })
-    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
-    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
-    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
-    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
-    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
-
-    @field_validator('email')
-    def pattern_email(cls, v):
-        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-        if isinstance(v, list):
-            for element in v:
-                if isinstance(element, str) and not pattern.search(element):
-                    err_msg = f"Invalid email format: {element}"
-                    raise ValueError(err_msg)
-        elif isinstance(v, str) and not pattern.search(v):
-            err_msg = f"Invalid email format: {v}"
-            raise ValueError(err_msg)
-        return v
-
-
-class MIMDepartment(MIMAgent):
-    """
-    A department or other organizational unit acting as an agent.
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'broad_mappings': ['prov:Organization'],
-         'class_uri': 'mim:Department',
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
-         'slot_usage': {'agent_type': {'equals_string': 'MIMDepartment',
-                                       'name': 'agent_type'}}})
-
-    agent_type: Literal["MIMDepartment"] = Field(default="MIMDepartment", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
-         'domain_of': ['MIMAgent'],
-         'equals_string': 'MIMDepartment',
-         'slot_uri': 'mim:hasAgentType'} })
-    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
-    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
-    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
-    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
-    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
-
-    @field_validator('email')
-    def pattern_email(cls, v):
-        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-        if isinstance(v, list):
-            for element in v:
-                if isinstance(element, str) and not pattern.search(element):
-                    err_msg = f"Invalid email format: {element}"
-                    raise ValueError(err_msg)
-        elif isinstance(v, str) and not pattern.search(v):
-            err_msg = f"Invalid email format: {v}"
-            raise ValueError(err_msg)
-        return v
-
-
-class MIMGroup(MIMAgent):
-    """
-    A group of people acting as an agent, for example a research group or a consortium.
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'broad_mappings': ['prov:Organization'],
-         'class_uri': 'mim:Group',
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
-         'slot_usage': {'agent_type': {'equals_string': 'MIMGroup',
-                                       'name': 'agent_type'}}})
-
-    agent_type: Literal["MIMGroup"] = Field(default="MIMGroup", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
-         'domain_of': ['MIMAgent'],
-         'equals_string': 'MIMGroup',
-         'slot_uri': 'mim:hasAgentType'} })
-    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
@@ -467,13 +309,12 @@ class MIMSoftwareAgent(MIMAgent):
          'slot_usage': {'agent_type': {'equals_string': 'MIMSoftwareAgent',
                                        'name': 'agent_type'}}})
 
-    agent_type: Literal["MIMSoftwareAgent"] = Field(default="MIMSoftwareAgent", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+    agent_type: Literal["MIMSoftwareAgent"] = Field(default="MIMSoftwareAgent", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
          'domain_of': ['MIMAgent'],
          'equals_string': 'MIMSoftwareAgent',
          'slot_uri': 'mim:hasAgentType'} })
     email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
@@ -508,7 +349,10 @@ class MIMContributorsMixin(ConfiguredBaseModel):
          'slot_uri': 'jerm:hasContributor'} })
 
 
-class MIMInstitution(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
+class MIMInstitution(MIMAgent):
+    """
+    An institution, such as a university, research institute, hospital, company, or funder. It is an agent (a prov:Organization is a prov:Agent), so it can be credited as a contributor or member like a person. Persons name it in affiliations, departments and groups in part_of, and funding records as funder. A package declares it in its institutions registry.
+    """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
                                                'value': 'PROV-O'},
                          'alignment_status': {'tag': 'alignment_status',
@@ -517,14 +361,169 @@ class MIMInstitution(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
          'extra_slots': {'allowed': True},
          'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/institution',
          'instantiates': ['mim:AlignmentMetadata'],
-         'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
+         'slot_usage': {'agent_type': {'equals_string': 'MIMInstitution',
+                                       'name': 'agent_type'}}})
 
     ror: Optional[str] = Field(default=None, description="""Research Organization Registry (ROR) identifier for the institution.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInstitution'], 'slot_uri': 'mim:hasRor'} })
     address: Optional[str] = Field(default=None, description="""Physical or postal address of the institution.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInstitution'], 'slot_uri': 'mim:hasAddress'} })
     web_page: Optional[str] = Field(default=None, description="""Official homepage URL of the institution.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInstitution'], 'slot_uri': 'mim:hasWebPage'} })
+    agent_type: Literal["MIMInstitution"] = Field(default="MIMInstitution", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+         'domain_of': ['MIMAgent'],
+         'equals_string': 'MIMInstitution',
+         'slot_uri': 'mim:hasAgentType'} })
+    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
+
+    @field_validator('email')
+    def pattern_email(cls, v):
+        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid email format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid email format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class MIMPartOfMixin(ConfiguredBaseModel):
+    """
+    Adds the institutions that a department or group is part of.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:PartOfMixin',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/institution',
+         'mixin': True})
+
+    part_of: Optional[list[str]] = Field(default=None, description="""Institutions this department or group is part of, for example the university of a department or of a research group.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPartOfMixin'], 'slot_uri': 'mim:partOf'} })
+
+
+class MIMDepartment(MIMPartOfMixin, MIMAgent):
+    """
+    A department or other organizational unit acting as an agent.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'broad_mappings': ['prov:Organization'],
+         'class_uri': 'mim:Department',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/institution',
+         'mixins': ['MIMPartOfMixin'],
+         'slot_usage': {'agent_type': {'equals_string': 'MIMDepartment',
+                                       'name': 'agent_type'}}})
+
+    part_of: Optional[list[str]] = Field(default=None, description="""Institutions this department or group is part of, for example the university of a department or of a research group.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPartOfMixin'], 'slot_uri': 'mim:partOf'} })
+    agent_type: Literal["MIMDepartment"] = Field(default="MIMDepartment", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+         'domain_of': ['MIMAgent'],
+         'equals_string': 'MIMDepartment',
+         'slot_uri': 'mim:hasAgentType'} })
+    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
+    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
+    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
+    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
+
+    @field_validator('email')
+    def pattern_email(cls, v):
+        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid email format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid email format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class MIMGroup(MIMPartOfMixin, MIMAgent):
+    """
+    A group of people acting as an agent, for example a research group or a consortium.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'broad_mappings': ['prov:Organization'],
+         'class_uri': 'mim:Group',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/institution',
+         'mixins': ['MIMPartOfMixin'],
+         'slot_usage': {'agent_type': {'equals_string': 'MIMGroup',
+                                       'name': 'agent_type'}}})
+
+    part_of: Optional[list[str]] = Field(default=None, description="""Institutions this department or group is part of, for example the university of a department or of a research group.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPartOfMixin'], 'slot_uri': 'mim:partOf'} })
+    agent_type: Literal["MIMGroup"] = Field(default="MIMGroup", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+         'domain_of': ['MIMAgent'],
+         'equals_string': 'MIMGroup',
+         'slot_uri': 'mim:hasAgentType'} })
+    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
+    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
+    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
+    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
+
+    @field_validator('email')
+    def pattern_email(cls, v):
+        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid email format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid email format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class MIMPerson(MIMAgent):
+    """
+    A person acting as an agent, for example a contributor, author, applicant, or contact person.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
+                                               'value': 'JERM'},
+                         'alignment_status': {'tag': 'alignment_status',
+                                              'value': 'aligned_with_mim_extensions'}},
+         'broad_mappings': ['prov:Person'],
+         'class_uri': 'jerm:Person',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/person',
+         'instantiates': ['mim:AlignmentMetadata'],
+         'slot_usage': {'agent_type': {'equals_string': 'MIMPerson',
+                                       'name': 'agent_type'}}})
+
+    first_name: Optional[str] = Field(default=None, description="""Given name of the person.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasFirstName'} })
+    middle_name: Optional[str] = Field(default=None, description="""Middle name or initials of the person.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasMiddleName'} })
+    last_name: Optional[str] = Field(default=None, description="""Family name of the person.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasLastName'} })
+    orcid: Optional[str] = Field(default=None, description="""ORCID identifier (URI or CURIE) of the person.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasOrcid'} })
+    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the person is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasAffiliations'} })
+    agent_type: Literal["MIMPerson"] = Field(default="MIMPerson", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+         'domain_of': ['MIMAgent'],
+         'equals_string': 'MIMPerson',
+         'slot_uri': 'mim:hasAgentType'} })
+    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
+    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
+    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
+    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
+
+    @field_validator('email')
+    def pattern_email(cls, v):
+        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid email format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid email format: {v}"
+            raise ValueError(err_msg)
+        return v
 
 
 class MIMProtocolComponent(MIMVersionedMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
@@ -2420,8 +2419,8 @@ class MIMHCSPackage(MIMPackage):
     screen_treatments: Optional[list[MIMScreenTreatment]] = Field(default=None, description="""Registry of screen treatments. Each distinct treatment (reagent, dose, duration, vehicle and protocol) is declared once and referenced from every well it was applied to. A shared record describes what was applied, not one treatment event, so it has no performed_on or performers.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasScreenTreatments'} })
     project: MIMProject = Field(default=..., description="""Embedded top-level project hierarchy (investigations, studies, assays, processes).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProject'} })
     profile_specific_metadata: Optional[list[MIMProfileSpecificMetadata]] = Field(default=None, description="""Profile-scoped metadata records describing conformance and profile versions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProfileSpecificMetadata'} })
-    agents: Optional[list[Union[MIMPerson,MIMOrganization,MIMDepartment,MIMGroup,MIMSoftwareAgent]]] = Field(default=None, description="""Registry of reusable agent records (people, organizations, groups, software) referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasAgents'} })
-    institutions: Optional[list[MIMInstitution]] = Field(default=None, description="""Registry of reusable institution records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMProject'], 'slot_uri': 'mim:hasInstitutions'} })
+    agents: Optional[list[Union[MIMSoftwareAgent,MIMInstitution,MIMDepartment,MIMGroup,MIMPerson]]] = Field(default=None, description="""Registry of reusable agent records (persons, departments, groups, software) referenced by ID. Institutions are agents too, but are declared in institutions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasAgents'} })
+    institutions: Optional[list[MIMInstitution]] = Field(default=None, description="""Registry of reusable institution records referenced by ID, for example from affiliations, funders, projects, or contributors.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMProject'], 'slot_uri': 'mim:hasInstitutions'} })
     protocols: Optional[list[Union[MIMProtocol,MIMSOP]]] = Field(default=None, description="""Registry of reusable protocol and SOP records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProtocols'} })
     samples: Optional[list[MIMSample]] = Field(default=None, description="""Registry of reusable biological or experimental sample records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMAssay'], 'slot_uri': 'mim:hasSamples'} })
     sample_characteristic_definitions: Optional[list[MIMSampleCharacteristicDefinition]] = Field(default=None, description="""Registry of reusable sample characteristic definitions referenced by ID from samples[].characteristics[].definition.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'],
@@ -2459,13 +2458,13 @@ MIMCatalogItemMixin.model_rebuild()
 MIMManufacturerMixin.model_rebuild()
 MIMProfileSpecificMetadata.model_rebuild()
 MIMAgent.model_rebuild()
-MIMPerson.model_rebuild()
-MIMOrganization.model_rebuild()
-MIMDepartment.model_rebuild()
-MIMGroup.model_rebuild()
 MIMSoftwareAgent.model_rebuild()
 MIMContributorsMixin.model_rebuild()
 MIMInstitution.model_rebuild()
+MIMPartOfMixin.model_rebuild()
+MIMDepartment.model_rebuild()
+MIMGroup.model_rebuild()
+MIMPerson.model_rebuild()
 MIMProtocolComponent.model_rebuild()
 MIMHardwareComponent.model_rebuild()
 MIMSoftwareComponent.model_rebuild()

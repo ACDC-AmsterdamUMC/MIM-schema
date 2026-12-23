@@ -157,6 +157,20 @@ def test_back_reference_candidates_cover_the_example(schema_view, checker):
     assert in_chain <= set(candidates)
 
 
+def test_agent_modules_import_one_another_without_a_cycle(schema_view):
+    """agent <- institution <- person: affiliations are in their own module (project decision, 2026-12-23)."""
+    def imports(module: str) -> set[str]:
+        path = ROOT / "schemas" / "foundation" / f"{module}.yaml"
+        return set(yaml.safe_load(path.read_text(encoding="utf-8"))["imports"])
+    assert not {"institution", "person"} & imports("agent")
+    assert "agent" in imports("institution") and "person" not in imports("institution")
+    assert {"agent", "institution"} <= imports("person")
+    modules = {name: schema_view.get_class(name).from_schema.rsplit("/", 1)[-1]
+               for name in ("MIMAgent", "MIMSoftwareAgent", "MIMInstitution", "MIMDepartment", "MIMGroup", "MIMPerson")}
+    assert modules == {"MIMAgent": "agent", "MIMSoftwareAgent": "agent", "MIMInstitution": "institution",
+                       "MIMDepartment": "institution", "MIMGroup": "institution", "MIMPerson": "person"}
+
+
 def test_only_cited_records_may_be_repeated(checker, schema_view):
     """Project decision (2026-12-23): web pages and file formats keep their ids and may repeat identically."""
     repeatable = {name for name in schema_view.all_classes() if checker.identical_repeats_allowed(name)}

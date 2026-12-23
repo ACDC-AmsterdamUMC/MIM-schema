@@ -182,6 +182,41 @@ def test_screen_treatment_belongs_in_screen_treatments_in_hcs_packages(checker, 
     assert checker.check(pkg, "MIMPackage") == []
 
 
+INSTITUTION = {"id": "ex:institute", "agent_type": "MIMInstitution", "title": "Institute"}
+
+
+def test_institution_is_an_agent_that_persons_departments_and_projects_reference(checker, validate):
+    department = {"id": "ex:department", "agent_type": "MIMDepartment", "part_of": ["ex:institute"]}
+    pkg = package(agents=[{**AGENT, "affiliations": ["ex:institute"]}, department], institutions=[INSTITUTION])
+    pkg["project"]["institutions"] = ["ex:institute"]
+    pkg["project"]["members"] = ["ex:alice", "ex:institute"]  # an institution can be credited like a person
+    assert validate(pkg) == []
+    assert checker.check(pkg, "MIMPackage", strict=True) == []
+
+
+def test_institution_belongs_in_institutions(checker, validate):
+    pkg = package(agents=[INSTITUTION])
+    assert validate(pkg) == []  # agents accepts every kind of agent ...
+    issues = checker.check(pkg, "MIMPackage")  # ... but a package declares institutions in institutions
+    assert codes(issues) == ["REGISTRY_PLACEMENT"]
+    assert issues[0].path == "/agents/0"
+    assert "declares it in institutions" in issues[0].message
+    assert codes(checker.check(pkg, "MIMHCSPackage")) == ["REGISTRY_PLACEMENT"]
+
+
+def test_affiliations_and_part_of_must_name_institutions(checker):
+    pkg = package(agents=[
+        {**AGENT, "affiliations": ["ex:bob"]},
+        {"id": "ex:bob", "agent_type": "MIMPerson"},
+        {"id": "ex:department", "agent_type": "MIMDepartment", "part_of": ["ex:alice"]},
+    ])
+    issues = checker.check(pkg, "MIMPackage")
+    assert [(i.code, i.path) for i in issues] == [
+        ("REFERENCE_TYPE", "/agents/0/affiliations/0"),
+        ("REFERENCE_TYPE", "/agents/2/part_of/0"),
+    ]
+
+
 def test_undeclared_key_is_valid_but_reported_with_a_typo_hint(checker, validate):
     pkg = package(agnets=[AGENT])
     assert validate(pkg) == []  # every class allows extra slots
