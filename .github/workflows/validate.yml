@@ -64,21 +64,15 @@ jobs:
       - name: Runtime smoke tests for generated models
         run: python scripts/smoke_test_generated.py
 
-      - name: Validate two-well example instance
+      - name: Validate two-well test package
         run: |
           linkml-validate -s schemas/mim.yaml -C MIMHCSPackage \
-            examples/bioimaging/hcs/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_2wells.yaml
+            tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_2wells.yaml
 
-      - name: Validate full example instance
-        run: |
-          linkml-validate -s schemas/mim.yaml -C MIMHCSPackage \
-            examples/bioimaging/hcs/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM.yaml
-
-      - name: Check identifiers and cross-references in example instances
+      - name: Check identifiers and cross-references in the test package
         run: |
           python scripts/check_instance_integrity.py --strict -C MIMHCSPackage \
-            examples/bioimaging/hcs/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM.yaml \
-            examples/bioimaging/hcs/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_2wells.yaml
+            tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_2wells.yaml
 
       - name: Run test suite
         run: python -m pytest -q

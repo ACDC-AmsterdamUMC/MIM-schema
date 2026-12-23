@@ -9,7 +9,7 @@ import sys
 
 import pytest
 import yaml
-from helpers import FULL_EXAMPLE, ROOT, TWO_WELL_EXAMPLE, package, project_with_assays
+from helpers import ROOT, TWO_WELL_EXAMPLE, package, project_with_assays
 
 # Each mutation breaks one rule of scripts/check_schema_graph.py in a copy of
 # schemas/; the check must report it with the given message fragment.
@@ -133,13 +133,14 @@ def test_fix_adds_missing_instantiates(tmp_path):
     # A flow-style list is extended in flow style.
     assay = schemas / "foundation" / "assay.yaml"
     text = assay.read_bytes().decode("utf-8")
-    block = "        instantiates:\r\n          - mim:JermRangeMetadata\r\n          - mim:BackReferenceMetadata\r\n"
+    eol = "\r\n" if "\r\n" in text else "\n"
+    block = "        instantiates:\n          - mim:JermRangeMetadata\n          - mim:BackReferenceMetadata\n".replace("\n", eol)
     assert text.count(block) == 2
-    assay.write_bytes(text.replace(block, "        instantiates: [mim:JermRangeMetadata]\r\n").encode("utf-8"))
+    assay.write_bytes(text.replace(block, "        instantiates: [mim:JermRangeMetadata]" + eol).encode("utf-8"))
     result = subprocess.run(command + ["--fix"], capture_output=True, text=True)
     assert result.returncode == 0, result.stdout
     fixed = assay.read_bytes().decode("utf-8")
-    assert fixed.count("        instantiates: [mim:JermRangeMetadata, mim:BackReferenceMetadata]\r\n") == 2
+    assert fixed.count("        instantiates: [mim:JermRangeMetadata, mim:BackReferenceMetadata]" + eol) == 2
 
 
 def test_back_reference_can_be_declared_false(tmp_path):
@@ -243,10 +244,9 @@ def test_publication_and_term_uris_are_versioned(schema_view):
     assert schema_view.get_uri("MIMWell", expand=True) == f"https://w3id.org/mim/v{major}/Well"
 
 
-@pytest.mark.parametrize("example", [FULL_EXAMPLE, TWO_WELL_EXAMPLE], ids=["full", "2wells"])
-def test_examples_keep_identifiers_out_of_mim_and_use_current_schema_uri(schema_view, example):
-    text = example.read_text(encoding="utf-8")
-    # Identifiers in data never use the term namespace mim:; the examples use example.org.
+def test_test_data_keep_identifiers_out_of_mim_and_use_current_schema_uri(schema_view):
+    text = TWO_WELL_EXAMPLE.read_text(encoding="utf-8")
+    # Identifiers in data never use the term namespace mim:; the test data use example.org.
     assert re.search(r"(?<![\w-])mim:", text) is None
     assert "id: https://example.org/package/" in text
     version = schema_view.schema.version

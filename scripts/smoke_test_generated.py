@@ -18,7 +18,7 @@ from linkml_runtime.loaders import yaml_loader
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas" / "mim.yaml"
 MERGED = ROOT / "build" / "mim.merged.yaml"
-EXAMPLE = ROOT / "examples" / "bioimaging" / "hcs" / "20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_2wells.yaml"
+EXAMPLE = ROOT / "tests" / "data" / "20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_2wells.yaml"
 
 
 def load_module(path: Path, name: str):

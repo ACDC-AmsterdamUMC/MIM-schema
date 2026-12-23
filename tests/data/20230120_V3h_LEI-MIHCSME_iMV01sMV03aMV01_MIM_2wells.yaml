@@ -1,0 +1,354 @@
+# MIM HCS metadata instance generated from the MIHCSME workbook.
+# Source workbook: 20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01.xlsx
+# Schema entry point: schemas/mim.yaml
+# Target class: MIMHCSPackage
+# Plates: 1 | Wells: 2 | Reagents: 2
+# Review subset: only 2 of 7084 source wells are included.
+# Declared screen totals remain the source-workbook totals.
+#
+# Notes:
+# - The source workbook has 2,464 rows where the Plate and CellLine columns are swapped; these are corrected.
+# - The workbook declares 24 plates while 23 plates are present in AssayConditions.
+# - The workbook reports Image number of channels = 2 while three channel definitions are present.
+# - screen_stage is not populated because the workbook has no explicit screen-stage field.
+#
+id: https://example.org/package/20230120-v3h-lei-mihcsme-imv01smv03amv01
+title: MIM HCS metadata package
+description: MIM 1.0.0 HCS metadata bundle serialized with the MIM bioimaging/HCS profile 1.0.0
+version: 0.1.0
+comments:
+- 'Source workbook: 20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01.xlsx'
+- 'Source template: LEI-MIHCSME_userTemplate_v3; generated: Jan-20-2023; created by: RH'
+- 'Source workbook declares 1 cell line(s) used; sample preparation protocol: https://example.org/protocol/amv01-sample-prep'
+project:
+  id: https://example.org/project/imi2-etransafe
+  title: IMI2 eTRANSAFE
+  description: Development of High-throughput screening pipeline for Drug Safety Assessment
+  institutions:
+  - https://example.org/institution/lacdr
+  members:
+  - https://example.org/agent/vlasveldmp
+  investigations:
+  - id: https://example.org/investigation/imv01
+    title: Is integrated stress response related expression of CHOP predictive for DILI
+    description: Development of High-throughput screening pipeline for Drug Safety Assessment
+    contact_person: https://example.org/agent/vlasveldmp
+    contributors:
+    - https://example.org/agent/vlasveldmp
+    studies:
+    - id: https://example.org/study/smv03
+      title: The integrated stress response-related expression of CHOP due to mitochondrial toxicity is predictive for drug-induced
+        liver injury liability.
+      description: High throughput screen of FDA approved drugs on HepG2 CHOP-GFP reproter, followed by downstream hit analysis
+      keywords:
+      - drug-induced liver injury
+      - high-throughput screening
+      - CHOP
+      - mitochondrial toxicity
+      - integrated stress response
+      study_type:
+        curie: EFO:0007550
+        label: high content screen
+      assays:
+      - id: https://example.org/screen/amv01
+        study_reference: https://example.org/study/smv03
+        assay_category: MIMScreen
+        internal_id: aMV01
+        title: High-throughput screen of HepG2 CHOP-GFP reporter
+        description: High-throughput screen of HepG2 CHOP-GFP reporter using FDA approved drugs and kinase inhibitors
+        assay_type:
+          curie: EFO:0007553
+          label: high content screen of cells in treated with a compound library
+        technology_type:
+          curie: FBbi:00000251
+          label: confocal microscopy
+        declared_number_of_biological_replicates: 3
+        declared_number_of_plates: 24
+        sites_per_well: 2
+        omero_screen_url: https://omeroweb.services.universiteitleiden.nl/webclient/?show=screen-1460
+        external_references:
+        - id: https://omeroweb.services.universiteitleiden.nl/webclient/?show=screen-1460
+          title: Assay data URL
+          description: https://omeroweb.services.universiteitleiden.nl/webclient/?show=screen-1460
+        library: https://example.org/library/amv01
+        samples:
+        - https://example.org/sample/hepg2-chop-gfp
+        processes:
+        - id: https://example.org/acquisition/amv01
+          process_type: MIMImageAcquisition
+          title: High-throughput screen of HepG2 CHOP-GFP reporter
+          assay_reference: https://example.org/screen/amv01
+          protocol: https://example.org/protocol/amv01-imaging
+          imaging_method:
+            curie: FBbi:00000251
+            label: confocal microscopy
+          instrument: https://example.org/instrument/nikon-3
+          input_materials:
+          - https://example.org/sample/hepg2-chop-gfp
+          output_data:
+          - https://example.org/imagedata/amv01
+        plates:
+        - id: https://example.org/plate/amv01/20190207-p1-kin1
+          title: 20190207-p1-KIN1
+          description: 2 wells recorded in the source workbook.
+          plate_type: uclear
+          plate_format: 384
+          replicate_id: Rep1
+          manufacturer: Greiner Bio-One
+          catalog_number: '781081'
+          wells:
+          - id: https://example.org/well/amv01/20190207-p1-kin1/k09
+            title: K09
+            well_address: K09
+            row_coordinate: K
+            column_coordinate: 9
+            replicate_id: Rep1
+            sample_reference: https://example.org/sample/hepg2-chop-gfp
+            image_acquisition: https://example.org/acquisition/amv01
+            treatments:
+            - id: https://example.org/treatment/amv01/20190207-p1-kin1/k09
+              process_type: MIMScreenTreatment
+              assay_reference: https://example.org/screen/amv01
+              title: S2549
+              treatment_type:
+                curie: EFO:0000368
+                label: experimental perturbation
+              reagent: https://example.org/reagent/amv01/s2549
+              protocol: https://example.org/protocol/amv01-treatment
+              dose:
+                value_type: MIMQuantityValue
+                numeric_value: 50.0
+                unit:
+                  curie: UO:0000062
+                  label: micromolar
+              duration:
+                value_type: MIMQuantityValue
+                numeric_value: 24.0
+                unit:
+                  curie: UO:0000032
+                  label: hour
+            comments:
+            - FDA
+          - id: https://example.org/well/amv01/20190207-p1-kin1/n16
+            title: N16
+            well_address: N16
+            row_coordinate: N
+            column_coordinate: 16
+            replicate_id: Rep1
+            sample_reference: https://example.org/sample/hepg2-chop-gfp
+            image_acquisition: https://example.org/acquisition/amv01
+            treatments:
+            - id: https://example.org/treatment/amv01/20190207-p1-kin1/n16
+              process_type: MIMScreenTreatment
+              assay_reference: https://example.org/screen/amv01
+              title: S2564
+              treatment_type:
+                curie: EFO:0000368
+                label: experimental perturbation
+              reagent: https://example.org/reagent/amv01/s2564
+              protocol: https://example.org/protocol/amv01-treatment
+              dose:
+                value_type: MIMQuantityValue
+                numeric_value: 50.0
+                unit:
+                  curie: UO:0000062
+                  label: micromolar
+              duration:
+                value_type: MIMQuantityValue
+                numeric_value: 24.0
+                unit:
+                  curie: UO:0000032
+                  label: hour
+            comments:
+            - FDA
+agents:
+- id: https://example.org/agent/vlasveldmp
+  agent_type: MIMPerson
+  first_name: Matthijs
+  last_name: Vlasveld
+  title: Matthijs Vlasveld
+  email: data.owner@example.org
+  affiliations:
+  - https://example.org/institution/lacdr
+  roles:
+  - curie: CRO:0000034
+    label: data owner
+institutions:
+- id: https://example.org/institution/lacdr
+  title: LACDR
+protocols:
+- id: https://example.org/protocol/amv01-library
+  asset_type: MIMProtocol
+  title: SOP_FDA-KI_library_primaryScreen_v1.3.docx
+  description: 'Protocol role: library protocol'
+  protocol_type:
+    curie: https://example.org/protocol-type/library-protocol
+    label: library protocol
+  assay_reference: https://example.org/screen/amv01
+- id: https://example.org/protocol/amv01-growth
+  asset_type: MIMProtocol
+  title: SOP_FDA-KI_library_primaryScreen_v1.3.docx
+  description: 'Protocol role: growth protocol'
+  protocol_type:
+    curie: https://example.org/protocol-type/growth-protocol
+    label: growth protocol
+  assay_reference: https://example.org/screen/amv01
+- id: https://example.org/protocol/amv01-treatment
+  asset_type: MIMProtocol
+  title: SOP_FDA-KI_library_primaryScreen_v1.3.docx
+  description: 'Protocol role: treatment protocol'
+  protocol_type:
+    curie: https://example.org/protocol-type/treatment-protocol
+    label: treatment protocol
+  assay_reference: https://example.org/screen/amv01
+- id: https://example.org/protocol/amv01-data-analysis
+  asset_type: MIMProtocol
+  title: SOP_FDA-KI_library_primaryScreen_DataAnalysis_v1.1.docx
+  description: 'Protocol role: data analysis protocol'
+  protocol_type:
+    curie: https://example.org/protocol-type/data-analysis-protocol
+    label: data analysis protocol
+  assay_reference: https://example.org/screen/amv01
+- id: https://example.org/protocol/amv01-imaging
+  asset_type: MIMProtocol
+  title: SOP_FDAKIScreen.docx
+  description: 'Protocol role: imaging protocol'
+  protocol_type:
+    curie: https://example.org/protocol-type/imaging-protocol
+    label: imaging protocol
+  assay_reference: https://example.org/screen/amv01
+- id: https://example.org/protocol/amv01-sample-prep
+  asset_type: MIMProtocol
+  title: SOP_FDAKIScreen.docx
+  description: 'Protocol role: sample preparation protocol'
+  protocol_type:
+    curie: https://example.org/protocol-type/sample-preparation-protocol
+    label: sample preparation protocol
+  assay_reference: https://example.org/screen/amv01
+samples:
+- id: https://example.org/sample/hepg2-chop-gfp
+  title: HepG2-CHOP-GFP
+  description: Genetically modified human hepatoma HepG2 cell line using bacterial artificial cloning
+  material_type:
+    curie: CLO:0000031
+    label: cell line
+  organism: https://example.org/organism/ncbitaxon-9606
+  characteristics:
+  - definition: https://example.org/chardef/clone-number
+    assigned_value:
+      value_type: MIMTextValue
+      text_value: '16'
+  - definition: https://example.org/chardef/passage-number
+    assigned_value:
+      value_type: MIMTextValue
+      text_value: '18'
+  - definition: https://example.org/chardef/storage-location
+    assigned_value:
+      value_type: MIMTextValue
+      text_value: N2 tank 4th flour
+  - definition: https://example.org/chardef/number-of-cell-lines-used
+    assigned_value:
+      value_type: MIMTextValue
+      text_value: '1'
+sample_characteristic_definitions:
+- id: https://example.org/chardef/clone-number
+  title: clone number
+- id: https://example.org/chardef/passage-number
+  title: passage number
+- id: https://example.org/chardef/storage-location
+  title: storage location
+- id: https://example.org/chardef/number-of-cell-lines-used
+  title: number of cell lines used
+organisms:
+- id: https://example.org/organism/ncbitaxon-9606
+  title: Human
+  taxon:
+    curie: NCBITAXON:9606
+    label: Human
+data_files:
+- id: https://example.org/datafile/fda-lib-v2-xlsx
+  asset_type: MIMDataFile
+  title: FDA_lib_v2.xlsx
+  assay_reference: https://example.org/screen/amv01
+  format:
+    id: https://example.org/format/xlsx
+    title: xlsx
+imaging_instruments:
+- id: https://example.org/instrument/nikon-3
+  component_type: MIMImagingInstrument
+  title: Nikon 3
+  microscope_type:
+    curie: FBbi:00000251
+    label: confocal microscopy
+image_data_files:
+- id: https://example.org/imagedata/amv01
+  asset_type: MIMImageData
+  title: High-throughput screen of HepG2 CHOP-GFP reporter image data
+  assay_reference: https://example.org/screen/amv01
+  acquisition: https://example.org/acquisition/amv01
+  location: https://omeroweb.services.universiteitleiden.nl/webclient/?show=screen-1460
+  size_x: 512
+  size_y: 512
+  size_z: 1
+  size_c: 2
+  size_t: 1
+  channels:
+  - id: https://example.org/channel/amv01/ch-1
+    channel_index: 1
+    is_transmission_channel: false
+    visualization_method:
+      curie: FBbi:00000052
+      label: Hoechst 33342
+    visualized_entity: DNA
+    channel_label: Nuclei
+    title: Nuclei
+  - id: https://example.org/channel/amv01/ch-2
+    channel_index: 2
+    is_transmission_channel: false
+    visualization_method:
+      curie: FBbi:00000405
+      label: fluorescent protein tag
+    visualized_entity: DDIT3
+    channel_label: CHOP-GFP
+    title: CHOP-GFP
+  - id: https://example.org/channel/amv01/ch-3
+    channel_index: 3
+    is_transmission_channel: false
+    visualization_method:
+      curie: FBbi:00000047
+      label: propidium iodide
+    visualized_entity: DNA
+    channel_label: PI
+    title: PI
+  comments:
+  - Source workbook reports Image number of channels = 2 while three channel definitions (Channel 1, 2 and 3) are present.
+screening_libraries:
+- id: https://example.org/library/amv01
+  title: FDA_lib_v2.xlsx
+  version: '2018-08-01 00:00:00'
+  library_type:
+    curie: EFO:0007555
+    label: Compound library
+  manufacturer: Selleck Chem
+  experimental_conditions: NA
+  quality_control_description: NA
+  library_file: https://example.org/datafile/fda-lib-v2-xlsx
+screening_reagents:
+- id: https://example.org/reagent/amv01/s2549
+  component_type: MIMScreeningReagent
+  title: S2549
+  reagent_modality:
+    curie: CHEBI:23888
+    label: small molecule drug
+- id: https://example.org/reagent/amv01/s2564
+  component_type: MIMScreeningReagent
+  title: S2564
+  reagent_modality:
+    curie: CHEBI:23888
+    label: small molecule drug
+profile_specific_metadata:
+- id: https://example.org/profile-metadata/20230120-v3h-lei-mihcsme
+  profile_uri: https://w3id.org/mim/profiles/bioimaging/hcs
+  profile_version: 1.0.0
+  mim_schema_version: 1.0.0
+  conforms_to: https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs
