@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mim-schema"
+version = "1.0.0"
+description = "Multiomics and bioImaging Metadata (MIM) LinkML schemas and validation tooling"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "CC-BY-4.0"
+dependencies = [
+    "linkml>=1.12.1,<2",
+    "linkml-runtime>=1.12.1,<2",
+    "openpyxl>=3.1",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+docs = [
+    "mkdocs",
+    "mkdocs-material",
+]
+dev = [
+    "pytest>=8",
+]
+
+[tool.setuptools]
+packages = [
+    "mim_schema",
+    "mim_schema.schemas",
+    "mim_schema.schemas.extensions",
+    "mim_schema.schemas.foundation",
+    "mim_schema.schemas.profiles",
+    "mim_schema.schemas.profiles.bioimaging",
+    "mim_schema.schemas.profiles.bioimaging.hcs",
+]
+include-package-data = true
+
+[tool.setuptools.package-dir]
+"mim_schema" = "mim_schema"
+"mim_schema.schemas" = "schemas"
+
+[tool.setuptools.package-data]
+"mim_schema.schemas" = ["*.yaml"]
+"mim_schema.schemas.extensions" = ["*.yaml"]
+"mim_schema.schemas.foundation" = ["*.yaml"]
+"mim_schema.schemas.profiles.bioimaging" = ["*.yaml"]
+"mim_schema.schemas.profiles.bioimaging.hcs" = ["*.yaml"]
+
+# Internal notes next to the schemas are not package data (also when a stale
+# *.egg-info/SOURCES.txt from an older local build still lists them).
+[tool.setuptools.exclude-package-data]
+"*" = ["*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
