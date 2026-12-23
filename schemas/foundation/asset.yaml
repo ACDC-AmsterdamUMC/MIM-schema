@@ -1,4 +1,4 @@
-id: https://w3id.org/mim/schemas/foundation/asset
+id: https://w3id.org/mim/schemas/1.0.0/foundation/asset
 name: mim_foundation_asset
 title: MIM research asset
 description: Abstract JERM-aligned research-asset.
@@ -7,7 +7,7 @@ license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/
+  mim: https://w3id.org/mim/v1/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -17,14 +17,18 @@ imports:
 - agent
 - license
 - external_reference
+- assay
+- project
 default_prefix: mim
 default_range: string
 
 created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
 annotations:
   created_by_name: Tooba Abbassi-Daloii
   created_by_affiliation: Amsterdam UMC; ACDC
-  schema_status: draft
   semantic_basis: JERM
   module_name: asset
   profile: foundation
@@ -32,8 +36,11 @@ annotations:
 classes:
   MIMAsset:
     class_uri: jerm:Asset
+    instantiates:
+      - mim:AlignmentMetadata
     annotations:
-      alignment_status: JERM_ALIGNED_WITH_MIM_EXTENSIONS
+      alignment_status: aligned_with_mim_extensions
+      aligned_standards: JERM
     description: all shareable entities in the SEEK are kinds of Assets
     mixins:
     - MIMIdentifiedMixin
@@ -43,52 +50,26 @@ classes:
     - MIMCommentedMixin
     - MIMProvenanceMixin
     - MIMSeekIDMixin
+    - MIMContributorsMixin
+    - MIMAssayReferenceMixin
+    - MIMExternalReferencesMixin
+    - MIMLicenseMixin
     abstract: true
     extra_slots:
       allowed: true
     attributes:
       asset_type:
-        range: MIMAssetTypeEnum
-        slot_uri: mim:Asset_type
+        description: Concrete polymorphic research asset class discriminator.
+        range: string
+        slot_uri: mim:hasAssetType
         designates_type: true
         required: true
-      license:
-        range: MIMLicense
-        slot_uri: mim:Asset_license
-        inlined: false
-      external_references:
-        range: MIMExternalReference
-        slot_uri: mim:Asset_external_references
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-      contributors:
-        range: MIMAgent
-        slot_uri: jerm:hasContributor
-        multivalued: true
-        annotations:
-          jerm_range: jerm:Person
-          mim_range_adaptation: MIMAgent
-      assay_reference:
-        range: uriorcurie
-        slot_uri: jerm:isPartOf
-        annotations:
-          referenced_class: MIMAssay
-          jerm_range: jerm:Assay
       produced_by_project_reference:
-        range: uriorcurie
+        description: Reference to the project that produced this research asset.
+        range: MIMProject
         slot_uri: jerm:itemProducedBy
+        inlined: false
+        instantiates:
+          - mim:JermRangeMetadata
         annotations:
-          referenced_class: MIMProject
           jerm_range: jerm:Project
-enums:
-  MIMAssetTypeEnum:
-    permissible_values:
-      MIMDataFile: {}
-      MIMDocument: {}
-      MIMPublication: {}
-      MIMPresentation: {}
-      MIMWorkflow: {}
-      MIMModel: {}
-      MIMProtocol: {}
-      MIMSOP: {}
