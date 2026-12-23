@@ -17,6 +17,161 @@ Modern biomedical research increasingly combines high-resolution biological imag
 ## The solution
 **MIM (`https://w3id.org/mim/`)** bridges multiomics and imaging metadata by separating **domain-agnostic experimental structure** from **specialized domain profiles**, authored in [**LinkML (YAML)**](https://linkml.io/linkml/intro/overview.html):
 
-1. **JERM-Aligned Foundation (`schemas/foundation/`):** Establishes a shared core for projects, investigations, studies, assays, processes, protocols, samples, research assets, provenance, agents, institutions, and ontology-backed values.
+1. **JERM-Aligned Foundation (`schemas/foundation/`):** Establishes a shared core for projects, investigations, studies, assays, processes, protocols, samples, research assets, provenance, agents, institutions, and ontology-backed values. It reuses the classes and properties of the [JERM ontology](https://github.com/FAIRdom/JERMOntology) where they match; [docs/jerm-alignment.md](docs/jerm-alignment.md) lists what is reused, what is mapped, and what JERM does not cover.
 2. **Modular Domain Profiles (`schemas/profiles/`):** Extends Foundation base classes (`MIMAssay`, `MIMProcess`, `MIMDataFile`, `MIMHardwareComponent`, `MIMReagentComponent`, `MIMTreatment`, `MIMPackage`) without duplicating core metadata entities.
-3. **Hybrid Hierarchical Bundle Serialization (`MIMPackage`):** Embeds the experimental ownership hierarchy (`MIMProject` → `MIMInvestigation` → `MIMStudy` → `MIMAssay` → `MIMProcess`) while declaring reusable entities (`agents`, `institutions`, `protocols`, `samples`, `data_files`, `ontology_sources`) once in top-level registries referenced by identifier (`id`).
+3. **Hybrid Hierarchical Bundle Serialization (`MIMPackage`):** Embeds the experimental ownership hierarchy (`MIMProject` → `MIMInvestigation` → `MIMStudy` → `MIMAssay` → `MIMProcess`) while declaring reusable entities (`agents`, `institutions`, `protocols`, `samples`, `sample_characteristic_definitions`, `organisms`, `factors`, `publications`, `funding`, `licenses`, `data_files`, `documents`, `models`, `presentations`, `workflows`, `ontology_sources`) once in top-level registries referenced by identifier (`id`).
+4. **Open model:** every class declares `extra_slots: {allowed: true}`, so users can add their own fields anywhere. Undeclared fields are valid; `scripts/check_instance_integrity.py` lists them as warnings so that typos remain visible.
+
+---
+
+## Validation and generation
+
+The canonical schema entry point is `schemas/mim.yaml`.
+
+### Root classes
+
+- `MIMPackage` — default root for foundation/general metadata packages.
+- `MIMHCSPackage` — HCS profile root; generate it explicitly with `-t MIMHCSPackage`.
+
+### Modern generators
+
+These resolve the modular schema directly:
+
+```bash
+linkml-validate schemas/mim.yaml
+linkml-lint schemas/mim.yaml --ignore-warnings
+
+gen-json-schema schemas/mim.yaml -t MIMPackage > build/mim.schema.json
+gen-json-schema schemas/mim.yaml -t MIMHCSPackage > build/mim-hcs.schema.json
+gen-pydantic --extra-fields allow schemas/mim.yaml > build/mim_pydantic.py
+gen-shacl schemas/mim.yaml > build/mim.shacl.ttl
+gen-owl schemas/mim.yaml > build/mim.owl.ttl
+```
+
+Pydantic models must be generated with `--extra-fields allow`; with the generator default (`forbid`) they reject instances that `linkml-validate` accepts. The bundled models in `mim_schema/models.py` are regenerated with `python scripts/build_models.py`; `tests/test_models.py` fails when they no longer match the schema.
+
+### Legacy generators
+
+`gen-python`, `gen-jsonld-context`, `gen-shex`, `gen-graphql`, `gen-proto`, `gen-rdf`, and `gen-yaml` use the legacy loader. Generate a merged schema first. `build_merged_schema.py` also converts the class-local attributes into equivalent top-level slots (class-specific settings move to `slot_usage`), because the legacy loader mishandles `slot_usage` on inherited attributes (it generated broken `unknown_<designator>` code in `gen-python` and wrong predicates in `gen-shex`):
+
+```bash
+python scripts/build_merged_schema.py
+gen-python build/mim.merged.yaml > build/mim_generated.py
+gen-jsonld-context build/mim.merged.yaml > build/mim.context.jsonld
+```
+
+The legacy loader logs "Overlapping type and slot names: curie" for the merged schema; it is informational (slot and type names are separate namespaces) and changes nothing in the output.
+
+Limitations of the legacy `gen-python` dataclasses: required type designators (`value_type`, `asset_type`, `component_type`) must be passed explicitly (JSON Schema requires them too), and the dataclasses reject fields that the schema does not declare even though every class allows extra slots. Use the Pydantic models when instances carry extra fields.
+
+### Validating an instance
+
+`linkml-validate` checks the shape of every object. It cannot check links between objects, so also run the integrity check, which reports duplicate identifiers, references to undeclared or wrongly typed objects, back-references (`assay_reference`, `study_reference`) that disagree with the object they are embedded in, HCS registry placement, and well coordinates that disagree with `well_address`:
+
+```bash
+linkml-validate -s schemas/mim.yaml -C MIMHCSPackage my_package.yaml
+python scripts/check_instance_integrity.py -C MIMHCSPackage my_package.yaml          # add --strict to fail on warnings
+```
+
+From Python: `mim_schema.validate_instance(data, "MIMHCSPackage")` and `mim_schema.check_integrity(data, "MIMHCSPackage")`.
+
+### Verification
+
+```bash
+python scripts/check_schema_graph.py
+python scripts/build_docs_data.py
+python scripts/smoke_test_generated.py
+python -m pytest
+```
+
+`scripts/check_schema_graph.py` fails on unresolved imports, unreachable modules, dangling references, duplicate URIs, inheritance/mixin cycles, and violations of the authoring conventions below. Import cycles caused by class-typed cross-references (LinkML guideline §8.1) are reported as warnings; LinkML resolves them correctly across generators.
+
+### Excel export
+
+Write a MIM package to an Excel workbook:
+
+```bash
+python scripts/export_mim_to_excel.py my_package.yaml my_package.xlsx
+```
+
+Additional Excel views:
+
+```bash
+python scripts/export_mim_excel_views.py my_package.yaml my_package
+```
+
+This produces `my_package_MIHCSME_view.xlsx` (including a `Registries` sheet), `my_package_flat_view.xlsx`, `my_package_registries_view.xlsx`, `my_package_EAV_view.xlsx`, `my_package_RDF_triples_view.xlsx`, and `my_package_JSON_payload_view.xlsx`.
+
+### Examples and test data
+
+The empty MIHCSME workbook (`LEI-MIHCSME.xlsx`) is published on FAIRDOMHub as [LEI-MIHCSME - empty template](https://fairdomhub.org/data_files/6300). MIHCSME is described in [Hosseini et al., 2023](https://doi.org/10.1038/s41597-023-02367-w). The workbook has four metadata sheets (`InvestigationInformation`, `StudyInformation`, `AssayInformation`, `AssayConditions`) and four ontology lookup sheets. An empty MIM HCS workbook, in the MIHCSME layout with dropdowns for ontology terms, will follow in this repository.
+
+The repository holds no filled examples. The test suite and CI use `tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_2wells.yaml`, a two-well subset of one converted MIHCSME screen. It is test data, not a template.
+
+---
+
+## Versioning policy
+
+MIM uses semantic versioning for schema releases:
+
+- **Schema version proper:** each module stores the full schema version in `version` (currently `1.0.0`).
+- **Backward-compatible minor releases:** may add classes, attributes, enums, or permissible values; must not remove or rename existing elements or tighten constraints.
+- **Major releases:** may contain breaking changes.
+
+Following LinkML guideline §4.2, the version also appears in two kinds of URI:
+
+| URI | Form | Example | Changes at |
+|-----|------|---------|------------|
+| Publication URI (each module's `id`) | `https://w3id.org/mim/schemas/<full version>/<module path>` | `https://w3id.org/mim/schemas/1.0.0/foundation/assay` | every release |
+| Term URIs (the `mim:` prefix) | `https://w3id.org/mim/v<major>/<term>` | `mim:Well` = `https://w3id.org/mim/v1/Well` | major releases only |
+
+A profile's index module is published under its directory: `hcs/hcs.yaml` is `https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs`. Point `profile_specific_metadata.conforms_to` at the publication URI of the schema the data conform to.
+
+**Identifiers in data** do not use `mim:`, because that namespace belongs to the schema's terms and moves with each major version. MIM has no namespace for data: use identifiers in a namespace you control, for example an ORCID for a person, a ROR identifier for an institution, or SEEK or OMERO URLs for records. The test data use full URIs under `https://example.org/`, a domain reserved for examples (`https://example.org/agent/vlasveldmp`).
+
+**Data instance versions:** `MIMPackage.version` is the metadata package version, not the MIM schema version. Record the schema version in `profile_specific_metadata.mim_schema_version` when needed.
+
+**Making a release:**
+1. Replace the version string in every module under `schemas/`; this updates both `version` and `id`.
+2. Update `pyproject.toml`, `mim_schema/__init__.py`, the version check in `.github/workflows/validate.yml`, and the `mim_schema_version` and `conforms_to` values in the test data (`tests/data/`).
+3. For a major release, also change the `mim:` prefix in every module from `v1` to the new major version.
+
+`scripts/check_schema_graph.py` fails if any module's `version`, `id` or `mim:` prefix is out of step with `schemas/mim.yaml`.
+
+The `w3id.org/mim` redirects are not registered yet, so none of these URIs resolve. Before the first release, they need rules for `/mim/schemas/<version>/…` (the tagged schema files) and `/mim/v1/…` (term documentation).
+
+## LinkML authoring conventions
+
+The schema follows the LinkML guidelines for reusable schemas (v20261012):
+
+- Classes use PascalCase with the `MIM` prefix; mixins carry the `Mixin` suffix and are only used as mixins.
+- Every class and enum has an explicit URI. In the MIM namespace it drops the `MIM` prefix (`MIMAgent` → `mim:Agent`); where a JERM or PROV-O class matches exactly, that class is the URI (`MIMPerson` → `jerm:Person`).
+- Attributes are defined locally on classes rather than as global slots, and no slot aliases are used.
+- An attribute used by unrelated classes is defined once, in a mixin (for example `external_references` in `MIMExternalReferencesMixin`). Only the registries of `MIMPackage` repeat an attribute name, because they hold the records themselves.
+- `MIMPackage` keeps one registry per kind of record (`data_files`, `documents`, `models`, `protocols`, …), not the single type-designated list of guideline §6.2. This is a project decision: per-kind registries let the schema constrain each kind, and they keep the package shape stable.
+- Enumerations do not use enum inheritance and do not carry an `Enum` suffix.
+- Permissible values use a consistent lowercase style and contain no spaces or special characters.
+- Cross-references use the target class as their range (for example `study_reference` has range `MIMStudy`) rather than a free-form `uriorcurie` string.
+- An attribute whose relationship JERM defines uses the JERM property as `slot_uri` (for example `title` → `jerm:title`, `contributors` → `jerm:hasContributor`). A JERM property is the `slot_uri` of one attribute name only; partial matches are recorded with the builtin mapping metaslots (`exact_mappings`, `close_mappings`, `broad_mappings`, `narrow_mappings`, `related_mappings`).
+- Every attribute has an explicit `slot_uri`: either an external term (for example `jerm:hasContributor`) or an IRI minted by MIM. A minted IRI follows one rule, derived from the attribute name alone:
+  - a noun phrase becomes `has` plus the name in CamelCase, keeping singular or plural as written: `assay_category` → `mim:hasAssayCategory`, `external_references` → `mim:hasExternalReferences`;
+  - a name that is already a verb phrase (first word `is`, `has` or `must`, or last word a preposition) is only camel-cased: `created_on` → `mim:createdOn`, `is_transmission_channel` → `mim:isTransmissionChannel`.
+
+  The IRI does not name a class, because an attribute name denotes one relationship in every class: it has the same `slot_uri` and `range` everywhere, and a JSON-LD context maps a term to only one IRI. The rule never produces the bare `mim:<attribute>`, which `gen-owl` uses for the attribute's own property; an attribute declared with that IRI in several classes would lose its label and definitions.
+- Custom annotations are structured (guideline §4.3). [`schemas/extensions/mim_annotations.yaml`](schemas/extensions/mim_annotations.yaml) is a meta-model extension: each of its classes defines a group of annotation tags and their allowed values, like a form to fill in. For example, `MIMJermRangeMetadata` defines `jerm_range`, which is required and must be a `jerm:` CURIE. An element that carries annotations names the form they follow in `instantiates`:
+
+  ```yaml
+  technology_type:
+    range: MIMOntologyTerm
+    instantiates:
+      - mim:JermRangeMetadata   # the annotations below follow this form
+    annotations:
+      jerm_range: jerm:Technology_type
+  ```
+
+  `instantiates` describes the schema itself. It does not change the attribute's range, it is not inheritance, and it does not affect instance data: it is not in the JSON-LD context or the OWL output, and the generated Python models only copy it as metadata. Only `scripts/check_schema_graph.py` reads it, to report unknown tags, missing required tags and invalid values. Each tag is defined by one extension class only, so the check names the entry an element is missing, and `python scripts/check_schema_graph.py --fix` adds it, in the module's own layout. When you write a module or a profile, you can therefore write the annotations alone and let `--fix` add the `instantiates` entries. The extension is not imported by `schemas/mim.yaml`. The schema status uses the builtin `status` metaslot.
+- Optional back-references to an embedding parent carry the annotation `must_match_embedding_parent: true` (`instantiates: [mim:BackReferenceMetadata]`); the integrity check verifies them. `scripts/check_schema_graph.py` finds every reference that can point to a record embedding its own record, directly or through a chain (screen → plate → well → treatment), and requires the annotation there: `true` for a back-reference, `false` for a reference to another record of that class.
+- Type-designated polymorphism uses a string discriminator with `designates_type: true` and concrete subclasses with `equals_string`; enums are not used as type designators. Kinds of agents, for example, are the subclasses `MIMPerson`, `MIMOrganization`, `MIMDepartment`, `MIMGroup`, and `MIMSoftwareAgent` (`agent_type: MIMPerson`), and only `MIMPerson` has name and ORCID fields.
+- Whenever a multivalued attribute sets `inlined: true`, it also sets `inlined_as_list` explicitly.
+- Every class declares `extra_slots: {allowed: true}` (project decision: the model stays open for user-defined fields).
+- `scripts/check_schema_graph.py` enforces these conventions.
