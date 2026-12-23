@@ -74,5 +74,10 @@ jobs:
           python scripts/check_instance_integrity.py --strict -C MIMHCSPackage \
             tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml
 
+      - name: Check that the test package survives the HCS workbook round trip
+        run: |
+          python -m mim_schema.workbook check \
+            tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml
+
       - name: Run test suite
         run: python -m pytest -q

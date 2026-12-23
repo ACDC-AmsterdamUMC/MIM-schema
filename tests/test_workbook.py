@@ -1,0 +1,237 @@
+"""The HCS workbook: lossless round trip of the test package, identifiers built from names, the reader's checks,
+and the committed empty workbook."""
+
+from __future__ import annotations
+
+import copy
+import io
+
+import openpyxl
+import pytest
+import yaml
+from helpers import ROOT, TEST_PACKAGE
+
+from mim_schema.workbook import (
+    SHEET_ORDER,
+    WorkbookError,
+    check_round_trip,
+    main,
+    read_workbook,
+    write_template,
+    write_workbook,
+)
+
+
+def _load(path):
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    return yaml.load(path.read_text(encoding="utf-8"), Loader=loader)
+
+
+TEMPLATE = ROOT / "templates" / "bioimaging" / "hcs" / "MIM_HCS_workbook.xlsx"
+
+
+@pytest.fixture(scope="module")
+def five_wells() -> dict:
+    return _load(TEST_PACKAGE)
+
+
+def _written(package: dict) -> openpyxl.Workbook:
+    buffer = io.BytesIO()
+    write_workbook(package, buffer)
+    buffer.seek(0)
+    return openpyxl.load_workbook(buffer)
+
+
+def _read(workbook: openpyxl.Workbook) -> dict:
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    buffer.seek(0)
+    return read_workbook(buffer)
+
+
+def _screen(package: dict) -> dict:
+    return package["project"]["investigations"][0]["studies"][0]["assays"][0]
+
+
+def _identifiers(value, found=None) -> list[str]:
+    found = [] if found is None else found
+    if isinstance(value, dict):
+        if isinstance(value.get("id"), str):
+            found.append(value["id"])
+        for item in value.values():
+            _identifiers(item, found)
+    elif isinstance(value, list):
+        for item in value:
+            _identifiers(item, found)
+    return found
+
+
+def test_test_package_round_trip_is_lossless(five_wells):
+    assert check_round_trip(five_wells) == []
+
+
+def test_read_back_package_is_valid(five_wells, validate, checker):
+    package = _read(_written(five_wells))
+    assert validate(package, "MIMHCSPackage") == []
+    assert checker.check(package, "MIMHCSPackage", strict=True) == []
+
+
+def test_command_line_check_passes_for_the_test_package(capsys):
+    assert main(["check", str(TEST_PACKAGE)]) == 0
+    assert capsys.readouterr().out.startswith("OK ")
+
+
+def test_tables_have_no_identifier_columns(five_wells):
+    workbook = _written(five_wells)
+    assert workbook.sheetnames == SHEET_ORDER
+    for title in ("People", "Institutions", "Samples", "Protocols", "Files", "Channels", "Library", "Plates", "Wells"):
+        headers = [str(cell.value or "").replace("*", "").strip().lower() for cell in workbook[title][1]]
+        assert not {"id", "identifier"} & set(headers), title
+
+
+def test_headers_mark_required_slots_and_carry_schema_descriptions(five_wells, schema_view):
+    sheet = _written(five_wells)["Wells"]
+    assert [cell.value for cell in sheet[1]][:2] == ["Plate *", "Well *"]
+    assert sheet["B2"].value == schema_view.induced_slot("well_address", "MIMWell").description
+    assert sheet["B3"].value == "K09"  # data starts on row 3
+
+
+def test_identifiers_are_built_under_the_given_namespace(five_wells):
+    workbook = _written(five_wells)
+    sheet = workbook["Investigation"]
+    assert sheet["B2"].value == "Identifier namespace *"
+    sheet["C2"] = "https://data.example.net/hcs/"
+    package = _read(workbook)
+    identifiers = _identifiers(package)
+    assert identifiers and all(i.startswith("https://data.example.net/hcs/") for i in identifiers)
+    assert package["id"] == "https://data.example.net/hcs/package/20230120-v3h-lei-mihcsme-imv01smv03amv01"
+    assert _screen(package)["plates"][0]["wells"][0]["id"] == (
+        "https://data.example.net/hcs/well/amv01/20190207-p1-kin1/k09"
+    )
+
+
+def test_wells_with_the_same_treatment_share_one_record(five_wells):
+    workbook = _written(five_wells)
+    workbook["Wells"]["C4"] = "S2549"  # the second well now gets the first well's treatment
+    package = _read(workbook)
+    wells = _screen(package)["plates"][0]["wells"]
+    assert [t["id"] for t in package["screen_treatments"]] == [
+        "https://example.org/treatment/amv01/s2549",
+        "https://example.org/treatment/amv01/tunicamycin-c1a",
+        "https://example.org/treatment/amv01/dmso-1",
+    ]
+    assert wells[0]["treatments"] == wells[1]["treatments"] == ["https://example.org/treatment/amv01/s2549"]
+
+
+def test_a_second_dose_of_a_treatment_gets_its_own_record(five_wells):
+    workbook = _written(five_wells)
+    workbook["Wells"]["C4"] = "S2549"
+    workbook["Wells"]["E4"] = 10
+    package = _read(workbook)
+    treatments = package["screen_treatments"][:2]
+    assert [t["id"] for t in treatments] == [
+        "https://example.org/treatment/amv01/s2549",
+        "https://example.org/treatment/amv01/s2549-2",
+    ]
+    assert [t["dose"]["numeric_value"] for t in treatments] == [50.0, 10.0]
+
+
+def test_terms_are_read_as_listed_label_label_with_curie_or_listed_curie(five_wells):
+    workbook = _written(five_wells)
+    wells = workbook["Wells"]
+    wells["F3"] = "micromolar"  # the Units list on the Terms sheet gives its CURIE
+    wells["F4"] = "nanomolar [UO:0000065]"
+    wells["H3"] = "UO:0000031"  # a CURIE in the Units list gives its label
+    treatments = _read(workbook)["screen_treatments"]
+    assert [t["dose"]["unit"] for t in treatments[:2]] == [
+        {"curie": "UO:0000064", "label": "micromolar"},
+        {"curie": "UO:0000065", "label": "nanomolar"},
+    ]
+    assert treatments[0]["duration"]["unit"] == {"curie": "UO:0000031", "label": "minute"}
+
+
+def test_reader_reports_every_problem_with_its_cell(five_wells):
+    workbook = _written(five_wells)
+    workbook["Wells"]["A3"] = "no such plate"
+    workbook["Wells"]["F4"] = "furlong"
+    workbook["Channels"]["A3"] = "first"
+    with pytest.raises(WorkbookError) as error:
+        _read(workbook)
+    problems = error.value.problems
+    assert any(p.startswith("Wells!A3: 'no such plate' is not a name on the Plates sheet") for p in problems)
+    assert any(p.startswith("Wells!F4: 'furlong' is not in the Units list") for p in problems)
+    assert any(p.startswith("Channels!A3: Index must be a whole number") for p in problems)
+
+
+def test_round_trip_reports_what_the_workbook_cannot_hold(five_wells):
+    package = copy.deepcopy(five_wells)
+    _screen(package)["screen_stage"] = {"curie": "EFO:0000001", "label": "primary screen"}
+    package["screen_treatments"][0]["dose"] = {"value_type": "MIMTextValue", "text_value": "high"}
+    lost = check_round_trip(package)
+    assert [line.split(": ", 1)[0] for line in lost] == [
+        "/project/investigations/0/studies/0/assays/0/screen_stage",
+        "/screen_treatments/0/dose",
+    ]
+
+
+def test_text_that_looks_like_a_formula_stays_text(five_wells):
+    package = copy.deepcopy(five_wells)
+    package["description"] = "=1+1"
+    assert check_round_trip(package) == []
+
+
+def test_template_has_every_sheet_and_reports_the_missing_required_fields(tmp_path):
+    path = tmp_path / "template.xlsx"
+    write_template(path)
+    assert openpyxl.load_workbook(path).sheetnames == SHEET_ORDER
+    with pytest.raises(WorkbookError) as error:
+        read_workbook(path)
+    assert sorted(problem.split(": ", 1)[1] for problem in error.value.problems) == [
+        "Internal ID (Screen) is required",
+        "Package name (Package) is required",
+        "Title (Project) is required",
+    ]
+
+
+def test_protocols_are_named_by_their_title_and_an_sop_names_its_document(five_wells):
+    workbook = _written(five_wells)
+    sheet = workbook["Protocols"]
+    assert [cell.value for cell in sheet[1]][:3] == ["Name *", "Protocol type", "File"]
+    assert [row[0] for row in sheet.iter_rows(min_row=3, max_col=1, values_only=True) if row[0]] == [
+        "HCS library protocol",
+        "growth protocol",
+        "treatment protocol",
+        "HCS data analysis protocol",
+        "Imaging protocol",
+        "Sample preparation protocol",
+    ]
+    sheet["C8"] = None  # the sample preparation protocol, which has no type, now has no document either
+    protocols = {p["title"]: p for p in _read(workbook)["protocols"]}
+    sample_preparation = protocols["Sample preparation protocol"]
+    assert sample_preparation["id"] == "https://example.org/protocol/amv01/sample-preparation-protocol"
+    assert sample_preparation["asset_type"] == "MIMProtocol"
+    assert "protocol_type" not in sample_preparation and "file" not in sample_preparation
+    imaging = protocols["Imaging protocol"]
+    assert imaging["asset_type"] == "MIMSOP"
+    assert imaging["file"] == "https://example.org/datafile/sop-fdakiscreen-docx"
+    assert imaging["protocol_type"] == {"curie": "EFO:0920094", "label": "imaging protocol"}
+
+
+def _content(workbook: openpyxl.Workbook) -> dict:
+    """What a person filling in the workbook sees: cell values, comments, dropdowns and named ranges."""
+    sheets = {}
+    for sheet in workbook.worksheets:
+        cells = {cell.coordinate: (cell.value, cell.comment.text if cell.comment else None)
+                 for row in sheet.iter_rows() for cell in row if cell.value is not None or cell.comment}
+        dropdowns = sorted((str(v.sqref), v.type, v.formula1) for v in sheet.data_validations.dataValidation)
+        sheets[sheet.title] = (cells, dropdowns)
+    names = {name: workbook.defined_names[name].attr_text for name in workbook.defined_names}
+    return {"sheets": sheets, "names": names}
+
+
+def test_committed_empty_workbook_is_current(tmp_path):
+    """templates/bioimaging/hcs/MIM_HCS_workbook.xlsx is written by write_template; rewrite it after a change:
+    python -m mim_schema.workbook template templates/bioimaging/hcs/MIM_HCS_workbook.xlsx"""
+    fresh = tmp_path / "template.xlsx"
+    write_template(fresh)
+    assert _content(openpyxl.load_workbook(TEMPLATE)) == _content(openpyxl.load_workbook(fresh))
