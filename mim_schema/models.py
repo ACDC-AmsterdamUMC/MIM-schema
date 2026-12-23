@@ -1679,55 +1679,6 @@ class MIMImageData(MIMDataFile):
          'slot_uri': 'mim:hasLicense'} })
 
 
-class MIMScreeningReagent(MIMExternalReferencesMixin, MIMReagentComponent):
-    """
-    HCS perturbation reagent (small molecule compound, siRNA, shRNA, gRNA/CRISPR) extending foundation MIMReagentComponent (inheriting id, title, description, version, comments, catalog_number, supplier, and lot_number).
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
-                                               'value': 'MIHCSME'},
-                         'alignment_status': {'tag': 'alignment_status',
-                                              'value': 'aligned'}},
-         'class_uri': 'mim:ScreeningReagent',
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/reagent',
-         'instantiates': ['mim:AlignmentMetadata'],
-         'mixins': ['MIMExternalReferencesMixin'],
-         'slot_usage': {'component_type': {'equals_string': 'MIMScreeningReagent',
-                                           'name': 'component_type'}}})
-
-    reagent_modality: Optional[MIMOntologyTerm] = Field(default=None, description="""Perturbation modality (e.g., small_molecule, siRNA, shRNA, gRNA_CRISPR, antibody).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasReagentModality'} })
-    sirna_pool_type: Optional[str] = Field(default=None, description="""Nucleic acid reagent pooling configuration (e.g., smartpool, single).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasSirnaPoolType'} })
-    sense_sequence: Optional[str] = Field(default=None, description="""Nucleotide sense strand sequence for RNAi/CRISPR reagents.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasSenseSequence'} })
-    antisense_sequence: Optional[str] = Field(default=None, description="""Nucleotide antisense strand sequence for RNAi reagents.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasAntisenseSequence'} })
-    duplex_identifiers: Optional[list[str]] = Field(default=None, description="""Individual duplex catalog identifiers composing a pooled siRNA reagent (e.g., DuplexNumber1..4).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasDuplexIdentifiers'} })
-    target_gene_symbol: Optional[str] = Field(default=None, description="""Official HGNC or species gene symbol targeted by the reagent (e.g., CDC20, AAK1, IRF9).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasTargetGeneSymbol'} })
-    target_gene_synonyms: Optional[list[str]] = Field(default=None, description="""Alternative gene symbol synonyms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasTargetGeneSynonyms'} })
-    target_gene_identifier: Optional[str] = Field(default=None, description="""Primary gene identifier (e.g., Ensembl Gene ID ENSG00000117399 or NCBI Gene ID 22848).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
-         'slot_uri': 'mim:hasTargetGeneIdentifier'} })
-    refseq_accession: Optional[str] = Field(default=None, description="""Target transcript RefSeq accession (e.g., NM_014911).""", json_schema_extra = { "linkml_meta": {'broad_mappings': ['jerm:sequenceAccession'],
-         'domain_of': ['MIMScreeningReagent'],
-         'slot_uri': 'mim:hasRefseqAccession'} })
-    refseq_gi_number: Optional[str] = Field(default=None, description="""Target transcript RefSeq GI number.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasRefseqGiNumber'} })
-    reagent_design_annotation_build: Optional[str] = Field(default=None, description="""Genome/transcriptome annotation build used when designing the reagent (e.g., GRCh37, Ensembl release 61).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
-         'slot_uri': 'mim:hasReagentDesignAnnotationBuild'} })
-    analysis_annotation_build: Optional[str] = Field(default=None, description="""Genome/transcriptome annotation build used during downstream screen analysis.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
-         'slot_uri': 'mim:hasAnalysisAnnotationBuild'} })
-    external_references: Optional[list[MIMExternalReference]] = Field(default=None, description="""External repository or database cross-references for this record (e.g., IDR plate or well IDs; PubChem CID, ChEBI ID, or CAS number for a reagent).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMExternalReferencesMixin'],
-         'slot_uri': 'mim:hasExternalReferences'} })
-    supplier: Optional[str] = Field(default=None, description="""Commercial supplier or manufacturer of the reagent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMReagentComponent'], 'slot_uri': 'mim:hasSupplier'} })
-    catalog_number: Optional[str] = Field(default=None, description="""Vendor catalog, product, or part number (e.g., 781081).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCatalogItemMixin'], 'slot_uri': 'mim:hasCatalogNumber'} })
-    lot_number: Optional[str] = Field(default=None, description="""Manufacturing batch or lot number.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCatalogItemMixin'], 'slot_uri': 'mim:hasLotNumber'} })
-    component_type: Literal["MIMScreeningReagent"] = Field(default="MIMScreeningReagent", description="""Concrete polymorphic protocol component class name.""", json_schema_extra = { "linkml_meta": {'designates_type': True,
-         'domain_of': ['MIMProtocolComponent'],
-         'equals_string': 'MIMScreeningReagent',
-         'slot_uri': 'mim:hasComponentType'} })
-    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
-    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
-    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
-    version: Optional[str] = Field(default=None, description="""Version string of the entity or artifact.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMVersionedMixin'], 'slot_uri': 'jerm:version'} })
-    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
-
-
 class MIMReplicateMixin(ConfiguredBaseModel):
     """
     Adds the replicate identifier of a plate or well.
@@ -2126,6 +2077,55 @@ class MIMImageAcquisition(MIMProcess):
          'slot_uri': 'jerm:isPartOf'} })
 
 
+class MIMScreeningReagent(MIMExternalReferencesMixin, MIMReagentComponent):
+    """
+    HCS perturbation reagent (small molecule compound, siRNA, shRNA, gRNA/CRISPR) extending foundation MIMReagentComponent (inheriting id, title, description, version, comments, catalog_number, supplier, and lot_number).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
+                                               'value': 'MIHCSME'},
+                         'alignment_status': {'tag': 'alignment_status',
+                                              'value': 'aligned'}},
+         'class_uri': 'mim:ScreeningReagent',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/reagent',
+         'instantiates': ['mim:AlignmentMetadata'],
+         'mixins': ['MIMExternalReferencesMixin'],
+         'slot_usage': {'component_type': {'equals_string': 'MIMScreeningReagent',
+                                           'name': 'component_type'}}})
+
+    reagent_modality: Optional[MIMOntologyTerm] = Field(default=None, description="""Perturbation modality (e.g., small_molecule, siRNA, shRNA, gRNA_CRISPR, antibody).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasReagentModality'} })
+    sirna_pool_type: Optional[str] = Field(default=None, description="""Nucleic acid reagent pooling configuration (e.g., smartpool, single).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasSirnaPoolType'} })
+    sense_sequence: Optional[str] = Field(default=None, description="""Nucleotide sense strand sequence for RNAi/CRISPR reagents.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasSenseSequence'} })
+    antisense_sequence: Optional[str] = Field(default=None, description="""Nucleotide antisense strand sequence for RNAi reagents.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasAntisenseSequence'} })
+    duplex_identifiers: Optional[list[str]] = Field(default=None, description="""Individual duplex catalog identifiers composing a pooled siRNA reagent (e.g., DuplexNumber1..4).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasDuplexIdentifiers'} })
+    target_gene_symbol: Optional[str] = Field(default=None, description="""Official HGNC or species gene symbol targeted by the reagent (e.g., CDC20, AAK1, IRF9).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasTargetGeneSymbol'} })
+    target_gene_synonyms: Optional[list[str]] = Field(default=None, description="""Alternative gene symbol synonyms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasTargetGeneSynonyms'} })
+    target_gene_identifier: Optional[str] = Field(default=None, description="""Primary gene identifier (e.g., Ensembl Gene ID ENSG00000117399 or NCBI Gene ID 22848).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
+         'slot_uri': 'mim:hasTargetGeneIdentifier'} })
+    refseq_accession: Optional[str] = Field(default=None, description="""Target transcript RefSeq accession (e.g., NM_014911).""", json_schema_extra = { "linkml_meta": {'broad_mappings': ['jerm:sequenceAccession'],
+         'domain_of': ['MIMScreeningReagent'],
+         'slot_uri': 'mim:hasRefseqAccession'} })
+    refseq_gi_number: Optional[str] = Field(default=None, description="""Target transcript RefSeq GI number.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasRefseqGiNumber'} })
+    reagent_design_annotation_build: Optional[str] = Field(default=None, description="""Genome/transcriptome annotation build used when designing the reagent (e.g., GRCh37, Ensembl release 61).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
+         'slot_uri': 'mim:hasReagentDesignAnnotationBuild'} })
+    analysis_annotation_build: Optional[str] = Field(default=None, description="""Genome/transcriptome annotation build used during downstream screen analysis.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
+         'slot_uri': 'mim:hasAnalysisAnnotationBuild'} })
+    external_references: Optional[list[MIMExternalReference]] = Field(default=None, description="""External repository or database cross-references for this record (e.g., IDR plate or well IDs; PubChem CID, ChEBI ID, or CAS number for a reagent).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMExternalReferencesMixin'],
+         'slot_uri': 'mim:hasExternalReferences'} })
+    supplier: Optional[str] = Field(default=None, description="""Commercial supplier or manufacturer of the reagent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMReagentComponent'], 'slot_uri': 'mim:hasSupplier'} })
+    catalog_number: Optional[str] = Field(default=None, description="""Vendor catalog, product, or part number (e.g., 781081).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCatalogItemMixin'], 'slot_uri': 'mim:hasCatalogNumber'} })
+    lot_number: Optional[str] = Field(default=None, description="""Manufacturing batch or lot number.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCatalogItemMixin'], 'slot_uri': 'mim:hasLotNumber'} })
+    component_type: Literal["MIMScreeningReagent"] = Field(default="MIMScreeningReagent", description="""Concrete polymorphic protocol component class name.""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+         'domain_of': ['MIMProtocolComponent'],
+         'equals_string': 'MIMScreeningReagent',
+         'slot_uri': 'mim:hasComponentType'} })
+    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
+    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
+    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    version: Optional[str] = Field(default=None, description="""Version string of the entity or artifact.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMVersionedMixin'], 'slot_uri': 'jerm:version'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
+
+
 class MIMScreenTreatment(MIMTreatment):
     """
     Well-level perturbation treatment extending foundation MIMTreatment (inheriting treatment_type, dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data).
@@ -2502,7 +2502,6 @@ MIMSOP.model_rebuild()
 MIMWorkflow.model_rebuild()
 MIMPublication.model_rebuild()
 MIMImageData.model_rebuild()
-MIMScreeningReagent.model_rebuild()
 MIMReplicateMixin.model_rebuild()
 MIMPlate.model_rebuild()
 MIMSitesPerWellMixin.model_rebuild()
@@ -2512,6 +2511,7 @@ MIMScreen.model_rebuild()
 MIMProcess.model_rebuild()
 MIMTreatment.model_rebuild()
 MIMImageAcquisition.model_rebuild()
+MIMScreeningReagent.model_rebuild()
 MIMScreenTreatment.model_rebuild()
 MIMParameterSpecification.model_rebuild()
 MIMMaterial.model_rebuild()

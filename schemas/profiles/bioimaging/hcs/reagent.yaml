@@ -16,9 +16,7 @@ imports:
   - linkml:types
   - ../../../foundation/reagent_component
   - ../../../foundation/treatment
-  - ../../../foundation/common
   - ../../../foundation/ontology_term
-  - ../../../foundation/quantity_value
   - ../../../foundation/external_reference
 default_prefix: mim
 default_range: string

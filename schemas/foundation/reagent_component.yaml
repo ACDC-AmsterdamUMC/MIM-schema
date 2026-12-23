@@ -13,6 +13,7 @@ prefixes:
 
 imports:
 - linkml:types
+- common
 - protocol_component
 default_prefix: mim
 default_range: string
