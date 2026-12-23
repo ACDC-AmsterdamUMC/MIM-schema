@@ -1,4 +1,4 @@
-id: https://w3id.org/mim/schemas/foundation/ontology_term
+id: https://w3id.org/mim/schemas/1.0.0/foundation/ontology_term
 name: mim_foundation_ontology_term
 title: MIM ontology term
 description: Ontology-backed concept annotation.
@@ -7,7 +7,7 @@ license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/
+  mim: https://w3id.org/mim/v1/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -20,32 +20,54 @@ default_prefix: mim
 default_range: string
 
 created_by: orcid:0000-0002-4904-3269
+status: draft
 
+instantiates:
+  - mim:ModuleMetadata
 annotations:
   created_by_name: Tooba Abbassi-Daloii
   created_by_affiliation: Amsterdam UMC; ACDC
-  schema_status: draft
   semantic_basis: JERM
   module_name: ontology_term
   profile: foundation
 
 classes:
   MIMOntologyTerm:
+    class_uri: mim:OntologyTerm
     description: >-
       Reference to a concept defined by an ontology or controlled vocabulary.
       The ontology concept is stored in the required curie attribute.
+    extra_slots:
+      allowed: true
     attributes:
       curie:
         description: Ontology concept URI or CURIE (for example, EFO:0007550).
         range: uriorcurie
-        slot_uri: mim:OntologyTerm_curie
+        slot_uri: mim:hasCurie
         required: true
       label:
         description: Human-readable label of the ontology concept.
         range: string
-        slot_uri: mim:OntologyTerm_label
+        slot_uri: mim:hasLabel
         required: true
       source:
         description: Ontology or controlled vocabulary that defines the concept.
         range: MIMOntologySource
-        slot_uri: mim:OntologyTerm_source
+        slot_uri: mim:hasSource
+        inlined: false
+
+  MIMUnitMixin:
+    class_uri: mim:UnitMixin
+    description: Adds an ontology unit term.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      unit:
+        description: Ontology unit term (e.g., from UO). On a quantity value it is the unit of the numeric value; on a
+          sample characteristic definition it is the default unit for numeric values of the characteristic.
+        range: MIMOntologyTerm
+        slot_uri: mim:hasUnit
+        inlined: true
+        close_mappings:
+          - jerm:units
