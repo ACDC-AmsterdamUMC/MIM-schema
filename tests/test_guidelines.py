@@ -34,6 +34,9 @@ MUTATIONS = [
      "class MIMProtocol instantiates MIMAlignmentMetadata but lacks the annotation 'aligned_standards'"),
     ("profiles/bioimaging/hcs/plate.yaml", "aligned_standards: MIHCSME / REMBI", "aligned_standards: MIHCSME, REMBI",
      "'aligned_standards' value 'MIHCSME, REMBI' does not match"),
+    ("foundation/external_reference.yaml", "    instantiates:\n      - mim:IdenticalRepeatsMetadata\n", "",
+     "class MIMExternalReference has the annotation 'identical_repeats_allowed' but does not list "
+     "mim:IdenticalRepeatsMetadata in 'instantiates'"),
     ("foundation/assay.yaml", "          must_match_embedding_parent: true\n",
      '          must_match_embedding_parent: "true"\n',
      "'must_match_embedding_parent' must be a YAML boolean"),

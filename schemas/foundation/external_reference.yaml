@@ -32,6 +32,10 @@ annotations:
 classes:
   MIMExternalReference:
     class_uri: mim:ExternalReference
+    instantiates:
+      - mim:IdenticalRepeatsMetadata
+    annotations:
+      identical_repeats_allowed: true
     mixins:
       - MIMIdentifiedMixin
       - MIMNamedMixin

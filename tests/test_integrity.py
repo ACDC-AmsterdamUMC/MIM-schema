@@ -29,6 +29,37 @@ def test_duplicate_id_with_identical_content_is_a_warning(checker):
     ]
 
 
+def _screen(pkg: dict) -> dict:
+    return pkg["project"]["investigations"][0]["studies"][0]["assays"][0]
+
+
+def test_identical_repeats_of_external_references_and_file_formats_are_accepted(checker, validate):
+    # A web page or file format cited in several places keeps its id, so RDF and RO-Crate give it one node.
+    page = {"id": "https://idr.example/screen/1", "title": "IDR"}
+    file_format = {"id": "ex:xlsx", "title": "xlsx"}
+    pkg = hcs_package({"external_references": [dict(page)]})
+    _screen(pkg)["external_references"] = [dict(page)]
+    pkg["data_files"] = [
+        {"id": f"ex:{name}", "asset_type": "MIMDataFile", "format": dict(file_format)} for name in ("a", "b")
+    ]
+    assert validate(pkg, "MIMHCSPackage") == []
+    assert checker.check(pkg, "MIMHCSPackage", strict=True) == []
+
+
+def test_repeat_of_an_external_reference_with_different_content_is_an_error(checker):
+    pkg = hcs_package({"external_references": [{"id": "https://idr.example/screen/1", "title": "IDR"}]})
+    _screen(pkg)["external_references"] = [{"id": "https://idr.example/screen/1", "title": "IDR screen"}]
+    issues = checker.check(pkg, "MIMHCSPackage")
+    assert [(i.code, i.level) for i in issues] == [("DUPLICATE_ID", "error")]
+    assert "A MIMExternalReference may be repeated only with identical content." in issues[0].message
+
+
+def test_identical_repeat_as_two_different_classes_is_still_reported(checker):
+    pkg = hcs_package({"external_references": [{"id": "ex:same"}]})
+    pkg["data_files"] = [{"id": "ex:a", "asset_type": "MIMDataFile", "format": {"id": "ex:same"}}]
+    assert [(i.code, i.level) for i in checker.check(pkg, "MIMHCSPackage")] == [("DUPLICATE_ID_IDENTICAL", "warning")]
+
+
 def test_dangling_reference_is_an_error(checker, validate):
     pkg = package()
     pkg["project"]["members"] = ["ex:nobody"]

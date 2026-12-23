@@ -115,6 +115,22 @@ classes:
         slot_uri: mim:mustMatchEmbeddingParent
         required: true
 
+  MIMIdenticalRepeatsMetadata:
+    class_uri: mim:IdenticalRepeatsMetadata
+    description: Class-level annotation for an identified class whose records are often cited in several places with
+      the same content, such as a web page (MIMExternalReference) or a file format (MIMFileFormat). Such a record
+      keeps its identifier, so that RDF, JSON-LD and RO-Crate exports give it one node.
+    attributes:
+      identical_repeats_allowed:
+        description: Whether one identifier may be declared more than once, by records of this class with identical
+          content. When true, mim_schema.integrity (scripts/check_instance_integrity.py) accepts such repeats; a repeat
+          with different content is still a DUPLICATE_ID error. When absent or false, an identical repeat is a
+          DUPLICATE_ID_IDENTICAL warning, because the record should be declared once and referenced by id. A subclass
+          inherits the value of its nearest is_a ancestor that sets it.
+        range: boolean
+        slot_uri: mim:hasIdenticalRepeatsAllowed
+        required: true
+
 enums:
   MIMAlignmentStatus:
     enum_uri: mim:AlignmentStatus
