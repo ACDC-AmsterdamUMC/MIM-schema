@@ -13,7 +13,6 @@ prefixes:
 
 imports:
   - linkml:types
-  - common
   - ontology_source
 
 default_prefix: mim

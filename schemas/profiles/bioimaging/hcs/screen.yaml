@@ -17,9 +17,7 @@ imports:
   - ../../../foundation/common
   - ../../../foundation/data_file
   - ../../../foundation/ontology_term
-  - ../../../foundation/external_reference
   - plate
-  - reagent
   - well
 default_prefix: mim
 default_range: string
