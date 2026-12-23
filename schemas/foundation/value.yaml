@@ -1,4 +1,4 @@
-id: https://w3id.org/mim/schemas/foundation/value
+id: https://w3id.org/mim/schemas/1.0.0/foundation/value
 name: mim_foundation_value
 title: MIM value
 description: Abstract type-designated value.
@@ -7,7 +7,7 @@ license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/
+  mim: https://w3id.org/mim/v1/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -17,16 +17,19 @@ default_prefix: mim
 default_range: string
 
 created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
 annotations:
   created_by_name: Tooba Abbassi-Daloii
   created_by_affiliation: Amsterdam UMC; ACDC
-  schema_status: draft
   semantic_basis: JERM
   module_name: value
   profile: foundation
 
 classes:
   MIMValue:
+    class_uri: mim:Value
     abstract: true
     extra_slots:
       allowed: true
@@ -34,6 +37,21 @@ classes:
       value_type:
         description: Concrete polymorphic value class discriminator.
         range: string
-        slot_uri: mim:Value_value_type
+        slot_uri: mim:hasValueType
         designates_type: true
+        required: true
+
+  MIMAssignedValueMixin:
+    class_uri: mim:AssignedValueMixin
+    description: Adds the typed value assigned to a parameter or a sample characteristic.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      assigned_value:
+        description: Typed value assigned to the parameter during process execution, or to the sample characteristic.
+        range: MIMValue
+        slot_uri: mim:hasAssignedValue
+        required: true
+        inlined: true
 
