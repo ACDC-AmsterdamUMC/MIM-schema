@@ -30,6 +30,20 @@ annotations:
   profile: foundation
 
 classes:
+  MIMFormatMixin:
+    class_uri: mim:FormatMixin
+    description: Adds the file format of a digital research asset (a data file or a model). Each class that uses
+      it records the JERM range of its format in slot_usage (jerm_range).
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      format:
+        description: File format of the data file or model.
+        range: MIMFileFormat
+        slot_uri: jerm:hasFormat
+        inlined: true
+
   MIMFileFormat:
     class_uri: jerm:Format
     instantiates:
