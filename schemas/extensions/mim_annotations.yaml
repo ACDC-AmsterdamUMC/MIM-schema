@@ -107,7 +107,7 @@ classes:
     class_uri: mim:BackReferenceMetadata
     description: Attribute-level annotation for an optional back-reference to the object that embeds the record.
       mim_schema.integrity (scripts/check_instance_integrity.py) reports a value that differs from the id of the
-      embedding parent.
+      embedding parent. For a process declared in a registry, the parent is that of the object that references it.
     attributes:
       must_match_embedding_parent:
         description: Whether the value must equal the id of the embedding parent.

@@ -96,12 +96,13 @@ classes:
         slot_uri: mim:hasSampleReference
         inlined: false
       treatments:
-        description: Experimental interventions/perturbations applied to this well (extending foundation MIMTreatment).
+        description: References to the treatments applied to this well. Each treatment is declared once in the
+          package's screen_treatments registry and can be shared by many wells; a well with a combination treatment
+          lists several.
         range: MIMScreenTreatment
         slot_uri: mim:hasTreatments
         multivalued: true
-        inlined: true
-        inlined_as_list: true
+        inlined: false
       image_acquisition:
         description: Reference to the MIMImageAcquisition process record describing how this well was imaged.
         range: MIMImageAcquisition

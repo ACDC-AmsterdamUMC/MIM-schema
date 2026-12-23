@@ -30,14 +30,17 @@ def project_with_assays(*assays) -> dict:
     }
 
 
-def hcs_package(well_overrides: dict | None = None, treatment_assay: str = "ex:screen") -> dict:
-    """A minimal valid MIMHCSPackage with one screen, plate, well, and treatment."""
+def hcs_package(well_overrides: dict | None = None, treatment_assay: str | None = "ex:screen") -> dict:
+    """A minimal valid MIMHCSPackage with one screen, plate and well, and one treatment the well references."""
+    treatment = {"id": "ex:treatment"}
+    if treatment_assay is not None:
+        treatment["assay_reference"] = treatment_assay
     well = {
         "id": "ex:well",
         "well_address": "B03",
         "row_coordinate": "B",
         "column_coordinate": 3,
-        "treatments": [{"id": "ex:treatment", "assay_reference": treatment_assay}],
+        "treatments": ["ex:treatment"],
     }
     well.update(well_overrides or {})
     screen = {
@@ -46,4 +49,4 @@ def hcs_package(well_overrides: dict | None = None, treatment_assay: str = "ex:s
         "study_reference": "ex:study",
         "plates": [{"id": "ex:plate", "wells": [well]}],
     }
-    return {"id": "ex:pkg", "project": project_with_assays(screen)}
+    return {"id": "ex:pkg", "project": project_with_assays(screen), "screen_treatments": [treatment]}

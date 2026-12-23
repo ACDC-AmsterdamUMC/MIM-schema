@@ -2,7 +2,7 @@
   "summary": {
     "classes_count": 82,
     "enums_count": 1,
-    "total_fields": 691
+    "total_fields": 692
   },
   "classes": [
     {
@@ -1568,7 +1568,7 @@
     },
     {
       "class": "MIMHCSPackage",
-      "description": "Root object for an HCS metadata package. Extends MIMPackage with reusable imaging and screening registries; store MIMImageData objects in image_data_files and non-image files (such as library manifests or SOPs) in inherited data_files.",
+      "description": "Root object for an HCS metadata package. Extends MIMPackage with reusable imaging and screening registries; store MIMImageData objects in image_data_files and non-image files (such as library manifests or SOPs) in inherited data_files, and declare each distinct treatment once in screen_treatments.",
       "module": "hcs",
       "profile": "bioimaging/hcs",
       "abstract": false,
@@ -1789,6 +1789,16 @@
           "path": "MIMHCSPackage.samples",
           "name": "samples",
           "range": "MIMSample",
+          "required": false,
+          "multivalued": true,
+          "inlined": true,
+          "declared_in": "MIMHCSPackage",
+          "is_enum": false
+        },
+        {
+          "path": "MIMHCSPackage.screen_treatments",
+          "name": "screen_treatments",
+          "range": "MIMScreenTreatment",
           "required": false,
           "multivalued": true,
           "inlined": true,
@@ -6163,7 +6173,7 @@
     },
     {
       "class": "MIMScreenTreatment",
-      "description": "Well-level perturbation treatment extending foundation MIMTreatment (inheriting treatment_type, dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data).",
+      "description": "Perturbation treatment applied to wells, extending foundation MIMTreatment (inheriting treatment_type, dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data). Declared once in the package's screen_treatments registry and referenced by id from each well it was applied to.",
       "module": "reagent",
       "profile": "bioimaging/hcs",
       "abstract": false,
@@ -7811,7 +7821,7 @@
           "range": "MIMScreenTreatment",
           "required": false,
           "multivalued": true,
-          "inlined": true,
+          "inlined": false,
           "declared_in": "MIMWell",
           "is_enum": false
         },

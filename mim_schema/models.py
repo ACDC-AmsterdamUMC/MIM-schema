@@ -1155,7 +1155,7 @@ class MIMAssayReferenceMixin(ConfiguredBaseModel):
          'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/assay',
          'mixin': True})
 
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1207,7 +1207,7 @@ class MIMAsset(MIMAssayReferenceMixin, MIMExternalReferencesMixin, MIMLicenseMix
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1255,7 +1255,7 @@ class MIMProtocol(MIMAsset):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1314,7 +1314,7 @@ class MIMDataFile(MIMAsset, MIMFormatMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1356,7 +1356,7 @@ class MIMDocument(MIMAsset, MIMFileMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1415,7 +1415,7 @@ class MIMModel(MIMAsset, MIMFormatMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1457,7 +1457,7 @@ class MIMPresentation(MIMAsset, MIMFileMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1512,7 +1512,7 @@ class MIMSOP(MIMProtocol, MIMFileMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1554,7 +1554,7 @@ class MIMWorkflow(MIMAsset, MIMFileMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1606,7 +1606,7 @@ class MIMPublication(MIMAsset):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1671,7 +1671,7 @@ class MIMImageData(MIMDataFile):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1776,7 +1776,7 @@ class MIMWell(MIMSitesPerWellMixin, MIMReplicateMixin, MIMExternalReferencesMixi
     quality_control_status: Optional[MIMWellQCStatus] = Field(default=None, description="""Well-level quality control outcome.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasQualityControlStatus'} })
     field_layout_pattern: Optional[str] = Field(default=None, description="""Spatial arrangement of fields within the well (e.g., 6x6_montage, 1x2_grid, single_center).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasFieldLayoutPattern'} })
     sample_reference: Optional[str] = Field(default=None, description="""Reference to the biological sample/cell line seeded in this well (foundation MIMSample).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasSampleReference'} })
-    treatments: Optional[list[MIMScreenTreatment]] = Field(default=None, description="""Experimental interventions/perturbations applied to this well (extending foundation MIMTreatment).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasTreatments'} })
+    treatments: Optional[list[str]] = Field(default=None, description="""References to the treatments applied to this well. Each treatment is declared once in the package's screen_treatments registry and can be shared by many wells; a well with a combination treatment lists several.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasTreatments'} })
     image_acquisition: Optional[str] = Field(default=None, description="""Reference to the MIMImageAcquisition process record describing how this well was imaged.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasImageAcquisition'} })
     image_files: Optional[list[str]] = Field(default=None, description="""Acquired microscopy image files or well directories associated with this well (foundation MIMDataFile).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasImageFiles'} })
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
@@ -1966,7 +1966,7 @@ class MIMProcess(MIMAssayReferenceMixin, MIMDescribedMixin, MIMNamedMixin, MIMId
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -2019,7 +2019,7 @@ class MIMTreatment(MIMProcess):
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -2074,7 +2074,7 @@ class MIMImageAcquisition(MIMProcess):
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -2133,7 +2133,7 @@ class MIMScreeningReagent(MIMExternalReferencesMixin, MIMReagentComponent):
 
 class MIMScreenTreatment(MIMTreatment):
     """
-    Well-level perturbation treatment extending foundation MIMTreatment (inheriting treatment_type, dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data).
+    Perturbation treatment applied to wells, extending foundation MIMTreatment (inheriting treatment_type, dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data). Declared once in the package's screen_treatments registry and referenced by id from each well it was applied to.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
                                                'value': 'MIHCSME'},
@@ -2183,7 +2183,7 @@ class MIMScreenTreatment(MIMTreatment):
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -2407,7 +2407,7 @@ class MIMInvestigation(MIMFundingMixin, MIMPublicationsMixin, MIMContributorsMix
 
 class MIMHCSPackage(MIMPackage):
     """
-    Root object for an HCS metadata package. Extends MIMPackage with reusable imaging and screening registries; store MIMImageData objects in image_data_files and non-image files (such as library manifests or SOPs) in inherited data_files.
+    Root object for an HCS metadata package. Extends MIMPackage with reusable imaging and screening registries; store MIMImageData objects in image_data_files and non-image files (such as library manifests or SOPs) in inherited data_files, and declare each distinct treatment once in screen_treatments.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:HCSPackage',
          'extra_slots': {'allowed': True},
@@ -2416,7 +2416,8 @@ class MIMHCSPackage(MIMPackage):
     imaging_instruments: Optional[list[MIMImagingInstrument]] = Field(default=None, description="""Reusable microscope and optical hardware configurations referenced by image acquisitions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasImagingInstruments'} })
     image_data_files: Optional[list[MIMImageData]] = Field(default=None, description="""Registry of MIMImageData files referenced by wells and acquisition processes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasImageDataFiles'} })
     screening_libraries: Optional[list[MIMScreeningLibrary]] = Field(default=None, description="""Reusable perturbation library metadata referenced by screens.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasScreeningLibraries'} })
-    screening_reagents: Optional[list[MIMScreeningReagent]] = Field(default=None, description="""Reusable perturbation reagent definitions referenced by well-level MIMScreenTreatment records.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasScreeningReagents'} })
+    screening_reagents: Optional[list[MIMScreeningReagent]] = Field(default=None, description="""Reusable perturbation reagent definitions referenced by MIMScreenTreatment records.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasScreeningReagents'} })
+    screen_treatments: Optional[list[MIMScreenTreatment]] = Field(default=None, description="""Registry of screen treatments. Each distinct treatment (reagent, dose, duration, vehicle and protocol) is declared once and referenced from every well it was applied to. A shared record describes what was applied, not one treatment event, so it has no performed_on or performers.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasScreenTreatments'} })
     project: MIMProject = Field(default=..., description="""Embedded top-level project hierarchy (investigations, studies, assays, processes).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProject'} })
     profile_specific_metadata: Optional[list[MIMProfileSpecificMetadata]] = Field(default=None, description="""Profile-scoped metadata records describing conformance and profile versions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProfileSpecificMetadata'} })
     agents: Optional[list[Union[MIMPerson,MIMOrganization,MIMDepartment,MIMGroup,MIMSoftwareAgent]]] = Field(default=None, description="""Registry of reusable agent records (people, organizations, groups, software) referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasAgents'} })

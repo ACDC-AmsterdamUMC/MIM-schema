@@ -100,15 +100,52 @@ def test_back_reference_must_match_embedding_study(checker, validate):
 
 
 def test_back_reference_of_well_treatment_must_match_screen(checker, validate):
+    # The treatment is declared once in screen_treatments; the well references it.
     pkg = hcs_package()
     assert validate(pkg, "MIMHCSPackage") == []
     assert checker.check(pkg, "MIMHCSPackage") == []
+    assert checker.check(hcs_package(treatment_assay=None), "MIMHCSPackage") == []
 
     wrong = hcs_package(treatment_assay="ex:other-screen")
     wrong["project"]["investigations"][0]["studies"][0]["assays"].append(
         {"id": "ex:other-screen", "assay_category": "MIMScreen"}
     )
-    assert codes(checker.check(wrong, "MIMHCSPackage")) == ["BACK_REFERENCE_MISMATCH"]
+    issues = checker.check(wrong, "MIMHCSPackage")
+    assert codes(issues) == ["BACK_REFERENCE_MISMATCH"]
+    assert issues[0].path.endswith("/plates/0/wells/0/treatments/0")
+    assert "from inside MIMAssay 'ex:screen'" in issues[0].message
+
+
+def test_treatment_shared_by_wells_of_two_screens_is_a_mismatch(checker):
+    pkg = hcs_package()
+    other = copy.deepcopy(pkg["project"]["investigations"][0]["studies"][0]["assays"][0])
+    other["id"] = "ex:other-screen"
+    other["plates"][0]["id"] = "ex:other-plate"
+    other["plates"][0]["wells"][0]["id"] = "ex:other-well"
+    del other["study_reference"]
+    pkg["project"]["investigations"][0]["studies"][0]["assays"].append(other)
+    issues = checker.check(pkg, "MIMHCSPackage")
+    assert codes(issues) == ["BACK_REFERENCE_MISMATCH"]
+    assert "/assays/1/" in issues[0].path
+
+
+def test_assets_referenced_from_another_assay_are_not_checked(checker):
+    # Research assets (here a data file) may be shared between assays; only processes belong to one assay.
+    pkg = hcs_package({"image_files": ["ex:file"]})
+    pkg["data_files"] = [{"id": "ex:file", "assay_reference": "ex:other-screen"}]
+    pkg["project"]["investigations"][0]["studies"][0]["assays"].append(
+        {"id": "ex:other-screen", "assay_category": "MIMScreen"}
+    )
+    assert checker.check(pkg, "MIMHCSPackage") == []
+
+
+def test_inline_well_treatment_is_rejected_by_the_schema(validate):
+    pkg = hcs_package()
+    pkg["project"]["investigations"][0]["studies"][0]["assays"][0]["plates"][0]["wells"][0]["treatments"] = [
+        {"id": "ex:treatment"}
+    ]
+    del pkg["screen_treatments"]
+    assert validate(pkg, "MIMHCSPackage") != []
 
 
 @pytest.mark.parametrize(

@@ -10,7 +10,10 @@ Errors
     DANGLING_REFERENCE       a reference to an identifier that no object in the package declares
     REFERENCE_TYPE           a reference to an object of a class the slot does not accept
     BACK_REFERENCE_MISMATCH  a back-reference slot (annotated ``must_match_embedding_parent``)
-                             disagrees with the object it is embedded in
+                             disagrees with the object it is embedded in; for a process declared
+                             in a registry, with the object that references it (a process is part
+                             of one assay, so a screen treatment's ``assay_reference`` must name the
+                             screen of every well that references it)
     REGISTRY_PLACEMENT       a ``MIMImageData`` record declared outside ``image_data_files`` in an
                              HCS package
     WELL_COORDINATES         ``well_address`` disagrees with ``row_coordinate``/``column_coordinate``
@@ -73,6 +76,8 @@ class _Reference:
     slot: _Slot
     owner_class: str
     ancestors: tuple[tuple[str, str], ...]
+    # ``ancestors`` plus the referencing object itself, when it has an identifier
+    chain: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass
@@ -173,6 +178,7 @@ class IntegrityChecker:
         issues = state.issues
         issues.extend(self._check_declarations(state))
         issues.extend(self._check_references(state))
+        issues.extend(self._check_referenced_processes(state))
         issues.extend(self._check_registry_placement(state, target_class))
         if strict:
             issues = [replace(issue, level=ERROR) for issue in issues]
@@ -204,7 +210,7 @@ class IntegrityChecker:
                 if isinstance(item, dict):
                     self._walk(item, self.resolve_class(item, slot.range), item_path, chain, state)
                 elif isinstance(item, str) and target_id_slot:
-                    state.references.append(_Reference(item_path, item, slot, class_name, ancestors))
+                    state.references.append(_Reference(item_path, item, slot, class_name, ancestors, chain))
 
     @staticmethod
     def _items(value: Any, slot: _Slot, id_slot: str | None, path: str):
@@ -300,6 +306,38 @@ class IntegrityChecker:
                         ERROR, "BACK_REFERENCE_MISMATCH", ref.path,
                         f"{ref.owner_class}.{ref.slot.name} is '{ref.value}' but the object is embedded "
                         f"in {ref.slot.range} '{parent}'.",
+                    ))
+        return issues
+
+    def _check_referenced_processes(self, state: _State) -> list[IntegrityIssue]:
+        """A process is part of one assay, also when it is declared once in a registry and referenced by id.
+
+        For each reference to a process, every back-reference of the process (such as ``assay_reference``) must
+        equal the referencing object's nearest embedding parent of the back-reference's range. Research assets
+        (protocols, data files) may be shared between assays, so references to them are not checked.
+        """
+        if "MIMProcess" not in self._classes:
+            return []
+        processes = self.descendants("MIMProcess")
+        issues = []
+        for ref in state.references:
+            declared = next(
+                ((cls, obj) for cls, _, obj in state.declarations.get(ref.value, []) if cls in processes), None
+            )
+            if declared is None:
+                continue
+            process_class, process = declared
+            for slot in self.slots(process_class).values():
+                value = process.get(slot.name)
+                if not slot.back_reference or not isinstance(value, str):
+                    continue
+                allowed = self.descendants(slot.range)
+                parent = next((pid for pcls, pid in reversed(ref.chain) if pcls in allowed), None)
+                if parent is not None and parent != value:
+                    issues.append(IntegrityIssue(
+                        ERROR, "BACK_REFERENCE_MISMATCH", ref.path,
+                        f"{ref.owner_class}.{ref.slot.name} references {process_class} '{ref.value}', whose "
+                        f"{slot.name} is '{value}', from inside {slot.range} '{parent}'.",
                     ))
         return issues
 

@@ -9,7 +9,7 @@ Compared against `JERM.owl` from the `master` branch of FAIRdom/JERMOntology, do
 | | Uses the JERM term as its URI | Mapped to a JERM term | No JERM counterpart | Total |
 |---|---:|---:|---:|---:|
 | MIM classes (mixins not counted) | 20 | 4 | 37 | 61 |
-| MIM attribute names | 18 | 18 | 178 | 214 |
+| MIM attribute names | 18 | 17 | 179 | 214 |
 
 Before this alignment, 16 classes and 7 attribute names used JERM URIs, and `seek_id` had an exact mapping to `jerm:seekID`. Five more JERM links were written only as free-text annotations: `jerm_source_property` on three `MIMAssay` attributes, and two mappings on `MIMFactor`. They are now builtin mappings.
 
@@ -164,6 +164,7 @@ These concepts are not specific to a domain and fit the scope of JERM and SEEK.
 | Study design | `MIMStudyDesign` (`design_type`, `factors`) | `jerm:Experimental_design_type` is only a term (under `Microarray_factors`) | Add a study design class linked to factors |
 | Protocol execution | `MIMProcess.protocol`, `performed_on`, `parameter_values`, `measurements` | `jerm:process` has inputs, outputs and contributors, but no link to the protocol it executes | Add an `executesProtocol` property (or reuse `prov:used`/OBI `realizes`) |
 | Parameters | `MIMParameterSpecification`, `MIMParameterValue` | None | Add parameter classes (protocol parameter, parameter value) |
+| Treatment conditions | `MIMHCSPackage.screen_treatments`: a treatment (agent, dose, duration) declared once and referenced from every well that received it | `jerm:treatment` is a process, that is one event; nothing describes a condition that many samples share apart from the events that applied it | Distinguish a treatment condition (what is applied, as factor values) from a treatment process (one application, with date and performer). MIM uses a shared `MIMScreenTreatment` for the condition and leaves its date and performers empty |
 | Measurements and typed values | `MIMMeasurement`, `MIMValue` and its subclasses (quantity with unit, categorical, date, text) | `jerm:units` (a string) and `jerm:timepoint` (an integer) on factors studied; `jerm:Measured_item` has no terms | Add a value pattern with units (or reuse QUDT/OBI/schema.org `QuantitativeValue`) |
 | Reagents and protocol components | `MIMProtocolComponent`, `MIMReagentComponent` (`catalog_number`, `lot_number`, `supplier`) | `jerm:Instrument` and `jerm:Software` exist; `jerm:Compound` is a biological entity, not a reagent; no "protocol has component" property | Add a reagent class and a `hasComponent` property for protocols |
 | File details | `MIMDataFile.location`, `checksum`; `MIMFileFormat.media_type`, `file_extension` | None | Reuse DCAT (`dcat:downloadURL`, `dcat:mediaType`) and SPDX (`spdx:checksum`) |

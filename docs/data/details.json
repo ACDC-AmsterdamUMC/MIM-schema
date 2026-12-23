@@ -338,7 +338,7 @@
   "MIMAssayReferenceMixin.assay_reference": {
     "class": "MIMAssayReferenceMixin",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -352,7 +352,7 @@
   "MIMAsset.assay_reference": {
     "class": "MIMAsset",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -646,7 +646,7 @@
   "MIMDataFile.assay_reference": {
     "class": "MIMDataFile",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -1038,7 +1038,7 @@
   "MIMDocument.assay_reference": {
     "class": "MIMDocument",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -2071,6 +2071,20 @@
     "is_enum": false,
     "enum_values": []
   },
+  "MIMHCSPackage.screen_treatments": {
+    "class": "MIMHCSPackage",
+    "attribute": "screen_treatments",
+    "description": "Registry of screen treatments. Each distinct treatment (reagent, dose, duration, vehicle and protocol) is declared once and referenced from every well it was applied to. A shared record describes what was applied, not one treatment event, so it has no performed_on or performers.",
+    "slot_uri": "mim:hasScreenTreatments",
+    "range": "MIMScreenTreatment",
+    "required": false,
+    "multivalued": true,
+    "inlined": true,
+    "pattern": null,
+    "declared_in": "MIMHCSPackage",
+    "is_enum": false,
+    "enum_values": []
+  },
   "MIMHCSPackage.screening_libraries": {
     "class": "MIMHCSPackage",
     "attribute": "screening_libraries",
@@ -2088,7 +2102,7 @@
   "MIMHCSPackage.screening_reagents": {
     "class": "MIMHCSPackage",
     "attribute": "screening_reagents",
-    "description": "Reusable perturbation reagent definitions referenced by well-level MIMScreenTreatment records.",
+    "description": "Reusable perturbation reagent definitions referenced by MIMScreenTreatment records.",
     "slot_uri": "mim:hasScreeningReagents",
     "range": "MIMScreeningReagent",
     "required": false,
@@ -2270,7 +2284,7 @@
   "MIMImageAcquisition.assay_reference": {
     "class": "MIMImageAcquisition",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -2550,7 +2564,7 @@
   "MIMImageData.assay_reference": {
     "class": "MIMImageData",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -3796,7 +3810,7 @@
   "MIMModel.assay_reference": {
     "class": "MIMModel",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -5126,7 +5140,7 @@
   "MIMPresentation.assay_reference": {
     "class": "MIMPresentation",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -5336,7 +5350,7 @@
   "MIMProcess.assay_reference": {
     "class": "MIMProcess",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -5784,7 +5798,7 @@
   "MIMProtocol.assay_reference": {
     "class": "MIMProtocol",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -6134,7 +6148,7 @@
   "MIMPublication.assay_reference": {
     "class": "MIMPublication",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -6582,7 +6596,7 @@
   "MIMSOP.assay_reference": {
     "class": "MIMSOP",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -7408,7 +7422,7 @@
   "MIMScreenTreatment.assay_reference": {
     "class": "MIMScreenTreatment",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -8906,7 +8920,7 @@
   "MIMTreatment.assay_reference": {
     "class": "MIMTreatment",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,
@@ -9415,12 +9429,12 @@
   "MIMWell.treatments": {
     "class": "MIMWell",
     "attribute": "treatments",
-    "description": "Experimental interventions/perturbations applied to this well (extending foundation MIMTreatment).",
+    "description": "References to the treatments applied to this well. Each treatment is declared once in the package's screen_treatments registry and can be shared by many wells; a well with a combination treatment lists several.",
     "slot_uri": "mim:hasTreatments",
     "range": "MIMScreenTreatment",
     "required": false,
     "multivalued": true,
-    "inlined": true,
+    "inlined": false,
     "pattern": null,
     "declared_in": "MIMWell",
     "is_enum": false,
@@ -9471,7 +9485,7 @@
   "MIMWorkflow.assay_reference": {
     "class": "MIMWorkflow",
     "attribute": "assay_reference",
-    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.",
+    "description": "Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.",
     "slot_uri": "jerm:isPartOf",
     "range": "MIMAssay",
     "required": false,

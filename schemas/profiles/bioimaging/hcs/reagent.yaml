@@ -107,8 +107,9 @@ classes:
         slot_uri: mim:hasAnalysisAnnotationBuild
   MIMScreenTreatment:
     class_uri: mim:ScreenTreatment
-    description: Well-level perturbation treatment extending foundation MIMTreatment (inheriting treatment_type,
-      dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data).
+    description: Perturbation treatment applied to wells, extending foundation MIMTreatment (inheriting treatment_type,
+      dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data). Declared once in the
+      package's screen_treatments registry and referenced by id from each well it was applied to.
     instantiates:
       - mim:AlignmentMetadata
     annotations:

@@ -19,7 +19,7 @@ Modern biomedical research increasingly combines high-resolution biological imag
 
 1. **JERM-Aligned Foundation (`schemas/foundation/`):** Establishes a shared core for projects, investigations, studies, assays, processes, protocols, samples, research assets, provenance, agents, institutions, and ontology-backed values. It reuses the classes and properties of the [JERM ontology](https://github.com/FAIRdom/JERMOntology) where they match; [docs/jerm-alignment.md](docs/jerm-alignment.md) lists what is reused, what is mapped, and what JERM does not cover.
 2. **Modular Domain Profiles (`schemas/profiles/`):** Extends Foundation base classes (`MIMAssay`, `MIMProcess`, `MIMDataFile`, `MIMHardwareComponent`, `MIMReagentComponent`, `MIMTreatment`, `MIMPackage`) without duplicating core metadata entities.
-3. **Hybrid Hierarchical Bundle Serialization (`MIMPackage`):** Embeds the experimental ownership hierarchy (`MIMProject` → `MIMInvestigation` → `MIMStudy` → `MIMAssay` → `MIMProcess`) while declaring reusable entities (`agents`, `institutions`, `protocols`, `samples`, `sample_characteristic_definitions`, `organisms`, `factors`, `publications`, `funding`, `licenses`, `data_files`, `documents`, `models`, `presentations`, `workflows`, `ontology_sources`) once in top-level registries referenced by identifier (`id`).
+3. **Hybrid Hierarchical Bundle Serialization (`MIMPackage`):** Embeds the experimental ownership hierarchy (`MIMProject` → `MIMInvestigation` → `MIMStudy` → `MIMAssay` → `MIMProcess`) while declaring reusable entities (`agents`, `institutions`, `protocols`, `samples`, `sample_characteristic_definitions`, `organisms`, `factors`, `publications`, `funding`, `licenses`, `data_files`, `documents`, `models`, `presentations`, `workflows`, `ontology_sources`) once in top-level registries referenced by identifier (`id`). `MIMHCSPackage` adds `imaging_instruments`, `image_data_files`, `screening_libraries`, `screening_reagents` and `screen_treatments`, so a treatment used in many wells is declared once and each well references it.
 4. **Open model:** every class declares `extra_slots: {allowed: true}`, so users can add their own fields anywhere. Undeclared fields are valid; `scripts/check_instance_integrity.py` lists them as warnings so that typos remain visible.
 
 ---
@@ -66,7 +66,7 @@ Limitations of the legacy `gen-python` dataclasses: required type designators (`
 
 ### Validating an instance
 
-`linkml-validate` checks the shape of every object. It cannot check links between objects, so also run the integrity check, which reports duplicate identifiers, references to undeclared or wrongly typed objects, back-references (`assay_reference`, `study_reference`) that disagree with the object they are embedded in, HCS registry placement, and well coordinates that disagree with `well_address`:
+`linkml-validate` checks the shape of every object. It cannot check links between objects, so also run the integrity check, which reports duplicate identifiers, references to undeclared or wrongly typed objects, back-references (`assay_reference`, `study_reference`) that disagree with the object they are embedded in (for a screen treatment, with the screen of every well that references it), HCS registry placement, and well coordinates that disagree with `well_address`:
 
 ```bash
 linkml-validate -s schemas/mim.yaml -C MIMHCSPackage my_package.yaml
