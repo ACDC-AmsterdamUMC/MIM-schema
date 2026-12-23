@@ -16,7 +16,10 @@ Errors
     WELL_COORDINATES         ``well_address`` disagrees with ``row_coordinate``/``column_coordinate``
 
 Warnings
-    DUPLICATE_ID_IDENTICAL   one identifier is declared twice with identical content
+    DUPLICATE_ID_IDENTICAL   one identifier is declared twice with identical content. Not reported when
+                             every declaration is of one class annotated ``identical_repeats_allowed``
+                             (MIMExternalReference, MIMFileFormat): the same web page or file format is
+                             often cited in several places, and keeps its identifier there.
     UNDECLARED_SLOT          a key the schema does not define. Every MIM class allows extra slots,
                              so this is valid data; it is reported so that typos stay visible.
 
@@ -36,6 +39,7 @@ from linkml_runtime import SchemaView
 ERROR = "error"
 WARNING = "warning"
 BACK_REFERENCE_ANNOTATION = "must_match_embedding_parent"
+REPEATS_ANNOTATION = "identical_repeats_allowed"
 
 _WELL_ADDRESS = re.compile(r"^([A-Za-z]+)0*([0-9]+)$")
 
@@ -89,6 +93,7 @@ class IntegrityChecker:
         self._identifier: dict[str, str | None] = {}
         self._designator: dict[str, str | None] = {}
         self._descendants: dict[str, frozenset[str]] = {}
+        self._repeats_allowed: dict[str, bool] = {}
 
     # ------------------------------------------------------------------ schema helpers
     def descendants(self, class_name: str) -> frozenset[str]:
@@ -105,6 +110,22 @@ class IntegrityChecker:
             slot = self.sv.get_identifier_slot(class_name) if class_name in self._classes else None
             self._identifier[class_name] = slot.name if slot is not None else None
         return self._identifier[class_name]
+
+    def identical_repeats_allowed(self, class_name: str) -> bool:
+        """Whether records of the class may declare one identifier more than once with identical content.
+
+        The nearest class of the is_a chain (the class itself first) that carries the annotation decides.
+        """
+        if class_name not in self._repeats_allowed:
+            allowed = False
+            if class_name in self._classes:
+                for ancestor in self.sv.class_ancestors(class_name, mixins=False):
+                    value = _annotation_value(self.sv.get_class(ancestor).annotations, REPEATS_ANNOTATION)
+                    if value is not None:
+                        allowed = str(value).lower() == "true"
+                        break
+            self._repeats_allowed[class_name] = allowed
+        return self._repeats_allowed[class_name]
 
     def designator_slot(self, class_name: str) -> str | None:
         if class_name not in self._designator:
@@ -232,16 +253,21 @@ class IntegrityChecker:
                 continue
             paths = ", ".join(path or "/" for _, path, _ in declared)
             payloads = {json.dumps(obj, sort_keys=True, default=str) for _, _, obj in declared}
+            classes = {class_name for class_name, _, _ in declared}
+            repeatable = len(classes) == 1 and self.identical_repeats_allowed(declared[0][0])
             if len(payloads) == 1:
+                if repeatable:
+                    continue
                 issues.append(IntegrityIssue(
                     WARNING, "DUPLICATE_ID_IDENTICAL", declared[1][1],
                     f"'{identifier}' is declared {len(declared)} times with identical content ({paths}); "
                     "declare it once and reference it by id.",
                 ))
             else:
+                hint = f" A {declared[0][0]} may be repeated only with identical content." if repeatable else ""
                 issues.append(IntegrityIssue(
                     ERROR, "DUPLICATE_ID", declared[1][1],
-                    f"'{identifier}' is declared {len(declared)} times with different content ({paths}).",
+                    f"'{identifier}' is declared {len(declared)} times with different content ({paths}).{hint}",
                 ))
         return issues
 

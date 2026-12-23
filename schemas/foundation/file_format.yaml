@@ -48,9 +48,11 @@ classes:
     class_uri: jerm:Format
     instantiates:
       - mim:AlignmentMetadata
+      - mim:IdenticalRepeatsMetadata
     annotations:
       alignment_status: aligned_with_mim_extensions
       aligned_standards: JERM
+      identical_repeats_allowed: true
     mixins:
       - MIMIdentifiedMixin
       - MIMNamedMixin

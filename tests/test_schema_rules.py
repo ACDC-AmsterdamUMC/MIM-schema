@@ -155,6 +155,12 @@ def test_back_reference_candidates_cover_the_example(schema_view, checker):
     assert in_chain <= set(candidates)
 
 
+def test_only_cited_records_may_be_repeated(checker, schema_view):
+    """Project decision (2026-12-23): web pages and file formats keep their ids and may repeat identically."""
+    repeatable = {name for name in schema_view.all_classes() if checker.identical_repeats_allowed(name)}
+    assert repeatable == {"MIMExternalReference", "MIMFileFormat"}
+
+
 def test_back_reference_slots_are_annotated(schema_view):
     candidates = _load_script("check_schema_graph").back_reference_candidates(schema_view)
     for class_name, slot_name in [

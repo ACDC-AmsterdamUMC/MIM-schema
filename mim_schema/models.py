@@ -650,11 +650,13 @@ class MIMFileFormat(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
                                                'value': 'JERM'},
                          'alignment_status': {'tag': 'alignment_status',
-                                              'value': 'aligned_with_mim_extensions'}},
+                                              'value': 'aligned_with_mim_extensions'},
+                         'identical_repeats_allowed': {'tag': 'identical_repeats_allowed',
+                                                       'value': True}},
          'class_uri': 'jerm:Format',
          'extra_slots': {'allowed': True},
          'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/file_format',
-         'instantiates': ['mim:AlignmentMetadata'],
+         'instantiates': ['mim:AlignmentMetadata', 'mim:IdenticalRepeatsMetadata'],
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
     media_type: Optional[str] = Field(default=None, description="""IANA media type (MIME type) for the file format (e.g., text/csv).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMFileFormat'], 'slot_uri': 'mim:hasMediaType'} })
@@ -1052,9 +1054,12 @@ class MIMImagingInstrument(MIMHardwareComponent):
 
 
 class MIMExternalReference(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ExternalReference',
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'identical_repeats_allowed': {'tag': 'identical_repeats_allowed',
+                                                       'value': True}},
+         'class_uri': 'mim:ExternalReference',
          'extra_slots': {'allowed': True},
          'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/external_reference',
+         'instantiates': ['mim:IdenticalRepeatsMetadata'],
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
     reference_type: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology term classifying the external repository or reference type.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMExternalReference'], 'slot_uri': 'mim:hasReferenceType'} })
