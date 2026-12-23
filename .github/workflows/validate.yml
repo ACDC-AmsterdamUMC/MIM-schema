@@ -23,7 +23,7 @@ jobs:
 
       - name: Check package and schema version
         run: |
-          python -c "import mim_schema; assert mim_schema.__version__ == '1.0.0'; assert mim_schema.SCHEMA_VERSION == '1.0.0'"
+          python -c "import mim_schema; assert mim_schema.__version__ == '0.1.0'; assert mim_schema.SCHEMA_VERSION == '0.1.0'"
 
       - name: Lint schema
         run: linkml-lint schemas/mim.yaml --ignore-warnings
