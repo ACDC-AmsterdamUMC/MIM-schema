@@ -1,0 +1,201 @@
+id: https://w3id.org/mim/schemas/1.0.0/foundation/package
+name: mim_foundation_package
+title: MIM foundation package
+description: Root serialization schema for a complete MIM metadata package using embedded ownership and reusable
+  ID references.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+  - linkml:types
+  - common
+  - project
+  - profile_specific_metadata
+  - agent
+  - institution
+  - protocol
+  - hardware_component
+  - software_component
+  - reagent_component
+  - sample
+  - sample_characteristic_definition
+  - data_file
+  - document
+  - model
+  - presentation
+  - sop
+  - workflow
+  - treatment
+  - quantity_value
+  - categorical_value
+  - date_value
+  - text_value
+  - ontology_source
+  - publication
+  - funding
+  - license
+  - organism
+  - strain
+  - factor
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  serialization_policy: hybrid hierarchical bundle
+  semantic_basis: JERM
+  module_name: package
+  profile: foundation
+
+classes:
+  MIMPackage:
+    class_uri: mim:Package
+    description: Root object for one serialized MIM metadata package. The project hierarchy is embedded; reusable
+      entities are declared once in registries and referenced by identifier elsewhere.
+    tree_root: true
+    mixins:
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
+      - MIMVersionedMixin
+      - MIMCommentedMixin
+    extra_slots: 
+      allowed: true
+    attributes:
+      project:
+        description: Embedded top-level project hierarchy (investigations, studies, assays, processes).
+        range: MIMProject
+        required: true
+        inlined: true
+        slot_uri: mim:hasProject
+      profile_specific_metadata:
+        description: Profile-scoped metadata records describing conformance and profile versions.
+        range: MIMProfileSpecificMetadata
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasProfileSpecificMetadata
+      agents:
+        description: Registry of reusable agent records (people, organizations, groups, software) referenced by ID.
+        range: MIMAgent
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasAgents
+      institutions:
+        description: Registry of reusable institution records referenced by ID.
+        range: MIMInstitution
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasInstitutions
+      protocols:
+        description: Registry of reusable protocol and SOP records referenced by ID.
+        range: MIMProtocol
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasProtocols
+      samples:
+        description: Registry of reusable biological or experimental sample records referenced by ID.
+        range: MIMSample
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasSamples
+      sample_characteristic_definitions:
+        description: Registry of reusable sample characteristic definitions referenced by ID from
+          samples[].characteristics[].definition.
+        range: MIMSampleCharacteristicDefinition
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasSampleCharacteristicDefinitions
+      organisms:
+        description: Registry of reusable organism and strain records referenced by ID.
+        range: MIMOrganism
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasOrganisms
+      factors:
+        description: Registry of reusable experimental factor records referenced by ID.
+        range: MIMFactor
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasFactors
+      publications:
+        description: Registry of reusable publication records referenced by ID.
+        range: MIMPublication
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasPublications
+      funding:
+        description: Registry of reusable funding award records referenced by ID.
+        range: MIMFunding
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasFunding
+      licenses:
+        description: Registry of reusable license records referenced by ID.
+        range: MIMLicense
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasLicenses
+      data_files:
+        description: Registry of reusable digital data file records referenced by ID.
+        range: MIMDataFile
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasDataFiles
+      ontology_sources:
+        description: Registry of ontology and controlled-vocabulary release metadata referenced by ID.
+        range: MIMOntologySource
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasOntologySources
+      documents:
+        description: Registry of reusable document asset records referenced by ID.
+        range: MIMDocument
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasDocuments
+      models:
+        description: Registry of reusable computational or mathematical model records referenced by ID.
+        range: MIMModel
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasModels
+      presentations:
+        description: Registry of reusable presentation asset records referenced by ID.
+        range: MIMPresentation
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasPresentations
+      workflows:
+        description: Registry of reusable computational workflow records referenced by ID.
+        range: MIMWorkflow
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        slot_uri: mim:hasWorkflows

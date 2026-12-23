@@ -1,0 +1,102 @@
+id: https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/image_data
+name: mim_bioimaging_image_data
+title: MIM image data
+description: REMBI- and MIHCSME-aligned microscopy image data extending foundation MIMDataFile.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+  - linkml:types
+  - ../../foundation/data_file
+  - ../../foundation/quantity_value
+  - imaging_channel
+  - image_acquisition
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: REMBI / MIHCSME
+  module_name: image_data
+  profile: bioimaging
+
+classes:
+  MIMImageData:
+    class_uri: mim:ImageData
+    description: Microscopy image data file with encoded image dimensions, physical voxel/pixel spacing, and ordered
+      channel descriptions.
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned
+      aligned_standards: REMBI / MIHCSME
+    is_a: MIMDataFile
+    slot_usage:
+      asset_type:
+        equals_string: MIMImageData
+    extra_slots:
+      allowed: true
+    attributes:
+      size_x:
+        description: Number of pixels along the X axis.
+        range: integer
+        minimum_value: 1
+        slot_uri: mim:hasSizeX
+      size_y:
+        description: Number of pixels along the Y axis.
+        range: integer
+        minimum_value: 1
+        slot_uri: mim:hasSizeY
+      size_z:
+        description: Number of Z planes; use 1 for a single plane.
+        range: integer
+        minimum_value: 1
+        slot_uri: mim:hasSizeZ
+      size_c:
+        description: Number of encoded image channels, including a transmission channel when present.
+        range: integer
+        minimum_value: 1
+        slot_uri: mim:hasSizeC
+      size_t:
+        description: Number of timepoints; use 1 for a non-time-lapse acquisition.
+        range: integer
+        minimum_value: 1
+        slot_uri: mim:hasSizeT
+      pixel_size_x:
+        description: Calibrated physical pixel spacing along the X axis with unit (e.g., 0.325 um).
+        range: MIMQuantityValue
+        slot_uri: mim:hasPixelSizeX
+        inlined: true
+      pixel_size_y:
+        description: Calibrated physical pixel spacing along the Y axis with unit (e.g., 0.325 um).
+        range: MIMQuantityValue
+        slot_uri: mim:hasPixelSizeY
+        inlined: true
+      pixel_size_z:
+        description: Calibrated physical Z-step spacing between planes with unit (e.g., 1.0 um).
+        range: MIMQuantityValue
+        slot_uri: mim:hasPixelSizeZ
+        inlined: true
+      acquisition:
+        description: Reference to the MIMImageAcquisition process that generated this image file.
+        range: MIMImageAcquisition
+        slot_uri: mim:hasAcquisition
+        inlined: false
+      channels:
+        description: Ordered channel descriptions corresponding to the encoded channel dimension.
+        range: MIMImagingChannel
+        slot_uri: mim:hasChannels
+        multivalued: true
+        inlined: true
+        inlined_as_list: true

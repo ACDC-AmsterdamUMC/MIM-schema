@@ -1,0 +1,61 @@
+id: https://w3id.org/mim/schemas/1.0.0/foundation/measurement
+name: mim_foundation_measurement
+title: MIM measurement
+description: Typed measurement recorded during a process.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  prov: http://www.w3.org/ns/prov#
+  orcid: https://orcid.org/
+
+imports:
+  - linkml:types
+  - common
+  - ontology_term
+  - value
+  - agent
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: JERM
+  module_name: measurement
+  profile: foundation
+
+classes:
+  MIMMeasurement:
+    class_uri: mim:Measurement
+    mixins:
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
+      - MIMProvenanceMixin
+    extra_slots:
+      allowed: true
+    attributes:
+      measurement_type:
+        description: Ontology term classifying the measured variable or property.
+        range: MIMOntologyTerm
+        slot_uri: mim:hasMeasurementType
+        inlined: true
+      measured_value:
+        description: Typed measurement value (quantity, categorical, date, or text).
+        range: MIMValue
+        slot_uri: mim:hasMeasuredValue
+        inlined: true
+      attribution:
+        description: Agents credited with recording or generating the measurement.
+        range: MIMAgent
+        slot_uri: prov:wasAttributedTo
+        multivalued: true
+        inlined: false

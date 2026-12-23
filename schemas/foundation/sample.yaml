@@ -1,0 +1,69 @@
+id: https://w3id.org/mim/schemas/1.0.0/foundation/sample
+name: mim_foundation_sample
+title: MIM sample
+description: Biological or experimental sample.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+- linkml:types
+- material
+- organism
+- strain
+- sample_characteristic_value
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: JERM
+  module_name: sample
+  profile: foundation
+
+classes:
+  MIMSample:
+    class_uri: jerm:Sample
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned_with_mim_extensions
+      aligned_standards: JERM
+    is_a: MIMMaterial
+    extra_slots:
+      allowed: true
+    attributes:
+      derived_from:
+        description: Material from which the sample was derived.
+        range: MIMMaterial
+        slot_uri: jerm:isDerivedFrom
+        multivalued: true
+        inlined: false
+      organism:
+        description: Organism associated with the sample.
+        range: MIMOrganism
+        slot_uri: mim:hasOrganism
+        inlined: false
+      strain:
+        description: Reference to the strain of the organism from which the sample was obtained. Strains are declared
+          under organisms[].strains in the package.
+        range: MIMStrain
+        slot_uri: mim:hasStrain
+        inlined: false
+      characteristics:
+        description: Characteristic values recorded for the sample.
+        range: MIMSampleCharacteristicValue
+        slot_uri: jerm:hasCharacteristics
+        multivalued: true
+        inlined: true
+        inlined_as_list: true

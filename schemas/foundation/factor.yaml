@@ -1,0 +1,56 @@
+id: https://w3id.org/mim/schemas/1.0.0/foundation/factor
+name: mim_foundation_factor
+title: MIM factor
+description: Study-design factor.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+- linkml:types
+- common
+- ontology_term
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: JERM
+  module_name: factor
+  profile: foundation
+
+classes:
+  MIMFactor:
+    class_uri: mim:Factor
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned_with_mim_extensions
+      aligned_standards: JERM
+    mixins:
+    - MIMIdentifiedMixin
+    - MIMNamedMixin
+    - MIMDescribedMixin
+    - MIMProvenanceMixin
+    broad_mappings:
+      - jerm:Experimental_factors
+    related_mappings:
+      - jerm:Factors_studied
+    extra_slots:
+      allowed: true
+    attributes:
+      factor_type:
+        description: Ontology term classifying the experimental factor.
+        range: MIMOntologyTerm
+        slot_uri: mim:hasFactorType
+        inlined: true

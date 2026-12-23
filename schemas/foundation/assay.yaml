@@ -1,0 +1,141 @@
+id: https://w3id.org/mim/schemas/1.0.0/foundation/assay
+name: mim_foundation_assay
+title: MIM assay
+description: JERM-aligned assay linked to study, processes, and samples.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+- linkml:types
+- common
+- ontology_term
+- process
+- sample
+- external_reference
+- agent
+- license
+- study
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: JERM
+  module_name: assay
+  profile: foundation
+
+classes:
+  MIMAssay:
+    class_uri: jerm:Assay
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned_with_mim_extensions
+      aligned_standards: JERM
+    mixins:
+    - MIMIdentifiedMixin
+    - MIMNamedMixin
+    - MIMDescribedMixin
+    - MIMProvenanceMixin
+    - MIMSeekIDMixin
+    - MIMContributorsMixin
+    - MIMExternalReferencesMixin
+    - MIMLicenseMixin
+    extra_slots:
+      allowed: true
+    attributes:
+      assay_category:
+        description: Concrete polymorphic assay class discriminator.
+        range: string
+        slot_uri: mim:hasAssayCategory
+        designates_type: true
+        ifabsent: string(MIMAssay)
+      internal_id:
+        description: Internal experimental or ELN identifier for the assay.
+        range: string
+        slot_uri: jerm:labInternalID
+      assay_type:
+        description: ontology term describing the type of assay.
+        range: MIMOntologyTerm
+        slot_uri: mim:hasAssayType
+        inlined: true
+        broad_mappings:
+          - jerm:hasType
+        instantiates:
+          - mim:JermRangeMetadata
+        annotations:
+          jerm_range: jerm:Assay_type
+      technology_type:
+        description: ontology term describing the technology type used in the assay.
+        range: MIMOntologyTerm
+        slot_uri: mim:hasTechnologyType
+        inlined: true
+        broad_mappings:
+          - jerm:hasType
+        instantiates:
+          - mim:JermRangeMetadata
+        annotations:
+          jerm_range: jerm:Technology_type
+      processes:
+        description: Experimental or analytical processes executed within this assay.
+        range: MIMProcess
+        slot_uri: mim:hasProcesses
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        broad_mappings:
+          - jerm:hasPart
+      samples:
+        description: Biological, experimental or analytical samples assayed in this assay.
+        range: MIMSample
+        slot_uri: mim:hasSamples
+        multivalued: true
+        inlined: false
+        broad_mappings:
+          - jerm:hasInput
+      study_reference:
+        description: Optional back-reference to the study that this assay is part of. When the assay is embedded under
+          a study, the value must equal that study's id.
+        range: MIMStudy
+        slot_uri: mim:hasStudyReference
+        inlined: false
+        broad_mappings:
+          - jerm:isPartOf
+        instantiates:
+          - mim:JermRangeMetadata
+          - mim:BackReferenceMetadata
+        annotations:
+          jerm_range: jerm:Study
+          must_match_embedding_parent: true
+
+  MIMAssayReferenceMixin:
+    class_uri: mim:AssayReferenceMixin
+    description: Adds the back-reference to the assay that a record is part of.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      assay_reference:
+        description: Back-reference to the assay that this record (a research asset or a process) is part of. When the
+          record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must
+          equal that assay's id.
+        range: MIMAssay
+        slot_uri: jerm:isPartOf
+        inlined: false
+        instantiates:
+          - mim:JermRangeMetadata
+          - mim:BackReferenceMetadata
+        annotations:
+          jerm_range: jerm:Assay
+          must_match_embedding_parent: true

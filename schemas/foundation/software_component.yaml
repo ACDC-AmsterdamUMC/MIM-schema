@@ -1,0 +1,53 @@
+id: https://w3id.org/mim/schemas/1.0.0/foundation/software_component
+name: mim_foundation_software_component
+title: MIM software component
+description: Software Component subtype.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+- linkml:types
+- protocol_component
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: JERM
+  module_name: software_component
+  profile: foundation
+
+classes:
+  MIMSoftwareComponent:
+    class_uri: jerm:Software
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned_with_mim_extensions
+      aligned_standards: JERM
+    is_a: MIMProtocolComponent
+    slot_usage:
+      component_type:
+        equals_string: MIMSoftwareComponent
+    extra_slots:
+      allowed: true
+    attributes:
+      developer: #TODO: This is a string for now, but should be an Agent in the future
+        description: Developer, author, or maintainer of the software component.
+        range: string
+        slot_uri: mim:hasDeveloper
+      repository_url:
+        description: Source code repository or homepage URL for the software component.
+        range: uri
+        slot_uri: mim:hasRepositoryUrl

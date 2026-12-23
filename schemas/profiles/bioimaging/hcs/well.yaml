@@ -1,0 +1,156 @@
+id: https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/well
+name: mim_bioimaging_hcs_well
+title: MIM HCS well
+description: MIHCSME-aligned well coordinates, control roles, and links to foundation MIMSample, MIMDataFile, and
+  MIMScreenTreatment.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+  - linkml:types
+  - ../../../foundation/common
+  - ../../../foundation/ontology_term
+  - ../../../foundation/external_reference
+  - ../../../foundation/sample
+  - ../../../foundation/data_file
+  - ../image_acquisition
+  - reagent
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: MIHCSME
+  module_name: well
+  profile: bioimaging/hcs
+
+classes:
+  MIMWell:
+    class_uri: mim:Well
+    description: Single microplate well record linking spatial coordinates and control roles to foundation samples,
+      treatments, image acquisition processes, and image files.
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned
+      aligned_standards: MIHCSME
+    mixins:
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMCommentedMixin
+      - MIMExternalReferencesMixin
+      - MIMReplicateMixin
+      - MIMSitesPerWellMixin
+    extra_slots:
+      allowed: true
+    attributes:
+      well_address:
+        description: Combined alphanumeric well coordinate (e.g., A01, K09, B02).
+        range: string
+        slot_uri: mim:hasWellAddress
+        required: true
+        pattern: ^[A-Za-z]+[0-9]+$
+      row_coordinate:
+        description: Alphabetical row identifier (e.g., A..P).
+        range: string
+        slot_uri: mim:hasRowCoordinate
+        pattern: ^[A-Za-z]+$
+      column_coordinate:
+        description: Numerical column identifier (e.g., 1..24).
+        range: integer
+        slot_uri: mim:hasColumnCoordinate
+        minimum_value: 1
+      well_number:
+        description: Sequential 1-based well index across the plate.
+        range: integer
+        slot_uri: mim:hasWellNumber
+        minimum_value: 1
+      well_role:
+        description: Experimental role of the well (e.g., sample, positive control, negative control, vehicle control,
+          blank).
+        range: MIMOntologyTerm
+        slot_uri: mim:hasWellRole
+        inlined: true
+      quality_control_status:
+        description: Well-level quality control outcome.
+        range: MIMWellQCStatus
+        slot_uri: mim:hasQualityControlStatus
+      field_layout_pattern:
+        description: Spatial arrangement of fields within the well (e.g., 6x6_montage, 1x2_grid, single_center).
+        range: string
+        slot_uri: mim:hasFieldLayoutPattern
+      sample_reference:
+        description: Reference to the biological sample/cell line seeded in this well (foundation MIMSample).
+        range: MIMSample
+        slot_uri: mim:hasSampleReference
+        inlined: false
+      treatments:
+        description: Experimental interventions/perturbations applied to this well (extending foundation MIMTreatment).
+        range: MIMScreenTreatment
+        slot_uri: mim:hasTreatments
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+      image_acquisition:
+        description: Reference to the MIMImageAcquisition process record describing how this well was imaged.
+        range: MIMImageAcquisition
+        slot_uri: mim:hasImageAcquisition
+        inlined: false
+      image_files:
+        description: Acquired microscopy image files or well directories associated with this well (foundation MIMDataFile).
+        range: MIMDataFile
+        slot_uri: mim:hasImageFiles
+        multivalued: true
+        inlined: false
+
+  MIMReplicateMixin:
+    class_uri: mim:ReplicateMixin
+    description: Adds the replicate identifier of a plate or well.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      replicate_id:
+        description: Biological or technical replicate identifier (e.g., Rep1, 1), for plates that correspond to
+          replicate runs and for wells of a replicated condition.
+        range: string
+        slot_uri: mim:hasReplicateId
+
+  MIMSitesPerWellMixin:
+    class_uri: mim:SitesPerWellMixin
+    description: Adds the number of acquisition fields imaged per well.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      sites_per_well:
+        description: Number of acquisition fields (sites) imaged per well. On a screen it is the default for all its
+          wells; on a well it overrides the screen-level value.
+        range: integer
+        minimum_value: 1
+        slot_uri: mim:hasSitesPerWell
+
+enums:
+  MIMWellQCStatus:
+    enum_uri: mim:WellQCStatus
+    description: Standardized well-level quality control status.
+    permissible_values:
+      pass:
+        description: Well passed quality control checks.
+      fail:
+        description: Well failed quality control checks and should be excluded or flagged.
+      warning:
+        description: Well exhibited minor quality anomalies requiring review.
+      unassessed:
+        description: Well has not undergone quality control evaluation.

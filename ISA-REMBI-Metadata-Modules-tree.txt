@@ -49,7 +49,7 @@ ISA-REMBI-Metadata-Modules
     ├── shared
     │   ├── agents
     │   │   ├── role.yaml
-    │   │   ├── person.yaml
+    │   │   ├── agent.yaml
     │   │   └── organisation.yaml
     │   ├── files
     │   │   ├── file_format.yaml

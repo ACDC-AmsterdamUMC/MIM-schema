@@ -1,0 +1,173 @@
+id: https://w3id.org/mim/schemas/1.0.0/foundation/agent
+name: mim_foundation_agent
+title: MIM agent
+description: Agent participating in metadata.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  prov: http://www.w3.org/ns/prov#
+  orcid: https://orcid.org/
+
+imports:
+  - linkml:types
+  - common
+  - institution
+  - ontology_term
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: JERM
+  module_name: agent
+  profile: foundation
+
+classes:
+  MIMAgent:
+    class_uri: prov:Agent
+    description: Agent participating in MIM metadata, such as a person, organization, department, group, or software
+      agent. Abstract; agent_type names the concrete subclass of each agent record.
+    abstract: true
+    mixins:
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
+      - MIMCommentedMixin
+    extra_slots:
+      allowed: true
+    attributes:
+      agent_type:
+        description: Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization,
+          MIMDepartment, MIMGroup, or MIMSoftwareAgent).
+        range: string
+        slot_uri: mim:hasAgentType
+        designates_type: true
+        required: true
+      email:
+        description: Contact email address of the agent.
+        range: string
+        pattern: ^[^@\s]+@[^@\s]+\.[^@\s]+$
+        slot_uri: mim:hasEmail
+      affiliations:
+        description: Institutions with which the agent is affiliated.
+        range: MIMInstitution
+        slot_uri: mim:hasAffiliations
+        multivalued: true
+        inlined: false
+      roles:
+        description: Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms).
+          Optional, because software, organization, and group agents often have no contributor role.
+        range: MIMOntologyTerm
+        slot_uri: mim:hasRoles
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+
+  MIMPerson:
+    class_uri: jerm:Person
+    description: A person acting as an agent, for example a contributor, author, applicant, or contact person.
+    is_a: MIMAgent
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned_with_mim_extensions
+      aligned_standards: JERM
+    broad_mappings:
+      - prov:Person
+    slot_usage:
+      agent_type:
+        equals_string: MIMPerson
+    extra_slots:
+      allowed: true
+    attributes:
+      first_name:
+        description: Given name of the person.
+        range: string
+        slot_uri: mim:hasFirstName
+      middle_name:
+        description: Middle name or initials of the person.
+        range: string
+        slot_uri: mim:hasMiddleName
+      last_name:
+        description: Family name of the person.
+        range: string
+        slot_uri: mim:hasLastName
+      orcid:
+        description: ORCID identifier (URI or CURIE) of the person.
+        range: uriorcurie
+        slot_uri: mim:hasOrcid
+
+  MIMOrganization:
+    class_uri: mim:Organization
+    description: An organization acting as an agent, for example a company or a core facility credited as a
+      contributor. Institutions used as affiliations or funders are MIMInstitution records.
+    is_a: MIMAgent
+    close_mappings:
+      - prov:Organization
+    slot_usage:
+      agent_type:
+        equals_string: MIMOrganization
+    extra_slots:
+      allowed: true
+
+  MIMDepartment:
+    class_uri: mim:Department
+    description: A department or other organizational unit acting as an agent.
+    is_a: MIMAgent
+    broad_mappings:
+      - prov:Organization
+    slot_usage:
+      agent_type:
+        equals_string: MIMDepartment
+    extra_slots:
+      allowed: true
+
+  MIMGroup:
+    class_uri: mim:Group
+    description: A group of people acting as an agent, for example a research group or a consortium.
+    is_a: MIMAgent
+    broad_mappings:
+      - prov:Organization
+    slot_usage:
+      agent_type:
+        equals_string: MIMGroup
+    extra_slots:
+      allowed: true
+
+  MIMSoftwareAgent:
+    class_uri: prov:SoftwareAgent
+    description: Software acting as an agent, for example an analysis pipeline credited with a measurement.
+    is_a: MIMAgent
+    slot_usage:
+      agent_type:
+        equals_string: MIMSoftwareAgent
+    extra_slots:
+      allowed: true
+
+  MIMContributorsMixin:
+    class_uri: mim:ContributorsMixin
+    description: Adds the agents who contributed to a record.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      contributors:
+        description: Agents who contributed to this record, for example by creating or curating a research asset, or by
+          designing or carrying out a study, assay, or investigation.
+        range: MIMAgent
+        slot_uri: jerm:hasContributor
+        multivalued: true
+        inlined: false
+        instantiates:
+          - mim:JermRangeMetadata
+        annotations:
+          jerm_range: jerm:Person

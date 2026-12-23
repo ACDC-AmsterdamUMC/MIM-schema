@@ -1,0 +1,76 @@
+id: https://w3id.org/mim/schemas/1.0.0/foundation/data_file
+name: mim_foundation_data_file
+title: MIM data file
+description: Identifiable digital data file.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+- linkml:types
+- asset
+- file_format
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: JERM
+  module_name: data_file
+  profile: foundation
+
+classes:
+  MIMDataFile:
+    class_uri: jerm:Data
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned_with_mim_extensions
+      aligned_standards: JERM
+    is_a: MIMAsset
+    mixins:
+      - MIMFormatMixin
+    slot_usage:
+      asset_type:
+        equals_string: MIMDataFile
+      format:
+        description: Digital file format specification for this data file.
+        instantiates:
+          - mim:JermRangeMetadata
+        annotations:
+          jerm_range: jerm:Data_file_format
+    extra_slots:
+      allowed: true
+    attributes:
+      location:
+        description: Resolvable URI or storage location for the data file.
+        range: uri
+        slot_uri: mim:hasLocation
+      checksum:
+        description: Cryptographic checksum (e.g., SHA-256 or MD5) for integrity verification.
+        range: string
+        slot_uri: mim:hasChecksum
+
+  MIMFileMixin:
+    class_uri: mim:FileMixin
+    description: Adds the data file that holds the content of a research asset.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      file:
+        description: Data file that holds this record's content (the document, presentation, standard operating
+          procedure, or workflow definition). The file format is recorded on the referenced MIMDataFile.
+        range: MIMDataFile
+        slot_uri: mim:hasFile
+        inlined: false

@@ -1,0 +1,97 @@
+id: https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/imaging_channel
+name: mim_bioimaging_imaging_channel
+title: MIM imaging channel
+description: REMBI and MIHCSME-aligned specimen staining, fluorophore, and optical channel specification.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+  - linkml:types
+  - ../../foundation/common
+  - ../../foundation/ontology_term
+  - ../../foundation/external_reference
+  - ../../foundation/quantity_value
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: REMBI / MIHCSME / FBbi
+  module_name: imaging_channel
+  profile: bioimaging
+
+classes:
+  MIMImagingChannel:
+    class_uri: mim:ImagingChannel
+    description: Single optical/fluorescent or transmitted-light channel describing visualization method, target
+      entity, and label.
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned
+      aligned_standards: REMBI / MIHCSME
+    mixins:
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMCommentedMixin
+    extra_slots:
+      allowed: true
+    attributes:
+      channel_index:
+        description: Sequential 1-based channel order identifier in the image stack.
+        range: integer
+        slot_uri: mim:hasChannelIndex
+        required: true
+        minimum_value: 1
+      is_transmission_channel:
+        description: Flag indicating whether this channel captures transmitted/bright-field light rather than fluorescence.
+        range: boolean
+        slot_uri: mim:isTransmissionChannel
+      visualization_method:
+        description: FBbi ontology term describing the visualization or staining method (e.g., Hoechst 33342, EGFP,
+          mCherryFP, propidium iodide).
+        range: MIMOntologyTerm
+        slot_uri: mim:hasVisualizationMethod
+        inlined: true
+      visualized_entity:
+        description: Biological structure, macromolecule, or gene/protein visualized in this channel (e.g., DNA,
+          DDIT3, LMNA, TNFAIP3).
+        range: string
+        slot_uri: mim:hasVisualizedEntity
+      visualized_entity_reference:
+        description: Optional external identifier (e.g., HGNC, Ensembl, UniProt, GO) for the visualized biological
+          entity.
+        range: MIMExternalReference
+        slot_uri: mim:hasVisualizedEntityReference
+        inlined: true
+      channel_label:
+        description: Short human- and pipeline-readable label assigned to the channel (e.g., Nuclei, CHOP-GFP, PI,
+          AnV).
+        range: string
+        slot_uri: mim:hasChannelLabel
+      excitation_wavelength:
+        description: Excitation wavelength setting with unit (e.g., 488 nm).
+        range: MIMQuantityValue
+        slot_uri: mim:hasExcitationWavelength
+        inlined: true
+      emission_wavelength:
+        description: Emission wavelength or filter center with unit (e.g., 525 nm).
+        range: MIMQuantityValue
+        slot_uri: mim:hasEmissionWavelength
+        inlined: true
+      exposure_time:
+        description: Detector exposure duration for this channel with unit (e.g., 100 ms).
+        range: MIMQuantityValue
+        slot_uri: mim:hasExposureTime
+        inlined: true

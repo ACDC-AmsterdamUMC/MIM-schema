@@ -1,0 +1,133 @@
+id: https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/reagent
+name: mim_bioimaging_hcs_reagent
+title: MIM HCS screening reagent and treatment
+description: MIHCSME-aligned high-content screening perturbation and reagent extensions built directly on foundation
+  MIMTreatment and MIMReagentComponent to avoid schema duplication.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+  - linkml:types
+  - ../../../foundation/reagent_component
+  - ../../../foundation/treatment
+  - ../../../foundation/common
+  - ../../../foundation/ontology_term
+  - ../../../foundation/quantity_value
+  - ../../../foundation/external_reference
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: MIHCSME / JERM
+  module_name: reagent
+  profile: bioimaging/hcs
+
+classes:
+  MIMScreeningReagent:
+    class_uri: mim:ScreeningReagent
+    description: HCS perturbation reagent (small molecule compound, siRNA, shRNA, gRNA/CRISPR) extending foundation
+      MIMReagentComponent (inheriting id, title, description, version, comments, catalog_number, supplier, and lot_number).
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned
+      aligned_standards: MIHCSME
+    is_a: MIMReagentComponent
+    slot_usage:
+      component_type:
+        equals_string: MIMScreeningReagent
+    mixins:
+      - MIMExternalReferencesMixin
+    extra_slots:
+      allowed: true
+    attributes:
+      reagent_modality:
+        description: Perturbation modality (e.g., small_molecule, siRNA, shRNA, gRNA_CRISPR, antibody).
+        range: MIMOntologyTerm
+        slot_uri: mim:hasReagentModality
+        inlined: true
+      sirna_pool_type:
+        description: Nucleic acid reagent pooling configuration (e.g., smartpool, single).
+        range: string
+        slot_uri: mim:hasSirnaPoolType
+      sense_sequence:
+        description: Nucleotide sense strand sequence for RNAi/CRISPR reagents.
+        range: string
+        slot_uri: mim:hasSenseSequence
+      antisense_sequence:
+        description: Nucleotide antisense strand sequence for RNAi reagents.
+        range: string
+        slot_uri: mim:hasAntisenseSequence
+      duplex_identifiers:
+        description: Individual duplex catalog identifiers composing a pooled siRNA reagent (e.g., DuplexNumber1..4).
+        range: string
+        slot_uri: mim:hasDuplexIdentifiers
+        multivalued: true
+      target_gene_symbol:
+        description: Official HGNC or species gene symbol targeted by the reagent (e.g., CDC20, AAK1, IRF9).
+        range: string
+        slot_uri: mim:hasTargetGeneSymbol
+      target_gene_synonyms:
+        description: Alternative gene symbol synonyms.
+        range: string
+        slot_uri: mim:hasTargetGeneSynonyms
+        multivalued: true
+      target_gene_identifier:
+        description: Primary gene identifier (e.g., Ensembl Gene ID ENSG00000117399 or NCBI Gene ID 22848).
+        range: string
+        slot_uri: mim:hasTargetGeneIdentifier
+      refseq_accession:
+        description: Target transcript RefSeq accession (e.g., NM_014911).
+        range: string
+        slot_uri: mim:hasRefseqAccession
+        broad_mappings:
+          - jerm:sequenceAccession
+      refseq_gi_number:
+        description: Target transcript RefSeq GI number.
+        range: string
+        slot_uri: mim:hasRefseqGiNumber
+      reagent_design_annotation_build:
+        description: Genome/transcriptome annotation build used when designing the reagent (e.g., GRCh37, Ensembl
+          release 61).
+        range: string
+        slot_uri: mim:hasReagentDesignAnnotationBuild
+      analysis_annotation_build:
+        description: Genome/transcriptome annotation build used during downstream screen analysis.
+        range: string
+        slot_uri: mim:hasAnalysisAnnotationBuild
+  MIMScreenTreatment:
+    class_uri: mim:ScreenTreatment
+    description: Well-level perturbation treatment extending foundation MIMTreatment (inheriting treatment_type,
+      dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data).
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned
+      aligned_standards: MIHCSME
+    is_a: MIMTreatment
+    slot_usage:
+      process_type:
+        equals_string: MIMScreenTreatment
+      reagent:
+        range: MIMScreeningReagent
+        inlined: false
+    extra_slots:
+      allowed: true
+    attributes:
+      solvent_vehicle:
+        description: Solvent or vehicle medium and final concentration used for reagent delivery (e.g., 0.2% v/v
+          DMSO, PBS).
+        range: string
+        slot_uri: mim:hasSolventVehicle

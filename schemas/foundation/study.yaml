@@ -1,0 +1,99 @@
+id: https://w3id.org/mim/schemas/1.0.0/foundation/study
+name: mim_foundation_study
+title: MIM study
+description: JERM-aligned study with design, assays, assets, funding, and provenance.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  orcid: https://orcid.org/
+
+imports:
+  - linkml:types
+  - common
+  - ontology_term
+  - study_design
+  - assay
+  - publication
+  - funding
+  - license
+  - agent
+  - external_reference
+default_prefix: mim
+default_range: string
+
+created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
+annotations:
+  created_by_name: Tooba Abbassi-Daloii
+  created_by_affiliation: Amsterdam UMC; ACDC
+  semantic_basis: JERM
+  module_name: study
+  profile: foundation
+
+classes:
+  MIMStudy:
+    class_uri: jerm:Study
+    instantiates:
+      - mim:AlignmentMetadata
+    annotations:
+      alignment_status: aligned_with_mim_extensions
+      aligned_standards: JERM
+    mixins:
+      - MIMIdentifiedMixin
+      - MIMNamedMixin
+      - MIMDescribedMixin
+      - MIMCommentedMixin
+      - MIMProvenanceMixin
+      - MIMSeekIDMixin
+      - MIMContributorsMixin
+      - MIMExternalReferencesMixin
+      - MIMFundingMixin
+      - MIMLicenseMixin
+      - MIMPublicationsMixin
+    extra_slots:
+      allowed: true
+    attributes:
+      submission_accession_number:
+        description: Public repository accession number assigned to the study submission.
+        range: string
+        slot_uri: mim:hasSubmissionAccessionNumber
+      submission_doi:
+        description: Digital Object Identifier (DOI) URI for the deposited study dataset.
+        range: uri
+        slot_uri: mim:hasSubmissionDoi
+      keywords:
+        description: Descriptive keywords or subject tags characterizing the study.
+        range: string
+        slot_uri: mim:hasKeywords
+        multivalued: true
+      study_type:
+        description: Ontology term classifying the type of study.
+        range: MIMOntologyTerm
+        slot_uri: mim:hasStudyType
+        inlined: true
+      design:
+        description: Embedded experimental design specification for this study.
+        range: MIMStudyDesign
+        slot_uri: mim:hasDesign
+        inlined: true
+      assays:
+        description: Embedded assays and domain-profile screens conducted within this study.
+        range: MIMAssay
+        slot_uri: mim:hasAssays
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        broad_mappings:
+          - jerm:hasPart
+      related_studies:
+        description: References to related studies within or across investigations.
+        range: MIMStudy
+        slot_uri: mim:hasRelatedStudies
+        multivalued: true
+        inlined: false

@@ -1,0 +1,21 @@
+id: https://w3id.org/mim/schemas/1.0.0/mim
+name: mim
+title: Multiomics & bioImaging Metadata (MIM) Schema
+description: Unified LinkML schema combining MIM foundation, domain specific profiles.
+version: 1.0.0
+license: https://creativecommons.org/licenses/by/4.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  mim: https://w3id.org/mim/v1/
+  jerm: http://jermontology.org/ontology/JERMOntology#
+  prov: http://www.w3.org/ns/prov#
+  orcid: https://orcid.org/
+
+imports:
+  - linkml:types
+  - foundation/package
+  - profiles/bioimaging/hcs/hcs
+
+default_prefix: mim
+default_range: string
