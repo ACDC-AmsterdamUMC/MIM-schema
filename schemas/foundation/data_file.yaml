@@ -38,9 +38,17 @@ classes:
       alignment_status: aligned_with_mim_extensions
       aligned_standards: JERM
     is_a: MIMAsset
+    mixins:
+      - MIMFormatMixin
     slot_usage:
       asset_type:
         equals_string: MIMDataFile
+      format:
+        description: Digital file format specification for this data file.
+        instantiates:
+          - mim:JermRangeMetadata
+        annotations:
+          jerm_range: jerm:Data_file_format
     extra_slots:
       allowed: true
     attributes:
@@ -48,15 +56,6 @@ classes:
         description: Resolvable URI or storage location for the data file.
         range: uri
         slot_uri: mim:hasLocation
-      file_format:
-        description: Digital file format specification for this data file.
-        range: MIMFileFormat
-        slot_uri: jerm:hasFormat
-        inlined: true
-        instantiates:
-          - mim:JermRangeMetadata
-        annotations:
-          jerm_range: jerm:Data_file_format
       checksum:
         description: Cryptographic checksum (e.g., SHA-256 or MD5) for integrity verification.
         range: string
