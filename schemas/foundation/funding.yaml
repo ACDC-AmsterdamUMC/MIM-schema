@@ -1,4 +1,4 @@
-id: https://w3id.org/mim/schemas/foundation/funding
+id: https://w3id.org/mim/schemas/1.0.0/foundation/funding
 name: mim_foundation_funding
 title: MIM funding
 description: Structured grant or funding-award record.
@@ -7,7 +7,7 @@ license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/
+  mim: https://w3id.org/mim/v1/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -20,32 +20,57 @@ default_prefix: mim
 default_range: string
 
 created_by: orcid:0000-0002-4904-3269
+status: draft
+instantiates:
+  - mim:ModuleMetadata
 annotations:
   created_by_name: Tooba Abbassi-Daloii
   created_by_affiliation: Amsterdam UMC; ACDC
-  schema_status: draft
   semantic_basis: JERM
   module_name: funding
   profile: foundation
 
 classes:
   MIMFunding:
+    class_uri: mim:Funding
     mixins:
     - MIMIdentifiedMixin
     - MIMNamedMixin
     - MIMDescribedMixin
     - MIMProvenanceMixin
+    extra_slots:
+      allowed: true
     attributes:
       funder:
+        description: Funding institution or organization providing the grant or award.
         range: MIMInstitution
-        slot_uri: mim:Funding_funder
+        slot_uri: mim:hasFunder
+        inlined: false
       award_number:
+        description: Grant or award identifier assigned by the funder.
         range: string
-        slot_uri: mim:Funding_award_number
+        slot_uri: mim:hasAwardNumber
       award_url:
+        description: Resolvable web URL for the grant or award record.
         range: uri
-        slot_uri: mim:Funding_award_url
+        slot_uri: mim:hasAwardUrl
       applicants:
+        description: Agents named as applicants or principal investigators on the award.
         range: MIMAgent
-        slot_uri: mim:Funding_applicants
+        slot_uri: mim:hasApplicants
         multivalued: true
+        inlined: false
+
+  MIMFundingMixin:
+    class_uri: mim:FundingMixin
+    description: Adds the funding awards that support a record.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      funding:
+        description: Funding awards supporting this project, investigation, or study.
+        range: MIMFunding
+        slot_uri: mim:hasFunding
+        multivalued: true
+        inlined: false
