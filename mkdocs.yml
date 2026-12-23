@@ -38,3 +38,4 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Model Browser: model.md
+  - JERM alignment: jerm-alignment.md
