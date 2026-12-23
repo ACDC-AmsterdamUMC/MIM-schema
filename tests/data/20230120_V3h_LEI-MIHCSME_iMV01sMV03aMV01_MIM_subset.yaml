@@ -14,6 +14,8 @@
 # - The workbook reports Image number of channels = 2 while three channel definitions are present.
 # - screen_stage is not populated because the workbook has no explicit screen-stage field.
 # - Each distinct treatment is declared once in screen_treatments; wells reference it by id.
+# - Each MIHCSME protocol field is an SOP named by the field, with an EFO protocol type where one
+#   exists (none for the sample preparation protocol). The field's value is the SOP document, a data file.
 # - Control wells name their compound with a position label (DMSO_1, Mitomycin_3, Tunicamycin_c5b).
 #   Each label is kept as a treatment title and linked to one reagent per compound.
 # - Wells whose remarks are 'Control' get well_role control (EFO:0001461); the source has no well-role column.
@@ -194,50 +196,50 @@ institutions:
   agent_type: MIMInstitution
   title: LACDR
 protocols:
-- id: https://example.org/protocol/amv01/library-protocol
-  asset_type: MIMProtocol
-  title: SOP_FDA-KI_library_primaryScreen_v1.3.docx
-  description: 'Protocol role: library protocol'
+- id: https://example.org/protocol/amv01/hcs-library-protocol
+  asset_type: MIMSOP
+  title: HCS library protocol
   protocol_type:
     curie: EFO:0007571
     label: HCS library protocol
+  file: https://example.org/datafile/sop-fda-ki-library-primaryscreen-v1-3-docx
   assay_reference: https://example.org/screen/amv01
 - id: https://example.org/protocol/amv01/growth-protocol
-  asset_type: MIMProtocol
-  title: SOP_FDA-KI_library_primaryScreen_v1.3.docx
-  description: 'Protocol role: growth protocol'
+  asset_type: MIMSOP
+  title: growth protocol
   protocol_type:
     curie: EFO:0003789
     label: growth protocol
+  file: https://example.org/datafile/sop-fda-ki-library-primaryscreen-v1-3-docx
   assay_reference: https://example.org/screen/amv01
 - id: https://example.org/protocol/amv01/treatment-protocol
-  asset_type: MIMProtocol
-  title: SOP_FDA-KI_library_primaryScreen_v1.3.docx
-  description: 'Protocol role: treatment protocol'
+  asset_type: MIMSOP
+  title: treatment protocol
   protocol_type:
     curie: EFO:0003969
     label: treatment protocol
+  file: https://example.org/datafile/sop-fda-ki-library-primaryscreen-v1-3-docx
   assay_reference: https://example.org/screen/amv01
-- id: https://example.org/protocol/amv01/data-analysis-protocol
-  asset_type: MIMProtocol
-  title: SOP_FDA-KI_library_primaryScreen_DataAnalysis_v1.1.docx
-  description: 'Protocol role: data analysis protocol'
+- id: https://example.org/protocol/amv01/hcs-data-analysis-protocol
+  asset_type: MIMSOP
+  title: HCS data analysis protocol
   protocol_type:
     curie: EFO:0007573
     label: HCS data analysis protocol
+  file: https://example.org/datafile/sop-fda-ki-library-primaryscreen-dataanalysis-v1-1-docx
   assay_reference: https://example.org/screen/amv01
 - id: https://example.org/protocol/amv01/imaging-protocol
-  asset_type: MIMProtocol
-  title: SOP_FDAKIScreen.docx
-  description: 'Protocol role: imaging protocol'
+  asset_type: MIMSOP
+  title: Imaging protocol
   protocol_type:
     curie: EFO:0920094
     label: imaging protocol
+  file: https://example.org/datafile/sop-fdakiscreen-docx
   assay_reference: https://example.org/screen/amv01
 - id: https://example.org/protocol/amv01/sample-preparation-protocol
-  asset_type: MIMProtocol
-  title: SOP_FDAKIScreen.docx
-  description: 'Protocol role: sample preparation protocol'
+  asset_type: MIMSOP
+  title: Sample preparation protocol
+  file: https://example.org/datafile/sop-fdakiscreen-docx
   assay_reference: https://example.org/screen/amv01
 samples:
 - id: https://example.org/sample/hepg2-chop-gfp
@@ -275,7 +277,7 @@ sample_characteristic_definitions:
   title: number of cell lines used
 organisms:
 - id: https://example.org/organism/ncbitaxon-9606
-  title: Human
+  title: Homo sapiens
   taxon:
     curie: NCBITaxon:9606
     label: Homo sapiens
@@ -287,6 +289,18 @@ data_files:
   format:
     id: https://example.org/format/xlsx
     title: xlsx
+- id: https://example.org/datafile/sop-fda-ki-library-primaryscreen-v1-3-docx
+  asset_type: MIMDataFile
+  title: SOP_FDA-KI_library_primaryScreen_v1.3.docx
+  assay_reference: https://example.org/screen/amv01
+- id: https://example.org/datafile/sop-fda-ki-library-primaryscreen-dataanalysis-v1-1-docx
+  asset_type: MIMDataFile
+  title: SOP_FDA-KI_library_primaryScreen_DataAnalysis_v1.1.docx
+  assay_reference: https://example.org/screen/amv01
+- id: https://example.org/datafile/sop-fdakiscreen-docx
+  asset_type: MIMDataFile
+  title: SOP_FDAKIScreen.docx
+  assay_reference: https://example.org/screen/amv01
 imaging_instruments:
 - id: https://example.org/instrument/nikon-3
   component_type: MIMImagingInstrument

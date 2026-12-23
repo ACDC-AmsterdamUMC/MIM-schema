@@ -102,9 +102,28 @@ python scripts/export_mim_excel_views.py my_package.yaml my_package
 
 This produces `my_package_MIHCSME_view.xlsx` (including a `Registries` sheet), `my_package_flat_view.xlsx`, `my_package_registries_view.xlsx`, `my_package_EAV_view.xlsx`, `my_package_RDF_triples_view.xlsx`, and `my_package_JSON_payload_view.xlsx`.
 
+### HCS workbook
+
+`mim_schema.workbook` writes an HCS package as one Excel workbook that people can fill in by hand, and reads such a workbook back into a package. The empty workbook is `templates/bioimaging/hcs/MIM_HCS_workbook.xlsx`.
+
+```bash
+python -m mim_schema.workbook template my_screen.xlsx            # an empty workbook
+python -m mim_schema.workbook read my_screen.xlsx my_screen.yaml
+python -m mim_schema.workbook write package.yaml my_screen.xlsx
+python -m mim_schema.workbook check package.yaml                 # would a round trip lose anything?
+```
+
+From Python: `read_workbook(path)`, `write_workbook(package, path)`, `check_round_trip(package)` and `write_template(path)` in `mim_schema.workbook`.
+
+One workbook describes one screen, and its *Start here* sheet explains how to fill it in. The sheets Investigation, People, Institutions, Samples, Protocols and Files are the foundation part that every domain shares; Screen, Channels, Library, Plates and Wells hold the HCS part. Each column's description and the `*` on required headers come from the schema. Ontology terms are dropdowns from the Terms sheet, which starts from `mim_schema/data/hcs_terms.yaml` (the four lookup lists of the MIHCSME template and a list of UO units) and also lists every term the data use. A term that is not listed can be written as `label [CURIE]`.
+
+There are no identifier columns. Rows refer to each other by name: a well names its plate, treatment and cell line, a person names an institution, and the image acquisition names its protocol. The reader builds every identifier from those names under the *Identifier namespace* given on the Investigation sheet, by the rules in the `mim_schema/workbook.py` docstring (for example `<namespace>well/<screen>/<plate>/<well>`). Wells that list the same treatment, reagent, dose and duration share one record in `screen_treatments`. A protocol has a name, for example its MIHCSME field (*Imaging protocol*); its protocol type is optional, and a protocol that names its document on the Files sheet is a standard operating procedure (`MIMSOP`).
+
+`write` and `check` list anything a package holds that the workbook has no place for (for example a second treatment in one well); `read` lists every problem it finds, each with its sheet and cell. CI checks that the test package survives the round trip unchanged, and a test checks that the empty workbook in `templates/` is the one `template` writes.
+
 ### Examples and test data
 
-The empty MIHCSME workbook (`LEI-MIHCSME.xlsx`) is published on FAIRDOMHub as [LEI-MIHCSME - empty template](https://fairdomhub.org/data_files/6300). MIHCSME is described in [Hosseini et al., 2023](https://doi.org/10.1038/s41597-023-02367-w). The workbook has four metadata sheets (`InvestigationInformation`, `StudyInformation`, `AssayInformation`, `AssayConditions`) and four ontology lookup sheets. An empty MIM HCS workbook, in the MIHCSME layout with dropdowns for ontology terms, will follow in this repository.
+The empty MIHCSME workbook (`LEI-MIHCSME.xlsx`) is published on FAIRDOMHub as [LEI-MIHCSME - empty template](https://fairdomhub.org/data_files/6300). MIHCSME is described in [Hosseini et al., 2023](https://doi.org/10.1038/s41597-023-02367-w). The workbook has four metadata sheets (`InvestigationInformation`, `StudyInformation`, `AssayInformation`, `AssayConditions`) and four ontology lookup sheets. The empty MIM HCS workbook, laid out like MIHCSME with dropdowns for ontology terms, is `templates/bioimaging/hcs/MIM_HCS_workbook.xlsx` (see *HCS workbook* above).
 
 The repository holds no filled examples. The test suite and CI use `tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml`: five wells of one MIHCSME screen (an FDA compound, a kinase inhibitor, a Tunicamycin and a DMSO control on one plate, and an FDA compound on a plate whose Plate and CellLine columns are swapped in the source). It is generated from the screen's MIHCSME workbook by a converter that is not in this repository; its header lists the wells and the conversion notes, and the data owner's email is replaced. It is test data, not a template.
 
@@ -137,7 +156,7 @@ A profile's index module is published under its directory: `hcs/hcs.yaml` is `ht
 1. Replace the version string in every module under `schemas/`; this updates both `version` and `id`.
 2. Update `pyproject.toml`, `mim_schema/__init__.py`, the version check in `.github/workflows/validate.yml`, the version strings in the `tests/test_guidelines.py` mutations, and the `mim_schema_version` and `conforms_to` values in the test data (`tests/data/`).
 3. For a major release (including 1.0.0, which moves `v0` to `v1`), also change the `mim:` prefix in every module to the new major version.
-4. Regenerate what is built from the schema: `python scripts/build_models.py` and `python scripts/build_docs_data.py`.
+4. Regenerate what is built from the schema: `python scripts/build_models.py`, `python scripts/build_docs_data.py`, and the empty HCS workbook (`python -m mim_schema.workbook template templates/bioimaging/hcs/MIM_HCS_workbook.xlsx`), which records the schema version and the schema's descriptions.
 
 `scripts/check_schema_graph.py` fails if any module's `version`, `id` or `mim:` prefix is out of step with `schemas/mim.yaml`.
 

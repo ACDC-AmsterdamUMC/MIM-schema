@@ -42,6 +42,7 @@ include-package-data = true
 "mim_schema.schemas" = "schemas"
 
 [tool.setuptools.package-data]
+"mim_schema" = ["data/*.yaml"]
 "mim_schema.schemas" = ["*.yaml"]
 "mim_schema.schemas.extensions" = ["*.yaml"]
 "mim_schema.schemas.foundation" = ["*.yaml"]
