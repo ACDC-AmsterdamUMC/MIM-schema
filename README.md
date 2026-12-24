@@ -19,7 +19,7 @@ Modern biomedical research increasingly combines high-resolution biological imag
 
 1. **JERM-Aligned Foundation (`schemas/foundation/`):** Establishes a shared core for projects, investigations, studies, assays, processes, protocols, samples, research assets, provenance, agents, institutions, and ontology-backed values. It reuses the classes and properties of the [JERM ontology](https://github.com/FAIRdom/JERMOntology) where they match; [docs/jerm-alignment.md](docs/jerm-alignment.md) lists what is reused, what is mapped, and what JERM does not cover.
 2. **Modular Domain Profiles (`schemas/profiles/`):** Extends Foundation base classes (`MIMAssay`, `MIMProcess`, `MIMDataFile`, `MIMHardwareComponent`, `MIMReagentComponent`, `MIMTreatment`, `MIMPackage`) without duplicating core metadata entities.
-3. **Hybrid Hierarchical Bundle Serialization (`MIMPackage`):** Embeds the experimental ownership hierarchy (`MIMProject` → `MIMInvestigation` → `MIMStudy` → `MIMAssay` → `MIMProcess`) while declaring reusable entities (`agents`, `institutions`, `protocols`, `samples`, `sample_characteristic_definitions`, `organisms`, `factors`, `publications`, `funding`, `licenses`, `data_files`, `documents`, `models`, `presentations`, `workflows`, `ontology_sources`) once in top-level registries referenced by identifier (`id`).
+3. **Hybrid Hierarchical Bundle Serialization (`MIMPackage`):** Embeds the experimental ownership hierarchy (`MIMProject` → `MIMInvestigation` → `MIMStudy` → `MIMAssay` → `MIMProcess`) while declaring reusable entities (`agents`, `institutions`, `protocols`, `samples`, `sample_characteristic_definitions`, `organisms`, `factors`, `publications`, `funding`, `licenses`, `data_files`, `documents`, `models`, `presentations`, `workflows`, `ontology_sources`) once in top-level registries referenced by identifier (`id`). `MIMHCSPackage` adds `imaging_instruments`, `image_data_files`, `screening_libraries`, `screening_reagents` and `screen_treatments`, so a treatment used in many wells is declared once and each well references it.
 4. **Open model:** every class declares `extra_slots: {allowed: true}`, so users can add their own fields anywhere. Undeclared fields are valid; `scripts/check_instance_integrity.py` lists them as warnings so that typos remain visible.
 
 ---
@@ -66,7 +66,7 @@ Limitations of the legacy `gen-python` dataclasses: required type designators (`
 
 ### Validating an instance
 
-`linkml-validate` checks the shape of every object. It cannot check links between objects, so also run the integrity check, which reports duplicate identifiers, references to undeclared or wrongly typed objects, back-references (`assay_reference`, `study_reference`) that disagree with the object they are embedded in, HCS registry placement, and well coordinates that disagree with `well_address`:
+`linkml-validate` checks the shape of every object. It cannot check links between objects, so also run the integrity check, which reports duplicate identifiers, references to undeclared or wrongly typed objects, back-references (`assay_reference`, `study_reference`) that disagree with the object they are embedded in (for a screen treatment, with the screen of every well that references it), registry placement (institutions in `institutions`; in an HCS package also image data in `image_data_files` and screen treatments in `screen_treatments`), and well coordinates that disagree with `well_address`:
 
 ```bash
 linkml-validate -s schemas/mim.yaml -C MIMHCSPackage my_package.yaml
@@ -102,11 +102,30 @@ python scripts/export_mim_excel_views.py my_package.yaml my_package
 
 This produces `my_package_MIHCSME_view.xlsx` (including a `Registries` sheet), `my_package_flat_view.xlsx`, `my_package_registries_view.xlsx`, `my_package_EAV_view.xlsx`, `my_package_RDF_triples_view.xlsx`, and `my_package_JSON_payload_view.xlsx`.
 
+### HCS workbook
+
+`mim_schema.workbook` writes an HCS package as one Excel workbook that people can fill in by hand, and reads such a workbook back into a package. The empty workbook is `templates/bioimaging/hcs/MIM_HCS_workbook.xlsx`.
+
+```bash
+python -m mim_schema.workbook template my_screen.xlsx            # an empty workbook
+python -m mim_schema.workbook read my_screen.xlsx my_screen.yaml
+python -m mim_schema.workbook write package.yaml my_screen.xlsx
+python -m mim_schema.workbook check package.yaml                 # would a round trip lose anything?
+```
+
+From Python: `read_workbook(path)`, `write_workbook(package, path)`, `check_round_trip(package)` and `write_template(path)` in `mim_schema.workbook`.
+
+One workbook describes one screen, and its *Start here* sheet explains how to fill it in. The sheets Investigation, People, Institutions, Samples, Protocols and Files are the foundation part that every domain shares; Screen, Channels, Library, Plates and Wells hold the HCS part. Each column's description and the `*` on required headers come from the schema. Ontology terms are dropdowns from the Terms sheet, which starts from `mim_schema/data/hcs_terms.yaml` (the four lookup lists of the MIHCSME template and a list of UO units) and also lists every term the data use. A term that is not listed can be written as `label [CURIE]`.
+
+There are no identifier columns. Rows refer to each other by name: a well names its plate, treatment and cell line, a person names an institution, and the image acquisition names its protocol. The reader builds every identifier from those names under the *Identifier namespace* given on the Investigation sheet, by the rules in the `mim_schema/workbook.py` docstring (for example `<namespace>well/<screen>/<plate>/<well>`). Wells that list the same treatment, reagent, dose and duration share one record in `screen_treatments`. A protocol has a name, for example its MIHCSME field (*Imaging protocol*); its protocol type is optional, and a protocol that names its document on the Files sheet is a standard operating procedure (`MIMSOP`).
+
+`write` and `check` list anything a package holds that the workbook has no place for (for example a second treatment in one well); `read` lists every problem it finds, each with its sheet and cell. CI checks that the test package survives the round trip unchanged, and a test checks that the empty workbook in `templates/` is the one `template` writes.
+
 ### Examples and test data
 
-The empty MIHCSME workbook (`LEI-MIHCSME.xlsx`) is published on FAIRDOMHub as [LEI-MIHCSME - empty template](https://fairdomhub.org/data_files/6300). MIHCSME is described in [Hosseini et al., 2023](https://doi.org/10.1038/s41597-023-02367-w). The workbook has four metadata sheets (`InvestigationInformation`, `StudyInformation`, `AssayInformation`, `AssayConditions`) and four ontology lookup sheets. An empty MIM HCS workbook, in the MIHCSME layout with dropdowns for ontology terms, will follow in this repository.
+The empty MIHCSME workbook (`LEI-MIHCSME.xlsx`) is published on FAIRDOMHub as [LEI-MIHCSME - empty template](https://fairdomhub.org/data_files/6300). MIHCSME is described in [Hosseini et al., 2023](https://doi.org/10.1038/s41597-023-02367-w). The workbook has four metadata sheets (`InvestigationInformation`, `StudyInformation`, `AssayInformation`, `AssayConditions`) and four ontology lookup sheets. The empty MIM HCS workbook, laid out like MIHCSME with dropdowns for ontology terms, is `templates/bioimaging/hcs/MIM_HCS_workbook.xlsx` (see *HCS workbook* above).
 
-The repository holds no filled examples. The test suite and CI use `tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml`: five wells of one MIHCSME screen, mapped to MIM. It is test data, not a template.
+The repository holds no filled examples. The test suite and CI use `tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml`: five wells of one MIHCSME screen (an FDA compound, a kinase inhibitor, a Tunicamycin and a DMSO control on one plate, and an FDA compound on a plate whose Plate and CellLine columns are swapped in the source). It is generated from the screen's MIHCSME workbook by a converter that is not in this repository; its header lists the wells and the conversion notes, and the data owner's email is replaced. It is test data, not a template.
 
 ---
 
@@ -114,7 +133,9 @@ The repository holds no filled examples. The test suite and CI use `tests/data/2
 
 MIM uses semantic versioning for schema releases:
 
-- **Schema version proper:** each module stores the full schema version in `version` (currently `1.0.0`).
+- **Schema version proper:** each module stores the full schema version in `version` (currently `0.1.0`).
+- **0.x releases:** MIM stays below 1.0.0 until every planned domain is in. Until then any release may rename, remove or tighten elements, and the release notes list each such change. Terms use the `v0` namespace (`https://w3id.org/mim/v0/`).
+- **1.0.0:** the first stable release. Every term moves once from `v0` to `v1`, and the two rules below apply from then on.
 - **Backward-compatible minor releases:** may add classes, attributes, enums, or permissible values; must not remove or rename existing elements or tighten constraints.
 - **Major releases:** may contain breaking changes.
 
@@ -122,10 +143,10 @@ Following LinkML guideline §4.2, the version also appears in two kinds of URI:
 
 | URI | Form | Example | Changes at |
 |-----|------|---------|------------|
-| Publication URI (each module's `id`) | `https://w3id.org/mim/schemas/<full version>/<module path>` | `https://w3id.org/mim/schemas/1.0.0/foundation/assay` | every release |
-| Term URIs (the `mim:` prefix) | `https://w3id.org/mim/v<major>/<term>` | `mim:Well` = `https://w3id.org/mim/v1/Well` | major releases only |
+| Publication URI (each module's `id`) | `https://w3id.org/mim/schemas/<full version>/<module path>` | `https://w3id.org/mim/schemas/0.1.0/foundation/assay` | every release |
+| Term URIs (the `mim:` prefix) | `https://w3id.org/mim/v<major>/<term>` | `mim:Well` = `https://w3id.org/mim/v0/Well` | major releases only |
 
-A profile's index module is published under its directory: `hcs/hcs.yaml` is `https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs`. Point `profile_specific_metadata.conforms_to` at the publication URI of the schema the data conform to.
+A profile's index module is published under its directory: `hcs/hcs.yaml` is `https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs`. Point `profile_specific_metadata.conforms_to` at the publication URI of the schema the data conform to.
 
 **Identifiers in data** do not use `mim:`, because that namespace belongs to the schema's terms and moves with each major version. MIM has no namespace for data: use identifiers in a namespace you control, for example an ORCID for a person, a ROR identifier for an institution, or SEEK or OMERO URLs for records. The test data use full URIs under `https://example.org/`, a domain reserved for examples (`https://example.org/agent/vlasveldmp`).
 
@@ -133,12 +154,13 @@ A profile's index module is published under its directory: `hcs/hcs.yaml` is `ht
 
 **Making a release:**
 1. Replace the version string in every module under `schemas/`; this updates both `version` and `id`.
-2. Update `pyproject.toml`, `mim_schema/__init__.py`, the version check in `.github/workflows/validate.yml`, and the `mim_schema_version` and `conforms_to` values in the test data (`tests/data/`).
-3. For a major release, also change the `mim:` prefix in every module from `v1` to the new major version.
+2. Update `pyproject.toml`, `mim_schema/__init__.py`, the version check in `.github/workflows/validate.yml`, the version strings in the `tests/test_guidelines.py` mutations, and the `mim_schema_version` and `conforms_to` values in the test data (`tests/data/`).
+3. For a major release (including 1.0.0, which moves `v0` to `v1`), also change the `mim:` prefix in every module to the new major version.
+4. Regenerate what is built from the schema: `python scripts/build_models.py`, `python scripts/build_docs_data.py`, and the empty HCS workbook (`python -m mim_schema.workbook template templates/bioimaging/hcs/MIM_HCS_workbook.xlsx`), which records the schema version and the schema's descriptions.
 
 `scripts/check_schema_graph.py` fails if any module's `version`, `id` or `mim:` prefix is out of step with `schemas/mim.yaml`.
 
-The `w3id.org/mim` redirects are not registered yet, so none of these URIs resolve. Before the first release, they need rules for `/mim/schemas/<version>/…` (the tagged schema files) and `/mim/v1/…` (term documentation).
+The `w3id.org/mim` redirects are not registered yet, so none of these URIs resolve. Before the first release, they need rules for `/mim/schemas/<version>/…` (the tagged schema files) and `/mim/v<major>/…` (term documentation).
 
 ## LinkML authoring conventions
 
@@ -171,7 +193,14 @@ The schema follows the LinkML guidelines for reusable schemas (v20261012):
 
   `instantiates` describes the schema itself. It does not change the attribute's range, it is not inheritance, and it does not affect instance data: it is not in the JSON-LD context or the OWL output, and the generated Python models only copy it as metadata. Only `scripts/check_schema_graph.py` reads it, to report unknown tags, missing required tags and invalid values. Each tag is defined by one extension class only, so the check names the entry an element is missing, and `python scripts/check_schema_graph.py --fix` adds it, in the module's own layout. When you write a module or a profile, you can therefore write the annotations alone and let `--fix` add the `instantiates` entries. The extension is not imported by `schemas/mim.yaml`. The schema status uses the builtin `status` metaslot.
 - Optional back-references to an embedding parent carry the annotation `must_match_embedding_parent: true` (`instantiates: [mim:BackReferenceMetadata]`); the integrity check verifies them. `scripts/check_schema_graph.py` finds every reference that can point to a record embedding its own record, directly or through a chain (screen → plate → well → treatment), and requires the annotation there: `true` for a back-reference, `false` for a reference to another record of that class.
-- Type-designated polymorphism uses a string discriminator with `designates_type: true` and concrete subclasses with `equals_string`; enums are not used as type designators. Kinds of agents, for example, are the subclasses `MIMPerson`, `MIMOrganization`, `MIMDepartment`, `MIMGroup`, and `MIMSoftwareAgent` (`agent_type: MIMPerson`), and only `MIMPerson` has name and ORCID fields.
+- A web page or a file format is often cited in several places. `MIMExternalReference` and `MIMFileFormat` carry the annotation `identical_repeats_allowed: true` (`instantiates: [mim:IdenticalRepeatsMetadata]`). Such a record keeps its identifier wherever it is cited, so RDF, JSON-LD and RO-Crate exports give it one node, and the integrity check accepts the identifier declared again with identical content. A repeat with different content is an error. Records of other classes are declared once and referenced by id.
+- Type-designated polymorphism uses a string discriminator with `designates_type: true` and concrete subclasses with `equals_string`; enums are not used as type designators. Kinds of agents, for example, are the subclasses `MIMPerson`, `MIMInstitution`, `MIMDepartment`, `MIMGroup`, and `MIMSoftwareAgent` (`agent_type: MIMPerson`), and only `MIMPerson` has name, ORCID and affiliation fields.
+- Agents are in three modules whose imports have no cycle:
+  - `foundation/agent.yaml`: the abstract `MIMAgent`, `MIMSoftwareAgent` and the contributors mixin;
+  - `foundation/institution.yaml`: `MIMInstitution`, and the `MIMDepartment` and `MIMGroup` that are `part_of` institutions;
+  - `foundation/person.yaml`: `MIMPerson` and its `affiliations`.
+
+  An institution is a `prov:Organization`, which PROV-O makes a `prov:Agent`. So it is a `MIMAgent` that can be credited as a contributor or member, while a package still declares it in `institutions`, not `agents`.
 - Whenever a multivalued attribute sets `inlined: true`, it also sets `inlined_as_list` explicitly.
 - Every class declares `extra_slots: {allowed: true}` (project decision: the model stays open for user-defined fields).
 - `scripts/check_schema_graph.py` enforces these conventions.

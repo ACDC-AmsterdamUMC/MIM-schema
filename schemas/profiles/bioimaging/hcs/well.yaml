@@ -1,14 +1,14 @@
-id: https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/well
+id: https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/well
 name: mim_bioimaging_hcs_well
 title: MIM HCS well
 description: MIHCSME-aligned well coordinates, control roles, and links to foundation MIMSample, MIMDataFile, and
   MIMScreenTreatment.
-version: 1.0.0
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -96,12 +96,13 @@ classes:
         slot_uri: mim:hasSampleReference
         inlined: false
       treatments:
-        description: Experimental interventions/perturbations applied to this well (extending foundation MIMTreatment).
+        description: References to the treatments applied to this well. Each treatment is declared once in the
+          package's screen_treatments registry and can be shared by many wells; a well with a combination treatment
+          lists several.
         range: MIMScreenTreatment
         slot_uri: mim:hasTreatments
         multivalued: true
-        inlined: true
-        inlined_as_list: true
+        inlined: false
       image_acquisition:
         description: Reference to the MIMImageAcquisition process record describing how this well was imaged.
         range: MIMImageAcquisition

@@ -88,7 +88,7 @@ MIMHCSPackage
 
 ## Using the profile
 
-- **Publication URIs.** Each module's id is `https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/<module>`. The HCS index is `https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs`. Classes and attributes use the term namespace `mim: https://w3id.org/mim/v1/`.
+- **Publication URIs.** Each module's id is `https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/<module>`. The HCS index is `https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs`. Classes and attributes use the term namespace `mim: https://w3id.org/mim/v0/`.
 - **Validating an HCS package.** From the repository root, with LinkML installed:
 
   ```bash

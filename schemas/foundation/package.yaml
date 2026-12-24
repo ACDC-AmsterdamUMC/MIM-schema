@@ -1,14 +1,14 @@
-id: https://w3id.org/mim/schemas/1.0.0/foundation/package
+id: https://w3id.org/mim/schemas/0.1.0/foundation/package
 name: mim_foundation_package
 title: MIM foundation package
 description: Root serialization schema for a complete MIM metadata package using embedded ownership and reusable
   ID references.
-version: 1.0.0
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -19,6 +19,7 @@ imports:
   - profile_specific_metadata
   - agent
   - institution
+  - person
   - protocol
   - hardware_component
   - software_component
@@ -87,14 +88,16 @@ classes:
         inlined_as_list: true
         slot_uri: mim:hasProfileSpecificMetadata
       agents:
-        description: Registry of reusable agent records (people, organizations, groups, software) referenced by ID.
+        description: Registry of reusable agent records (persons, departments, groups, software) referenced by ID.
+          Institutions are agents too, but are declared in institutions.
         range: MIMAgent
         multivalued: true
         inlined: true
         inlined_as_list: true
         slot_uri: mim:hasAgents
       institutions:
-        description: Registry of reusable institution records referenced by ID.
+        description: Registry of reusable institution records referenced by ID, for example from affiliations,
+          funders, projects, or contributors.
         range: MIMInstitution
         multivalued: true
         inlined: true

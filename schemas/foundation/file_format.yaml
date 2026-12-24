@@ -1,13 +1,13 @@
-id: https://w3id.org/mim/schemas/1.0.0/foundation/file_format
+id: https://w3id.org/mim/schemas/0.1.0/foundation/file_format
 name: mim_foundation_file_format
 title: MIM file format
 description: Digital file format separated from file identity.
-version: 1.0.0
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -48,9 +48,11 @@ classes:
     class_uri: jerm:Format
     instantiates:
       - mim:AlignmentMetadata
+      - mim:IdenticalRepeatsMetadata
     annotations:
       alignment_status: aligned_with_mim_extensions
       aligned_standards: JERM
+      identical_repeats_allowed: true
     mixins:
       - MIMIdentifiedMixin
       - MIMNamedMixin

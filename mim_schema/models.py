@@ -30,7 +30,7 @@ from pydantic import (
 
 
 metamodel_version = "1.12.0"
-version = "1.0.0"
+version = "0.1.0"
 
 
 class ConfiguredBaseModel(BaseModel):
@@ -70,7 +70,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'mim',
      'default_range': 'string',
      'description': 'Unified LinkML schema combining MIM foundation, domain '
                     'specific profiles.',
-     'id': 'https://w3id.org/mim/schemas/1.0.0/mim',
+     'id': 'https://w3id.org/mim/schemas/0.1.0/mim',
      'imports': ['linkml:types',
                  'foundation/package',
                  'profiles/bioimaging/hcs/hcs'],
@@ -81,7 +81,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'mim',
                   'linkml': {'prefix_prefix': 'linkml',
                              'prefix_reference': 'https://w3id.org/linkml/'},
                   'mim': {'prefix_prefix': 'mim',
-                          'prefix_reference': 'https://w3id.org/mim/v1/'},
+                          'prefix_reference': 'https://w3id.org/mim/v0/'},
                   'orcid': {'prefix_prefix': 'orcid',
                             'prefix_reference': 'https://orcid.org/'},
                   'prov': {'prefix_prefix': 'prov',
@@ -115,7 +115,7 @@ class MIMWellQCStatus(str, Enum):
 class MIMProvenanceMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ProvenanceMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
@@ -125,7 +125,7 @@ class MIMProvenanceMixin(ConfiguredBaseModel):
 class MIMIdentifiedMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:IdentifiedMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
@@ -134,7 +134,7 @@ class MIMIdentifiedMixin(ConfiguredBaseModel):
 class MIMSeekIDMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:SeekIDMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     seek_id: Optional[str] = Field(default=None, description="""SEEK identifier for the entity (e.g., https://www.ebi.ac.uk/seek/projects/1).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSeekIDMixin'], 'slot_uri': 'jerm:seekID'} })
@@ -143,7 +143,7 @@ class MIMSeekIDMixin(ConfiguredBaseModel):
 class MIMNamedMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:NamedMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
@@ -152,7 +152,7 @@ class MIMNamedMixin(ConfiguredBaseModel):
 class MIMDescribedMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:DescribedMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
@@ -161,7 +161,7 @@ class MIMDescribedMixin(ConfiguredBaseModel):
 class MIMCommentedMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:CommentedMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
@@ -170,7 +170,7 @@ class MIMCommentedMixin(ConfiguredBaseModel):
 class MIMVersionedMixin(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:VersionedMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     version: Optional[str] = Field(default=None, description="""Version string of the entity or artifact.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMVersionedMixin'], 'slot_uri': 'jerm:version'} })
@@ -182,7 +182,7 @@ class MIMPackage(MIMVersionedMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNam
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Package',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/package',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/package',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -192,8 +192,8 @@ class MIMPackage(MIMVersionedMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNam
 
     project: MIMProject = Field(default=..., description="""Embedded top-level project hierarchy (investigations, studies, assays, processes).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProject'} })
     profile_specific_metadata: Optional[list[MIMProfileSpecificMetadata]] = Field(default=None, description="""Profile-scoped metadata records describing conformance and profile versions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProfileSpecificMetadata'} })
-    agents: Optional[list[Union[MIMPerson,MIMOrganization,MIMDepartment,MIMGroup,MIMSoftwareAgent]]] = Field(default=None, description="""Registry of reusable agent records (people, organizations, groups, software) referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasAgents'} })
-    institutions: Optional[list[MIMInstitution]] = Field(default=None, description="""Registry of reusable institution records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMProject'], 'slot_uri': 'mim:hasInstitutions'} })
+    agents: Optional[list[Union[MIMSoftwareAgent,MIMInstitution,MIMDepartment,MIMGroup,MIMPerson]]] = Field(default=None, description="""Registry of reusable agent records (persons, departments, groups, software) referenced by ID. Institutions are agents too, but are declared in institutions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasAgents'} })
+    institutions: Optional[list[MIMInstitution]] = Field(default=None, description="""Registry of reusable institution records referenced by ID, for example from affiliations, funders, projects, or contributors.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMProject'], 'slot_uri': 'mim:hasInstitutions'} })
     protocols: Optional[list[Union[MIMProtocol,MIMSOP]]] = Field(default=None, description="""Registry of reusable protocol and SOP records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProtocols'} })
     samples: Optional[list[MIMSample]] = Field(default=None, description="""Registry of reusable biological or experimental sample records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMAssay'], 'slot_uri': 'mim:hasSamples'} })
     sample_characteristic_definitions: Optional[list[MIMSampleCharacteristicDefinition]] = Field(default=None, description="""Registry of reusable sample characteristic definitions referenced by ID from samples[].characteristics[].definition.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'],
@@ -223,7 +223,7 @@ class MIMCatalogItemMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:CatalogItemMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     catalog_number: Optional[str] = Field(default=None, description="""Vendor catalog, product, or part number (e.g., 781081).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCatalogItemMixin'], 'slot_uri': 'mim:hasCatalogNumber'} })
@@ -236,7 +236,7 @@ class MIMManufacturerMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ManufacturerMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/common',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/common',
          'mixin': True})
 
     manufacturer: Optional[str] = Field(default=None, description="""Commercial manufacturer or vendor (e.g., Greiner Bio-One for a microplate, Ambion for a screening library).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMManufacturerMixin'],
@@ -250,7 +250,7 @@ class MIMProfileSpecificMetadata(MIMIdentifiedMixin):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ProfileSpecificMetadata',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/profile_specific_metadata',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/profile_specific_metadata',
          'mixins': ['MIMIdentifiedMixin']})
 
     profile_uri: str = Field(default=..., description="""Persistent URI identifying the MIM domain profile that defines the additional fields in this block.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProfileSpecificMetadata'], 'slot_uri': 'mim:hasProfileUri'} })
@@ -264,23 +264,203 @@ class MIMProfileSpecificMetadata(MIMIdentifiedMixin):
 
 class MIMAgent(MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     """
-    Agent participating in MIM metadata, such as a person, organization, department, group, or software agent. Abstract; agent_type names the concrete subclass of each agent record.
+    Agent participating in MIM metadata, such as a person, institution, department, group, or software agent. Abstract; agent_type names the concrete subclass of each agent record.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'abstract': True,
          'class_uri': 'prov:Agent',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
                     'MIMCommentedMixin']})
 
-    agent_type: Literal["MIMAgent"] = Field(default="MIMAgent", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+    agent_type: Literal["MIMAgent"] = Field(default="MIMAgent", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
          'domain_of': ['MIMAgent'],
          'slot_uri': 'mim:hasAgentType'} })
     email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
+    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
+    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
+    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
+
+    @field_validator('email')
+    def pattern_email(cls, v):
+        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid email format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid email format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class MIMSoftwareAgent(MIMAgent):
+    """
+    Software acting as an agent, for example an analysis pipeline credited with a measurement.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'prov:SoftwareAgent',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
+         'slot_usage': {'agent_type': {'equals_string': 'MIMSoftwareAgent',
+                                       'name': 'agent_type'}}})
+
+    agent_type: Literal["MIMSoftwareAgent"] = Field(default="MIMSoftwareAgent", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+         'domain_of': ['MIMAgent'],
+         'equals_string': 'MIMSoftwareAgent',
+         'slot_uri': 'mim:hasAgentType'} })
+    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
+    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
+    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
+    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
+
+    @field_validator('email')
+    def pattern_email(cls, v):
+        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid email format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid email format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class MIMContributorsMixin(ConfiguredBaseModel):
+    """
+    Adds the agents who contributed to a record.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ContributorsMixin',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/agent',
+         'mixin': True})
+
+    contributors: Optional[list[str]] = Field(default=None, description="""Agents who contributed to this record, for example by creating or curating a research asset, or by designing or carrying out a study, assay, or investigation.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Person'}},
+         'domain_of': ['MIMContributorsMixin'],
+         'instantiates': ['mim:JermRangeMetadata'],
+         'slot_uri': 'jerm:hasContributor'} })
+
+
+class MIMInstitution(MIMAgent):
+    """
+    An institution, such as a university, research institute, hospital, company, or funder. It is an agent (a prov:Organization is a prov:Agent), so it can be credited as a contributor or member like a person. Persons name it in affiliations, departments and groups in part_of, and funding records as funder. A package declares it in its institutions registry.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
+                                               'value': 'PROV-O'},
+                         'alignment_status': {'tag': 'alignment_status',
+                                              'value': 'mim_extended_with_mapping'}},
+         'class_uri': 'prov:Organization',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/institution',
+         'instantiates': ['mim:AlignmentMetadata'],
+         'slot_usage': {'agent_type': {'equals_string': 'MIMInstitution',
+                                       'name': 'agent_type'}}})
+
+    ror: Optional[str] = Field(default=None, description="""Research Organization Registry (ROR) identifier for the institution.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInstitution'], 'slot_uri': 'mim:hasRor'} })
+    address: Optional[str] = Field(default=None, description="""Physical or postal address of the institution.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInstitution'], 'slot_uri': 'mim:hasAddress'} })
+    web_page: Optional[str] = Field(default=None, description="""Official homepage URL of the institution.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInstitution'], 'slot_uri': 'mim:hasWebPage'} })
+    agent_type: Literal["MIMInstitution"] = Field(default="MIMInstitution", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+         'domain_of': ['MIMAgent'],
+         'equals_string': 'MIMInstitution',
+         'slot_uri': 'mim:hasAgentType'} })
+    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
+    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
+    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
+    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
+
+    @field_validator('email')
+    def pattern_email(cls, v):
+        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid email format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid email format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class MIMPartOfMixin(ConfiguredBaseModel):
+    """
+    Adds the institutions that a department or group is part of.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:PartOfMixin',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/institution',
+         'mixin': True})
+
+    part_of: Optional[list[str]] = Field(default=None, description="""Institutions this department or group is part of, for example the university of a department or of a research group.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPartOfMixin'], 'slot_uri': 'mim:partOf'} })
+
+
+class MIMDepartment(MIMPartOfMixin, MIMAgent):
+    """
+    A department or other organizational unit acting as an agent.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'broad_mappings': ['prov:Organization'],
+         'class_uri': 'mim:Department',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/institution',
+         'mixins': ['MIMPartOfMixin'],
+         'slot_usage': {'agent_type': {'equals_string': 'MIMDepartment',
+                                       'name': 'agent_type'}}})
+
+    part_of: Optional[list[str]] = Field(default=None, description="""Institutions this department or group is part of, for example the university of a department or of a research group.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPartOfMixin'], 'slot_uri': 'mim:partOf'} })
+    agent_type: Literal["MIMDepartment"] = Field(default="MIMDepartment", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+         'domain_of': ['MIMAgent'],
+         'equals_string': 'MIMDepartment',
+         'slot_uri': 'mim:hasAgentType'} })
+    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
+    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
+    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
+    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
+
+    @field_validator('email')
+    def pattern_email(cls, v):
+        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid email format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid email format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class MIMGroup(MIMPartOfMixin, MIMAgent):
+    """
+    A group of people acting as an agent, for example a research group or a consortium.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'broad_mappings': ['prov:Organization'],
+         'class_uri': 'mim:Group',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/institution',
+         'mixins': ['MIMPartOfMixin'],
+         'slot_usage': {'agent_type': {'equals_string': 'MIMGroup',
+                                       'name': 'agent_type'}}})
+
+    part_of: Optional[list[str]] = Field(default=None, description="""Institutions this department or group is part of, for example the university of a department or of a research group.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPartOfMixin'], 'slot_uri': 'mim:partOf'} })
+    agent_type: Literal["MIMGroup"] = Field(default="MIMGroup", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+         'domain_of': ['MIMAgent'],
+         'equals_string': 'MIMGroup',
+         'slot_uri': 'mim:hasAgentType'} })
+    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
@@ -311,7 +491,7 @@ class MIMPerson(MIMAgent):
          'broad_mappings': ['prov:Person'],
          'class_uri': 'jerm:Person',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/person',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'agent_type': {'equals_string': 'MIMPerson',
                                        'name': 'agent_type'}}})
@@ -320,13 +500,13 @@ class MIMPerson(MIMAgent):
     middle_name: Optional[str] = Field(default=None, description="""Middle name or initials of the person.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasMiddleName'} })
     last_name: Optional[str] = Field(default=None, description="""Family name of the person.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasLastName'} })
     orcid: Optional[str] = Field(default=None, description="""ORCID identifier (URI or CURIE) of the person.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasOrcid'} })
-    agent_type: Literal["MIMPerson"] = Field(default="MIMPerson", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the person is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPerson'], 'slot_uri': 'mim:hasAffiliations'} })
+    agent_type: Literal["MIMPerson"] = Field(default="MIMPerson", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMInstitution, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
          'domain_of': ['MIMAgent'],
          'equals_string': 'MIMPerson',
          'slot_uri': 'mim:hasAgentType'} })
     email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
+    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software agents, institutions and groups often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
@@ -344,193 +524,12 @@ class MIMPerson(MIMAgent):
             err_msg = f"Invalid email format: {v}"
             raise ValueError(err_msg)
         return v
-
-
-class MIMOrganization(MIMAgent):
-    """
-    An organization acting as an agent, for example a company or a core facility credited as a contributor. Institutions used as affiliations or funders are MIMInstitution records.
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Organization',
-         'close_mappings': ['prov:Organization'],
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
-         'slot_usage': {'agent_type': {'equals_string': 'MIMOrganization',
-                                       'name': 'agent_type'}}})
-
-    agent_type: Literal["MIMOrganization"] = Field(default="MIMOrganization", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
-         'domain_of': ['MIMAgent'],
-         'equals_string': 'MIMOrganization',
-         'slot_uri': 'mim:hasAgentType'} })
-    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
-    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
-    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
-    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
-    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
-
-    @field_validator('email')
-    def pattern_email(cls, v):
-        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-        if isinstance(v, list):
-            for element in v:
-                if isinstance(element, str) and not pattern.search(element):
-                    err_msg = f"Invalid email format: {element}"
-                    raise ValueError(err_msg)
-        elif isinstance(v, str) and not pattern.search(v):
-            err_msg = f"Invalid email format: {v}"
-            raise ValueError(err_msg)
-        return v
-
-
-class MIMDepartment(MIMAgent):
-    """
-    A department or other organizational unit acting as an agent.
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'broad_mappings': ['prov:Organization'],
-         'class_uri': 'mim:Department',
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
-         'slot_usage': {'agent_type': {'equals_string': 'MIMDepartment',
-                                       'name': 'agent_type'}}})
-
-    agent_type: Literal["MIMDepartment"] = Field(default="MIMDepartment", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
-         'domain_of': ['MIMAgent'],
-         'equals_string': 'MIMDepartment',
-         'slot_uri': 'mim:hasAgentType'} })
-    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
-    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
-    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
-    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
-    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
-
-    @field_validator('email')
-    def pattern_email(cls, v):
-        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-        if isinstance(v, list):
-            for element in v:
-                if isinstance(element, str) and not pattern.search(element):
-                    err_msg = f"Invalid email format: {element}"
-                    raise ValueError(err_msg)
-        elif isinstance(v, str) and not pattern.search(v):
-            err_msg = f"Invalid email format: {v}"
-            raise ValueError(err_msg)
-        return v
-
-
-class MIMGroup(MIMAgent):
-    """
-    A group of people acting as an agent, for example a research group or a consortium.
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'broad_mappings': ['prov:Organization'],
-         'class_uri': 'mim:Group',
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
-         'slot_usage': {'agent_type': {'equals_string': 'MIMGroup',
-                                       'name': 'agent_type'}}})
-
-    agent_type: Literal["MIMGroup"] = Field(default="MIMGroup", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
-         'domain_of': ['MIMAgent'],
-         'equals_string': 'MIMGroup',
-         'slot_uri': 'mim:hasAgentType'} })
-    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
-    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
-    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
-    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
-    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
-
-    @field_validator('email')
-    def pattern_email(cls, v):
-        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-        if isinstance(v, list):
-            for element in v:
-                if isinstance(element, str) and not pattern.search(element):
-                    err_msg = f"Invalid email format: {element}"
-                    raise ValueError(err_msg)
-        elif isinstance(v, str) and not pattern.search(v):
-            err_msg = f"Invalid email format: {v}"
-            raise ValueError(err_msg)
-        return v
-
-
-class MIMSoftwareAgent(MIMAgent):
-    """
-    Software acting as an agent, for example an analysis pipeline credited with a measurement.
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'prov:SoftwareAgent',
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
-         'slot_usage': {'agent_type': {'equals_string': 'MIMSoftwareAgent',
-                                       'name': 'agent_type'}}})
-
-    agent_type: Literal["MIMSoftwareAgent"] = Field(default="MIMSoftwareAgent", description="""Type designator naming the concrete agent class of this record (MIMPerson, MIMOrganization, MIMDepartment, MIMGroup, or MIMSoftwareAgent).""", json_schema_extra = { "linkml_meta": {'designates_type': True,
-         'domain_of': ['MIMAgent'],
-         'equals_string': 'MIMSoftwareAgent',
-         'slot_uri': 'mim:hasAgentType'} })
-    email: Optional[str] = Field(default=None, description="""Contact email address of the agent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasEmail'} })
-    affiliations: Optional[list[str]] = Field(default=None, description="""Institutions with which the agent is affiliated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasAffiliations'} })
-    roles: Optional[list[MIMOntologyTerm]] = Field(default=None, description="""Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms). Optional, because software, organization, and group agents often have no contributor role.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAgent'], 'slot_uri': 'mim:hasRoles'} })
-    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
-    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
-    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
-    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
-
-    @field_validator('email')
-    def pattern_email(cls, v):
-        pattern=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-        if isinstance(v, list):
-            for element in v:
-                if isinstance(element, str) and not pattern.search(element):
-                    err_msg = f"Invalid email format: {element}"
-                    raise ValueError(err_msg)
-        elif isinstance(v, str) and not pattern.search(v):
-            err_msg = f"Invalid email format: {v}"
-            raise ValueError(err_msg)
-        return v
-
-
-class MIMContributorsMixin(ConfiguredBaseModel):
-    """
-    Adds the agents who contributed to a record.
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ContributorsMixin',
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/agent',
-         'mixin': True})
-
-    contributors: Optional[list[str]] = Field(default=None, description="""Agents who contributed to this record, for example by creating or curating a research asset, or by designing or carrying out a study, assay, or investigation.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Person'}},
-         'domain_of': ['MIMContributorsMixin'],
-         'instantiates': ['mim:JermRangeMetadata'],
-         'slot_uri': 'jerm:hasContributor'} })
-
-
-class MIMInstitution(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
-                                               'value': 'PROV-O'},
-                         'alignment_status': {'tag': 'alignment_status',
-                                              'value': 'mim_extended_with_mapping'}},
-         'class_uri': 'prov:Organization',
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/institution',
-         'instantiates': ['mim:AlignmentMetadata'],
-         'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
-
-    ror: Optional[str] = Field(default=None, description="""Research Organization Registry (ROR) identifier for the institution.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInstitution'], 'slot_uri': 'mim:hasRor'} })
-    address: Optional[str] = Field(default=None, description="""Physical or postal address of the institution.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInstitution'], 'slot_uri': 'mim:hasAddress'} })
-    web_page: Optional[str] = Field(default=None, description="""Official homepage URL of the institution.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInstitution'], 'slot_uri': 'mim:hasWebPage'} })
-    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
-    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
-    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
 
 
 class MIMProtocolComponent(MIMVersionedMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ProtocolComponent',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/protocol_component',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/protocol_component',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -554,7 +553,7 @@ class MIMHardwareComponent(MIMProtocolComponent, MIMManufacturerMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Instrument',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/hardware_component',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/hardware_component',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMManufacturerMixin'],
          'slot_usage': {'component_type': {'equals_string': 'MIMHardwareComponent',
@@ -582,7 +581,7 @@ class MIMSoftwareComponent(MIMProtocolComponent):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Software',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/software_component',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/software_component',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'component_type': {'equals_string': 'MIMSoftwareComponent',
                                            'name': 'component_type'}}})
@@ -603,7 +602,7 @@ class MIMSoftwareComponent(MIMProtocolComponent):
 class MIMReagentComponent(MIMProtocolComponent, MIMCatalogItemMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ReagentComponent',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/reagent_component',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/reagent_component',
          'mixins': ['MIMCatalogItemMixin'],
          'slot_usage': {'component_type': {'equals_string': 'MIMReagentComponent',
                                            'name': 'component_type'}}})
@@ -628,7 +627,7 @@ class MIMFileMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:FileMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/data_file',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/data_file',
          'mixin': True})
 
     file: Optional[str] = Field(default=None, description="""Data file that holds this record's content (the document, presentation, standard operating procedure, or workflow definition). The file format is recorded on the referenced MIMDataFile.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMFileMixin'], 'slot_uri': 'mim:hasFile'} })
@@ -640,7 +639,7 @@ class MIMFormatMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:FormatMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/file_format',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/file_format',
          'mixin': True})
 
     format: Optional[MIMFileFormat] = Field(default=None, description="""File format of the data file or model.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMFormatMixin'], 'slot_uri': 'jerm:hasFormat'} })
@@ -650,11 +649,13 @@ class MIMFileFormat(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
                                                'value': 'JERM'},
                          'alignment_status': {'tag': 'alignment_status',
-                                              'value': 'aligned_with_mim_extensions'}},
+                                              'value': 'aligned_with_mim_extensions'},
+                         'identical_repeats_allowed': {'tag': 'identical_repeats_allowed',
+                                                       'value': True}},
          'class_uri': 'jerm:Format',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/file_format',
-         'instantiates': ['mim:AlignmentMetadata'],
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/file_format',
+         'instantiates': ['mim:AlignmentMetadata', 'mim:IdenticalRepeatsMetadata'],
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
     media_type: Optional[str] = Field(default=None, description="""IANA media type (MIME type) for the file format (e.g., text/csv).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMFileFormat'], 'slot_uri': 'mim:hasMediaType'} })
@@ -673,7 +674,7 @@ class MIMFactor(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProvena
          'broad_mappings': ['jerm:Experimental_factors'],
          'class_uri': 'mim:Factor',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/factor',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/factor',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -693,7 +694,7 @@ class MIMValue(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'abstract': True,
          'class_uri': 'mim:Value',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/value'})
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/value'})
 
     value_type: Literal["MIMValue"] = Field(default="MIMValue", description="""Concrete polymorphic value class discriminator.""", json_schema_extra = { "linkml_meta": {'designates_type': True,
          'domain_of': ['MIMValue'],
@@ -706,7 +707,7 @@ class MIMAssignedValueMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:AssignedValueMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/value',
          'mixin': True})
 
     assigned_value: Union[MIMQuantityValue,MIMCategoricalValue,MIMDateValue,MIMTextValue] = Field(default=..., description="""Typed value assigned to the parameter during process execution, or to the sample characteristic.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMAssignedValueMixin'], 'slot_uri': 'mim:hasAssignedValue'} })
@@ -718,7 +719,7 @@ class MIMOntologyTerm(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:OntologyTerm',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/ontology_term'})
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/ontology_term'})
 
     curie: str = Field(default=..., description="""Ontology concept URI or CURIE (for example, EFO:0007550).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMOntologyTerm'], 'slot_uri': 'mim:hasCurie'} })
     label: str = Field(default=..., description="""Human-readable label of the ontology concept.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMOntologyTerm'], 'slot_uri': 'mim:hasLabel'} })
@@ -731,7 +732,7 @@ class MIMUnitMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:UnitMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/ontology_term',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/ontology_term',
          'mixin': True})
 
     unit: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology unit term (e.g., from UO). On a quantity value it is the unit of the numeric value; on a sample characteristic definition it is the default unit for numeric values of the characteristic.""", json_schema_extra = { "linkml_meta": {'close_mappings': ['jerm:units'],
@@ -742,7 +743,7 @@ class MIMUnitMixin(ConfiguredBaseModel):
 class MIMSampleCharacteristicDefinition(MIMUnitMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:SampleCharacteristicDefinition',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/sample_characteristic_definition',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/sample_characteristic_definition',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -762,7 +763,7 @@ class MIMSampleCharacteristicDefinition(MIMUnitMixin, MIMDescribedMixin, MIMName
 class MIMQuantityValue(MIMUnitMixin, MIMValue):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:QuantityValue',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/quantity_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/quantity_value',
          'mixins': ['MIMUnitMixin'],
          'slot_usage': {'value_type': {'equals_string': 'MIMQuantityValue',
                                        'name': 'value_type'}}})
@@ -780,7 +781,7 @@ class MIMQuantityValue(MIMUnitMixin, MIMValue):
 class MIMCategoricalValue(MIMValue):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:CategoricalValue',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/categorical_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/categorical_value',
          'slot_usage': {'value_type': {'equals_string': 'MIMCategoricalValue',
                                        'name': 'value_type'}}})
 
@@ -794,7 +795,7 @@ class MIMCategoricalValue(MIMValue):
 class MIMDateValue(MIMValue):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:DateValue',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/date_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/date_value',
          'slot_usage': {'value_type': {'equals_string': 'MIMDateValue',
                                        'name': 'value_type'}}})
 
@@ -808,7 +809,7 @@ class MIMDateValue(MIMValue):
 class MIMTextValue(MIMValue):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:TextValue',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/text_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/text_value',
          'slot_usage': {'value_type': {'equals_string': 'MIMTextValue',
                                        'name': 'value_type'}}})
 
@@ -825,7 +826,7 @@ class MIMOntologySource(MIMVersionedMixin, MIMDescribedMixin, MIMNamedMixin, MIM
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:OntologySource',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/ontology_source',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/ontology_source',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -845,7 +846,7 @@ class MIMPublicationsMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:PublicationsMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/publication',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/publication',
          'mixin': True})
 
     publications: Optional[list[str]] = Field(default=None, description="""Publications associated with this investigation or study.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMPublicationsMixin'],
@@ -855,7 +856,7 @@ class MIMPublicationsMixin(ConfiguredBaseModel):
 class MIMFunding(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Funding',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/funding',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/funding',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -878,7 +879,7 @@ class MIMFundingMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:FundingMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/funding',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/funding',
          'mixin': True})
 
     funding: Optional[list[str]] = Field(default=None, description="""Funding awards supporting this project, investigation, or study.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMFundingMixin'], 'slot_uri': 'mim:hasFunding'} })
@@ -891,7 +892,7 @@ class MIMProject(MIMFundingMixin, MIMDescribedMixin, MIMNamedMixin, MIMSeekIDMix
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Project',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/project',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/project',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -919,7 +920,7 @@ class MIMProject(MIMFundingMixin, MIMDescribedMixin, MIMNamedMixin, MIMSeekIDMix
 class MIMLicense(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:License',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/license',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/license',
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
     url: Optional[str] = Field(default=None, description="""Canonical URL for the license text or specification.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMLicense'], 'slot_uri': 'mim:hasUrl'} })
@@ -934,7 +935,7 @@ class MIMLicenseMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:LicenseMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/license',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/license',
          'mixin': True})
 
     license: Optional[str] = Field(default=None, description="""License governing the use, reuse, and distribution of this record and its outputs.""", json_schema_extra = { "linkml_meta": {'close_mappings': ['jerm:termsOfDistribution'],
@@ -949,7 +950,7 @@ class MIMOrganism(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Organism',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/organism',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/organism',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
@@ -969,7 +970,7 @@ class MIMStrain(MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifi
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Strain',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/strain',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/strain',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -994,7 +995,7 @@ class MIMImagingChannel(MIMCommentedMixin, MIMNamedMixin, MIMIdentifiedMixin):
                                               'value': 'aligned'}},
          'class_uri': 'mim:ImagingChannel',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/imaging_channel',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/imaging_channel',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMCommentedMixin']})
 
@@ -1023,7 +1024,7 @@ class MIMImagingInstrument(MIMHardwareComponent):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'mim:ImagingInstrument',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/imaging_instrument',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/imaging_instrument',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'component_type': {'equals_string': 'MIMImagingInstrument',
                                            'name': 'component_type'}}})
@@ -1052,9 +1053,12 @@ class MIMImagingInstrument(MIMHardwareComponent):
 
 
 class MIMExternalReference(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ExternalReference',
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'identical_repeats_allowed': {'tag': 'identical_repeats_allowed',
+                                                       'value': True}},
+         'class_uri': 'mim:ExternalReference',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/external_reference',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/external_reference',
+         'instantiates': ['mim:IdenticalRepeatsMetadata'],
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
     reference_type: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology term classifying the external repository or reference type.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMExternalReference'], 'slot_uri': 'mim:hasReferenceType'} })
@@ -1069,7 +1073,7 @@ class MIMExternalReferencesMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ExternalReferencesMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/external_reference',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/external_reference',
          'mixin': True})
 
     external_references: Optional[list[MIMExternalReference]] = Field(default=None, description="""External repository or database cross-references for this record (e.g., IDR plate or well IDs; PubChem CID, ChEBI ID, or CAS number for a reagent).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMExternalReferencesMixin'],
@@ -1083,7 +1087,7 @@ class MIMAssay(MIMExternalReferencesMixin, MIMLicenseMixin, MIMContributorsMixin
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Assay',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/assay',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/assay',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -1147,10 +1151,10 @@ class MIMAssayReferenceMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:AssayReferenceMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/assay',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/assay',
          'mixin': True})
 
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1169,7 +1173,7 @@ class MIMAsset(MIMAssayReferenceMixin, MIMExternalReferencesMixin, MIMLicenseMix
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Asset',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/asset',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/asset',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -1202,7 +1206,7 @@ class MIMAsset(MIMAssayReferenceMixin, MIMExternalReferencesMixin, MIMLicenseMix
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1222,7 +1226,7 @@ class MIMProtocol(MIMAsset):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Protocol',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/protocol',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/protocol',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMProtocol',
                                        'name': 'asset_type'}}})
@@ -1250,7 +1254,7 @@ class MIMProtocol(MIMAsset):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1270,7 +1274,7 @@ class MIMDataFile(MIMAsset, MIMFormatMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Data',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/data_file',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/data_file',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMFormatMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMDataFile',
@@ -1309,7 +1313,7 @@ class MIMDataFile(MIMAsset, MIMFormatMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1325,7 +1329,7 @@ class MIMDataFile(MIMAsset, MIMFormatMixin):
 class MIMDocument(MIMAsset, MIMFileMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Document',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/document',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/document',
          'mixins': ['MIMFileMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMDocument',
                                        'name': 'asset_type'}}})
@@ -1351,7 +1355,7 @@ class MIMDocument(MIMAsset, MIMFileMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1371,7 +1375,7 @@ class MIMModel(MIMAsset, MIMFormatMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Model',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/model',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/model',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMFormatMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMModel',
@@ -1410,7 +1414,7 @@ class MIMModel(MIMAsset, MIMFormatMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1426,7 +1430,7 @@ class MIMModel(MIMAsset, MIMFormatMixin):
 class MIMPresentation(MIMAsset, MIMFileMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Presentation',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/presentation',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/presentation',
          'mixins': ['MIMFileMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMPresentation',
                                        'name': 'asset_type'}}})
@@ -1452,7 +1456,7 @@ class MIMPresentation(MIMAsset, MIMFileMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1472,7 +1476,7 @@ class MIMSOP(MIMProtocol, MIMFileMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:SOP',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/sop',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/sop',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMFileMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMSOP',
@@ -1507,7 +1511,7 @@ class MIMSOP(MIMProtocol, MIMFileMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1523,7 +1527,7 @@ class MIMSOP(MIMProtocol, MIMFileMixin):
 class MIMWorkflow(MIMAsset, MIMFileMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Workflow',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/workflow',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/workflow',
          'mixins': ['MIMFileMixin'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMWorkflow',
                                        'name': 'asset_type'}}})
@@ -1549,7 +1553,7 @@ class MIMWorkflow(MIMAsset, MIMFileMixin):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1569,7 +1573,7 @@ class MIMPublication(MIMAsset):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Publication',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/publication',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/publication',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMPublication',
                                        'name': 'asset_type'}}})
@@ -1601,7 +1605,7 @@ class MIMPublication(MIMAsset):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1624,7 +1628,7 @@ class MIMImageData(MIMDataFile):
                                               'value': 'aligned'}},
          'class_uri': 'mim:ImageData',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/image_data',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/image_data',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'asset_type': {'equals_string': 'MIMImageData',
                                        'name': 'asset_type'}}})
@@ -1666,7 +1670,7 @@ class MIMImageData(MIMDataFile):
          'domain_of': ['MIMContributorsMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
          'slot_uri': 'jerm:hasContributor'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -1679,62 +1683,13 @@ class MIMImageData(MIMDataFile):
          'slot_uri': 'mim:hasLicense'} })
 
 
-class MIMScreeningReagent(MIMExternalReferencesMixin, MIMReagentComponent):
-    """
-    HCS perturbation reagent (small molecule compound, siRNA, shRNA, gRNA/CRISPR) extending foundation MIMReagentComponent (inheriting id, title, description, version, comments, catalog_number, supplier, and lot_number).
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
-                                               'value': 'MIHCSME'},
-                         'alignment_status': {'tag': 'alignment_status',
-                                              'value': 'aligned'}},
-         'class_uri': 'mim:ScreeningReagent',
-         'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/reagent',
-         'instantiates': ['mim:AlignmentMetadata'],
-         'mixins': ['MIMExternalReferencesMixin'],
-         'slot_usage': {'component_type': {'equals_string': 'MIMScreeningReagent',
-                                           'name': 'component_type'}}})
-
-    reagent_modality: Optional[MIMOntologyTerm] = Field(default=None, description="""Perturbation modality (e.g., small_molecule, siRNA, shRNA, gRNA_CRISPR, antibody).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasReagentModality'} })
-    sirna_pool_type: Optional[str] = Field(default=None, description="""Nucleic acid reagent pooling configuration (e.g., smartpool, single).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasSirnaPoolType'} })
-    sense_sequence: Optional[str] = Field(default=None, description="""Nucleotide sense strand sequence for RNAi/CRISPR reagents.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasSenseSequence'} })
-    antisense_sequence: Optional[str] = Field(default=None, description="""Nucleotide antisense strand sequence for RNAi reagents.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasAntisenseSequence'} })
-    duplex_identifiers: Optional[list[str]] = Field(default=None, description="""Individual duplex catalog identifiers composing a pooled siRNA reagent (e.g., DuplexNumber1..4).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasDuplexIdentifiers'} })
-    target_gene_symbol: Optional[str] = Field(default=None, description="""Official HGNC or species gene symbol targeted by the reagent (e.g., CDC20, AAK1, IRF9).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasTargetGeneSymbol'} })
-    target_gene_synonyms: Optional[list[str]] = Field(default=None, description="""Alternative gene symbol synonyms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasTargetGeneSynonyms'} })
-    target_gene_identifier: Optional[str] = Field(default=None, description="""Primary gene identifier (e.g., Ensembl Gene ID ENSG00000117399 or NCBI Gene ID 22848).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
-         'slot_uri': 'mim:hasTargetGeneIdentifier'} })
-    refseq_accession: Optional[str] = Field(default=None, description="""Target transcript RefSeq accession (e.g., NM_014911).""", json_schema_extra = { "linkml_meta": {'broad_mappings': ['jerm:sequenceAccession'],
-         'domain_of': ['MIMScreeningReagent'],
-         'slot_uri': 'mim:hasRefseqAccession'} })
-    refseq_gi_number: Optional[str] = Field(default=None, description="""Target transcript RefSeq GI number.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasRefseqGiNumber'} })
-    reagent_design_annotation_build: Optional[str] = Field(default=None, description="""Genome/transcriptome annotation build used when designing the reagent (e.g., GRCh37, Ensembl release 61).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
-         'slot_uri': 'mim:hasReagentDesignAnnotationBuild'} })
-    analysis_annotation_build: Optional[str] = Field(default=None, description="""Genome/transcriptome annotation build used during downstream screen analysis.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
-         'slot_uri': 'mim:hasAnalysisAnnotationBuild'} })
-    external_references: Optional[list[MIMExternalReference]] = Field(default=None, description="""External repository or database cross-references for this record (e.g., IDR plate or well IDs; PubChem CID, ChEBI ID, or CAS number for a reagent).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMExternalReferencesMixin'],
-         'slot_uri': 'mim:hasExternalReferences'} })
-    supplier: Optional[str] = Field(default=None, description="""Commercial supplier or manufacturer of the reagent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMReagentComponent'], 'slot_uri': 'mim:hasSupplier'} })
-    catalog_number: Optional[str] = Field(default=None, description="""Vendor catalog, product, or part number (e.g., 781081).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCatalogItemMixin'], 'slot_uri': 'mim:hasCatalogNumber'} })
-    lot_number: Optional[str] = Field(default=None, description="""Manufacturing batch or lot number.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCatalogItemMixin'], 'slot_uri': 'mim:hasLotNumber'} })
-    component_type: Literal["MIMScreeningReagent"] = Field(default="MIMScreeningReagent", description="""Concrete polymorphic protocol component class name.""", json_schema_extra = { "linkml_meta": {'designates_type': True,
-         'domain_of': ['MIMProtocolComponent'],
-         'equals_string': 'MIMScreeningReagent',
-         'slot_uri': 'mim:hasComponentType'} })
-    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
-    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
-    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
-    version: Optional[str] = Field(default=None, description="""Version string of the entity or artifact.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMVersionedMixin'], 'slot_uri': 'jerm:version'} })
-    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
-
-
 class MIMReplicateMixin(ConfiguredBaseModel):
     """
     Adds the replicate identifier of a plate or well.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ReplicateMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/well',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/well',
          'mixin': True})
 
     replicate_id: Optional[str] = Field(default=None, description="""Biological or technical replicate identifier (e.g., Rep1, 1), for plates that correspond to replicate runs and for wells of a replicated condition.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMReplicateMixin'], 'slot_uri': 'mim:hasReplicateId'} })
@@ -1750,7 +1705,7 @@ class MIMPlate(MIMReplicateMixin, MIMExternalReferencesMixin, MIMManufacturerMix
                                               'value': 'aligned'}},
          'class_uri': 'mim:Plate',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/plate',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/plate',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -1787,7 +1742,7 @@ class MIMSitesPerWellMixin(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:SitesPerWellMixin',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/well',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/well',
          'mixin': True})
 
     sites_per_well: Optional[int] = Field(default=None, description="""Number of acquisition fields (sites) imaged per well. On a screen it is the default for all its wells; on a well it overrides the screen-level value.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSitesPerWellMixin'], 'slot_uri': 'mim:hasSitesPerWell'} })
@@ -1803,7 +1758,7 @@ class MIMWell(MIMSitesPerWellMixin, MIMReplicateMixin, MIMExternalReferencesMixi
                                               'value': 'aligned'}},
          'class_uri': 'mim:Well',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/well',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/well',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -1820,7 +1775,7 @@ class MIMWell(MIMSitesPerWellMixin, MIMReplicateMixin, MIMExternalReferencesMixi
     quality_control_status: Optional[MIMWellQCStatus] = Field(default=None, description="""Well-level quality control outcome.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasQualityControlStatus'} })
     field_layout_pattern: Optional[str] = Field(default=None, description="""Spatial arrangement of fields within the well (e.g., 6x6_montage, 1x2_grid, single_center).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasFieldLayoutPattern'} })
     sample_reference: Optional[str] = Field(default=None, description="""Reference to the biological sample/cell line seeded in this well (foundation MIMSample).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasSampleReference'} })
-    treatments: Optional[list[MIMScreenTreatment]] = Field(default=None, description="""Experimental interventions/perturbations applied to this well (extending foundation MIMTreatment).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasTreatments'} })
+    treatments: Optional[list[str]] = Field(default=None, description="""References to the treatments applied to this well. Each treatment is declared once in the package's screen_treatments registry and can be shared by many wells; a well with a combination treatment lists several.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasTreatments'} })
     image_acquisition: Optional[str] = Field(default=None, description="""Reference to the MIMImageAcquisition process record describing how this well was imaged.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasImageAcquisition'} })
     image_files: Optional[list[str]] = Field(default=None, description="""Acquired microscopy image files or well directories associated with this well (foundation MIMDataFile).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMWell'], 'slot_uri': 'mim:hasImageFiles'} })
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
@@ -1868,7 +1823,7 @@ class MIMScreeningLibrary(MIMManufacturerMixin, MIMVersionedMixin, MIMCommentedM
                                               'value': 'aligned'}},
          'class_uri': 'mim:ScreeningLibrary',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/screen',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/screen',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -1904,7 +1859,7 @@ class MIMScreen(MIMSitesPerWellMixin, MIMAssay):
          'broad_mappings': ['jerm:Experimental_assay'],
          'class_uri': 'mim:Screen',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/screen',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/screen',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMSitesPerWellMixin'],
          'slot_usage': {'assay_category': {'equals_string': 'MIMScreen',
@@ -1974,7 +1929,7 @@ class MIMProcess(MIMAssayReferenceMixin, MIMDescribedMixin, MIMNamedMixin, MIMId
          'broad_mappings': ['jerm:process'],
          'class_uri': 'prov:Activity',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/process',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/process',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -2010,7 +1965,7 @@ class MIMProcess(MIMAssayReferenceMixin, MIMDescribedMixin, MIMNamedMixin, MIMId
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -2025,7 +1980,7 @@ class MIMTreatment(MIMProcess):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:treatment',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/treatment',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/treatment',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'process_type': {'equals_string': 'MIMTreatment',
                                          'name': 'process_type'}}})
@@ -2063,7 +2018,7 @@ class MIMTreatment(MIMProcess):
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -2081,7 +2036,7 @@ class MIMImageAcquisition(MIMProcess):
                                               'value': 'aligned'}},
          'class_uri': 'mim:ImageAcquisition',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/image_acquisition',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/image_acquisition',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'process_type': {'equals_string': 'MIMImageAcquisition',
                                          'name': 'process_type'}}})
@@ -2118,7 +2073,7 @@ class MIMImageAcquisition(MIMProcess):
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -2126,9 +2081,58 @@ class MIMImageAcquisition(MIMProcess):
          'slot_uri': 'jerm:isPartOf'} })
 
 
+class MIMScreeningReagent(MIMExternalReferencesMixin, MIMReagentComponent):
+    """
+    HCS perturbation reagent (small molecule compound, siRNA, shRNA, gRNA/CRISPR) extending foundation MIMReagentComponent (inheriting id, title, description, version, comments, catalog_number, supplier, and lot_number).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
+                                               'value': 'MIHCSME'},
+                         'alignment_status': {'tag': 'alignment_status',
+                                              'value': 'aligned'}},
+         'class_uri': 'mim:ScreeningReagent',
+         'extra_slots': {'allowed': True},
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/reagent',
+         'instantiates': ['mim:AlignmentMetadata'],
+         'mixins': ['MIMExternalReferencesMixin'],
+         'slot_usage': {'component_type': {'equals_string': 'MIMScreeningReagent',
+                                           'name': 'component_type'}}})
+
+    reagent_modality: Optional[MIMOntologyTerm] = Field(default=None, description="""Perturbation modality (e.g., small_molecule, siRNA, shRNA, gRNA_CRISPR, antibody).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasReagentModality'} })
+    sirna_pool_type: Optional[str] = Field(default=None, description="""Nucleic acid reagent pooling configuration (e.g., smartpool, single).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasSirnaPoolType'} })
+    sense_sequence: Optional[str] = Field(default=None, description="""Nucleotide sense strand sequence for RNAi/CRISPR reagents.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasSenseSequence'} })
+    antisense_sequence: Optional[str] = Field(default=None, description="""Nucleotide antisense strand sequence for RNAi reagents.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasAntisenseSequence'} })
+    duplex_identifiers: Optional[list[str]] = Field(default=None, description="""Individual duplex catalog identifiers composing a pooled siRNA reagent (e.g., DuplexNumber1..4).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasDuplexIdentifiers'} })
+    target_gene_symbol: Optional[str] = Field(default=None, description="""Official HGNC or species gene symbol targeted by the reagent (e.g., CDC20, AAK1, IRF9).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasTargetGeneSymbol'} })
+    target_gene_synonyms: Optional[list[str]] = Field(default=None, description="""Alternative gene symbol synonyms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasTargetGeneSynonyms'} })
+    target_gene_identifier: Optional[str] = Field(default=None, description="""Primary gene identifier (e.g., Ensembl Gene ID ENSG00000117399 or NCBI Gene ID 22848).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
+         'slot_uri': 'mim:hasTargetGeneIdentifier'} })
+    refseq_accession: Optional[str] = Field(default=None, description="""Target transcript RefSeq accession (e.g., NM_014911).""", json_schema_extra = { "linkml_meta": {'broad_mappings': ['jerm:sequenceAccession'],
+         'domain_of': ['MIMScreeningReagent'],
+         'slot_uri': 'mim:hasRefseqAccession'} })
+    refseq_gi_number: Optional[str] = Field(default=None, description="""Target transcript RefSeq GI number.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'], 'slot_uri': 'mim:hasRefseqGiNumber'} })
+    reagent_design_annotation_build: Optional[str] = Field(default=None, description="""Genome/transcriptome annotation build used when designing the reagent (e.g., GRCh37, Ensembl release 61).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
+         'slot_uri': 'mim:hasReagentDesignAnnotationBuild'} })
+    analysis_annotation_build: Optional[str] = Field(default=None, description="""Genome/transcriptome annotation build used during downstream screen analysis.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMScreeningReagent'],
+         'slot_uri': 'mim:hasAnalysisAnnotationBuild'} })
+    external_references: Optional[list[MIMExternalReference]] = Field(default=None, description="""External repository or database cross-references for this record (e.g., IDR plate or well IDs; PubChem CID, ChEBI ID, or CAS number for a reagent).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMExternalReferencesMixin'],
+         'slot_uri': 'mim:hasExternalReferences'} })
+    supplier: Optional[str] = Field(default=None, description="""Commercial supplier or manufacturer of the reagent.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMReagentComponent'], 'slot_uri': 'mim:hasSupplier'} })
+    catalog_number: Optional[str] = Field(default=None, description="""Vendor catalog, product, or part number (e.g., 781081).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCatalogItemMixin'], 'slot_uri': 'mim:hasCatalogNumber'} })
+    lot_number: Optional[str] = Field(default=None, description="""Manufacturing batch or lot number.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCatalogItemMixin'], 'slot_uri': 'mim:hasLotNumber'} })
+    component_type: Literal["MIMScreeningReagent"] = Field(default="MIMScreeningReagent", description="""Concrete polymorphic protocol component class name.""", json_schema_extra = { "linkml_meta": {'designates_type': True,
+         'domain_of': ['MIMProtocolComponent'],
+         'equals_string': 'MIMScreeningReagent',
+         'slot_uri': 'mim:hasComponentType'} })
+    id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
+    title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
+    description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    version: Optional[str] = Field(default=None, description="""Version string of the entity or artifact.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMVersionedMixin'], 'slot_uri': 'jerm:version'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
+
+
 class MIMScreenTreatment(MIMTreatment):
     """
-    Well-level perturbation treatment extending foundation MIMTreatment (inheriting treatment_type, dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data).
+    Perturbation treatment applied to wells, extending foundation MIMTreatment (inheriting treatment_type, dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data). Declared once in the package's screen_treatments registry and referenced by id from each well it was applied to.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
                                                'value': 'MIHCSME'},
@@ -2136,7 +2140,7 @@ class MIMScreenTreatment(MIMTreatment):
                                               'value': 'aligned'}},
          'class_uri': 'mim:ScreenTreatment',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/reagent',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/reagent',
          'instantiates': ['mim:AlignmentMetadata'],
          'slot_usage': {'process_type': {'equals_string': 'MIMScreenTreatment',
                                          'name': 'process_type'},
@@ -2178,7 +2182,7 @@ class MIMScreenTreatment(MIMTreatment):
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
-    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must equal that assay's id.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
+    assay_reference: Optional[str] = Field(default=None, description="""Back-reference to the assay that this record (a research asset or a process) is part of. When the record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id. A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a well) must name that assay.""", json_schema_extra = { "linkml_meta": {'annotations': {'jerm_range': {'tag': 'jerm_range', 'value': 'jerm:Assay'},
                          'must_match_embedding_parent': {'tag': 'must_match_embedding_parent',
                                                          'value': True}},
          'domain_of': ['MIMAssayReferenceMixin'],
@@ -2189,7 +2193,7 @@ class MIMScreenTreatment(MIMTreatment):
 class MIMParameterSpecification(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ParameterSpecification',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/parameter_specification',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/parameter_specification',
          'mixins': ['MIMIdentifiedMixin', 'MIMNamedMixin', 'MIMDescribedMixin']})
 
     parameter_term: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology term defining the protocol or process parameter.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMParameterSpecification'], 'slot_uri': 'mim:hasParameterTerm'} })
@@ -2206,7 +2210,7 @@ class MIMMaterial(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProve
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Material_entity',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/material',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/material',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -2228,7 +2232,7 @@ class MIMSample(MIMMaterial):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Sample',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/sample',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/sample',
          'instantiates': ['mim:AlignmentMetadata']})
 
     derived_from: Optional[list[str]] = Field(default=None, description="""Material from which the sample was derived.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSample'], 'slot_uri': 'jerm:isDerivedFrom'} })
@@ -2246,7 +2250,7 @@ class MIMSample(MIMMaterial):
 class MIMParameterValue(MIMAssignedValueMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:ParameterValue',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/parameter_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/parameter_value',
          'mixins': ['MIMAssignedValueMixin']})
 
     specification: str = Field(default=..., description="""Reference to the parameter specification defining this parameter.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMParameterValue'], 'slot_uri': 'mim:hasSpecification'} })
@@ -2256,7 +2260,7 @@ class MIMParameterValue(MIMAssignedValueMixin):
 class MIMMeasurement(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:Measurement',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/measurement',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/measurement',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -2279,7 +2283,7 @@ class MIMSampleCharacteristicValue(MIMAssignedValueMixin):
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Characteristics_for_sample',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/sample_characteristic_value',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/sample_characteristic_value',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMAssignedValueMixin']})
 
@@ -2290,7 +2294,7 @@ class MIMSampleCharacteristicValue(MIMAssignedValueMixin):
 class MIMStudyDesign(MIMContributorsMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:StudyDesign',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/study_design',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/study_design',
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
@@ -2319,7 +2323,7 @@ class MIMStudy(MIMExternalReferencesMixin, MIMLicenseMixin, MIMFundingMixin, MIM
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Study',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/study',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/study',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -2370,7 +2374,7 @@ class MIMInvestigation(MIMFundingMixin, MIMPublicationsMixin, MIMContributorsMix
                                               'value': 'aligned_with_mim_extensions'}},
          'class_uri': 'jerm:Investigation',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/foundation/investigation',
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/investigation',
          'instantiates': ['mim:AlignmentMetadata'],
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
@@ -2402,20 +2406,21 @@ class MIMInvestigation(MIMFundingMixin, MIMPublicationsMixin, MIMContributorsMix
 
 class MIMHCSPackage(MIMPackage):
     """
-    Root object for an HCS metadata package. Extends MIMPackage with reusable imaging and screening registries; store MIMImageData objects in image_data_files and non-image files (such as library manifests or SOPs) in inherited data_files.
+    Root object for an HCS metadata package. Extends MIMPackage with reusable imaging and screening registries; store MIMImageData objects in image_data_files and non-image files (such as library manifests or SOPs) in inherited data_files, and declare each distinct treatment once in screen_treatments. The integrity check reports image data or a screen treatment declared anywhere else.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'class_uri': 'mim:HCSPackage',
          'extra_slots': {'allowed': True},
-         'from_schema': 'https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs'})
+         'from_schema': 'https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs'})
 
     imaging_instruments: Optional[list[MIMImagingInstrument]] = Field(default=None, description="""Reusable microscope and optical hardware configurations referenced by image acquisitions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasImagingInstruments'} })
     image_data_files: Optional[list[MIMImageData]] = Field(default=None, description="""Registry of MIMImageData files referenced by wells and acquisition processes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasImageDataFiles'} })
     screening_libraries: Optional[list[MIMScreeningLibrary]] = Field(default=None, description="""Reusable perturbation library metadata referenced by screens.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasScreeningLibraries'} })
-    screening_reagents: Optional[list[MIMScreeningReagent]] = Field(default=None, description="""Reusable perturbation reagent definitions referenced by well-level MIMScreenTreatment records.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasScreeningReagents'} })
+    screening_reagents: Optional[list[MIMScreeningReagent]] = Field(default=None, description="""Reusable perturbation reagent definitions referenced by MIMScreenTreatment records.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasScreeningReagents'} })
+    screen_treatments: Optional[list[MIMScreenTreatment]] = Field(default=None, description="""Registry of screen treatments. Each distinct treatment (reagent, dose, duration, vehicle and protocol) is declared once and referenced from every well it was applied to. A shared record describes what was applied, not one treatment event, so it has no performed_on or performers.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMHCSPackage'], 'slot_uri': 'mim:hasScreenTreatments'} })
     project: MIMProject = Field(default=..., description="""Embedded top-level project hierarchy (investigations, studies, assays, processes).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProject'} })
     profile_specific_metadata: Optional[list[MIMProfileSpecificMetadata]] = Field(default=None, description="""Profile-scoped metadata records describing conformance and profile versions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProfileSpecificMetadata'} })
-    agents: Optional[list[Union[MIMPerson,MIMOrganization,MIMDepartment,MIMGroup,MIMSoftwareAgent]]] = Field(default=None, description="""Registry of reusable agent records (people, organizations, groups, software) referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasAgents'} })
-    institutions: Optional[list[MIMInstitution]] = Field(default=None, description="""Registry of reusable institution records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMProject'], 'slot_uri': 'mim:hasInstitutions'} })
+    agents: Optional[list[Union[MIMSoftwareAgent,MIMInstitution,MIMDepartment,MIMGroup,MIMPerson]]] = Field(default=None, description="""Registry of reusable agent records (persons, departments, groups, software) referenced by ID. Institutions are agents too, but are declared in institutions.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasAgents'} })
+    institutions: Optional[list[MIMInstitution]] = Field(default=None, description="""Registry of reusable institution records referenced by ID, for example from affiliations, funders, projects, or contributors.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMProject'], 'slot_uri': 'mim:hasInstitutions'} })
     protocols: Optional[list[Union[MIMProtocol,MIMSOP]]] = Field(default=None, description="""Registry of reusable protocol and SOP records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'], 'slot_uri': 'mim:hasProtocols'} })
     samples: Optional[list[MIMSample]] = Field(default=None, description="""Registry of reusable biological or experimental sample records referenced by ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMAssay'], 'slot_uri': 'mim:hasSamples'} })
     sample_characteristic_definitions: Optional[list[MIMSampleCharacteristicDefinition]] = Field(default=None, description="""Registry of reusable sample characteristic definitions referenced by ID from samples[].characteristics[].definition.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage'],
@@ -2453,13 +2458,13 @@ MIMCatalogItemMixin.model_rebuild()
 MIMManufacturerMixin.model_rebuild()
 MIMProfileSpecificMetadata.model_rebuild()
 MIMAgent.model_rebuild()
-MIMPerson.model_rebuild()
-MIMOrganization.model_rebuild()
-MIMDepartment.model_rebuild()
-MIMGroup.model_rebuild()
 MIMSoftwareAgent.model_rebuild()
 MIMContributorsMixin.model_rebuild()
 MIMInstitution.model_rebuild()
+MIMPartOfMixin.model_rebuild()
+MIMDepartment.model_rebuild()
+MIMGroup.model_rebuild()
+MIMPerson.model_rebuild()
 MIMProtocolComponent.model_rebuild()
 MIMHardwareComponent.model_rebuild()
 MIMSoftwareComponent.model_rebuild()
@@ -2502,7 +2507,6 @@ MIMSOP.model_rebuild()
 MIMWorkflow.model_rebuild()
 MIMPublication.model_rebuild()
 MIMImageData.model_rebuild()
-MIMScreeningReagent.model_rebuild()
 MIMReplicateMixin.model_rebuild()
 MIMPlate.model_rebuild()
 MIMSitesPerWellMixin.model_rebuild()
@@ -2512,6 +2516,7 @@ MIMScreen.model_rebuild()
 MIMProcess.model_rebuild()
 MIMTreatment.model_rebuild()
 MIMImageAcquisition.model_rebuild()
+MIMScreeningReagent.model_rebuild()
 MIMScreenTreatment.model_rebuild()
 MIMParameterSpecification.model_rebuild()
 MIMMaterial.model_rebuild()

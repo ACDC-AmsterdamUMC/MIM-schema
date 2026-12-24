@@ -1,14 +1,14 @@
-id: https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/reagent
+id: https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/reagent
 name: mim_bioimaging_hcs_reagent
 title: MIM HCS screening reagent and treatment
 description: MIHCSME-aligned high-content screening perturbation and reagent extensions built directly on foundation
   MIMTreatment and MIMReagentComponent to avoid schema duplication.
-version: 1.0.0
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -16,9 +16,7 @@ imports:
   - linkml:types
   - ../../../foundation/reagent_component
   - ../../../foundation/treatment
-  - ../../../foundation/common
   - ../../../foundation/ontology_term
-  - ../../../foundation/quantity_value
   - ../../../foundation/external_reference
 default_prefix: mim
 default_range: string
@@ -109,8 +107,9 @@ classes:
         slot_uri: mim:hasAnalysisAnnotationBuild
   MIMScreenTreatment:
     class_uri: mim:ScreenTreatment
-    description: Well-level perturbation treatment extending foundation MIMTreatment (inheriting treatment_type,
-      dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data).
+    description: Perturbation treatment applied to wells, extending foundation MIMTreatment (inheriting treatment_type,
+      dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data). Declared once in the
+      package's screen_treatments registry and referenced by id from each well it was applied to.
     instantiates:
       - mim:AlignmentMetadata
     annotations:

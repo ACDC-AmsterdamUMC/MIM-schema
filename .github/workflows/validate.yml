@@ -23,7 +23,7 @@ jobs:
 
       - name: Check package and schema version
         run: |
-          python -c "import mim_schema; assert mim_schema.__version__ == '1.0.0'; assert mim_schema.SCHEMA_VERSION == '1.0.0'"
+          python -c "import mim_schema; assert mim_schema.__version__ == '0.1.0'; assert mim_schema.SCHEMA_VERSION == '0.1.0'"
 
       - name: Lint schema
         run: linkml-lint schemas/mim.yaml --ignore-warnings
@@ -72,6 +72,11 @@ jobs:
       - name: Check identifiers and cross-references in the test package
         run: |
           python scripts/check_instance_integrity.py --strict -C MIMHCSPackage \
+            tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml
+
+      - name: Check that the test package survives the HCS workbook round trip
+        run: |
+          python -m mim_schema.workbook check \
             tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml
 
       - name: Run test suite

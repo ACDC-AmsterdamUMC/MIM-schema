@@ -1,4 +1,4 @@
-id: https://w3id.org/mim/schemas/1.0.0/extensions/mim_annotations
+id: https://w3id.org/mim/schemas/0.1.0/extensions/mim_annotations
 name: mim_annotations
 title: MIM schema annotations
 description: >-
@@ -9,12 +9,12 @@ description: >-
   `instantiates` metaslot (for example `instantiates: [mim:JermRangeMetadata]`).
   scripts/check_schema_graph.py checks every annotation of every module
   against these classes. LinkML tools ignore the annotations.
-version: 1.0.0
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   orcid: https://orcid.org/
 
 imports:
@@ -107,12 +107,28 @@ classes:
     class_uri: mim:BackReferenceMetadata
     description: Attribute-level annotation for an optional back-reference to the object that embeds the record.
       mim_schema.integrity (scripts/check_instance_integrity.py) reports a value that differs from the id of the
-      embedding parent.
+      embedding parent. For a process declared in a registry, the parent is that of the object that references it.
     attributes:
       must_match_embedding_parent:
         description: Whether the value must equal the id of the embedding parent.
         range: boolean
         slot_uri: mim:mustMatchEmbeddingParent
+        required: true
+
+  MIMIdenticalRepeatsMetadata:
+    class_uri: mim:IdenticalRepeatsMetadata
+    description: Class-level annotation for an identified class whose records are often cited in several places with
+      the same content, such as a web page (MIMExternalReference) or a file format (MIMFileFormat). Such a record
+      keeps its identifier, so that RDF, JSON-LD and RO-Crate exports give it one node.
+    attributes:
+      identical_repeats_allowed:
+        description: Whether one identifier may be declared more than once, by records of this class with identical
+          content. When true, mim_schema.integrity (scripts/check_instance_integrity.py) accepts such repeats; a repeat
+          with different content is still a DUPLICATE_ID error. When absent or false, an identical repeat is a
+          DUPLICATE_ID_IDENTICAL warning, because the record should be declared once and referenced by id. A subclass
+          inherits the value of its nearest is_a ancestor that sets it.
+        range: boolean
+        slot_uri: mim:hasIdenticalRepeatsAllowed
         required: true
 
 enums:

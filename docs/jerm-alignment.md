@@ -8,8 +8,8 @@ Compared against `JERM.owl` from the `master` branch of FAIRdom/JERMOntology, do
 
 | | Uses the JERM term as its URI | Mapped to a JERM term | No JERM counterpart | Total |
 |---|---:|---:|---:|---:|
-| MIM classes (mixins not counted) | 20 | 4 | 37 | 61 |
-| MIM attribute names | 18 | 18 | 178 | 214 |
+| MIM classes (mixins not counted) | 20 | 4 | 36 | 60 |
+| MIM attribute names | 18 | 17 | 180 | 215 |
 
 Before this alignment, 16 classes and 7 attribute names used JERM URIs, and `seek_id` had an exact mapping to `jerm:seekID`. Five more JERM links were written only as free-text annotations: `jerm_source_property` on three `MIMAssay` attributes, and two mappings on `MIMFactor`. They are now builtin mappings.
 
@@ -76,7 +76,7 @@ Notes:
 - `MIMScreen` is a `MIMAssay`, so it is a `jerm:Assay`; it also has a broad mapping to JERM's subclass `jerm:Experimental_assay`.
 - `MIMProcess` is one run of a protocol within an assay (it has `protocol` and `assay_reference`). JERM's `process` is broader: it is also the parent of `jerm:Investigation`, `jerm:Study` and `jerm:Assay`, so it is a broad mapping. The class URI stays `prov:Activity`.
 - `MIMSampleCharacteristicValue` is one characteristic of one sample (a definition plus a value), which is what an instance of `jerm:Characteristics_for_sample` is. `MIMSampleCharacteristicDefinition` is the kind of characteristic, which corresponds to the JERM subclasses such as `jerm:genotype` (see [JERM vocabularies as values](#jerm-vocabularies-as-values)).
-- The other agent classes use PROV-O, which JERM builds on (`jerm:Person` is a `prov:Person`): `MIMAgent` → `prov:Agent`, `MIMSoftwareAgent` → `prov:SoftwareAgent`, and `MIMInstitution` → `prov:Organization`. `MIMOrganization`, `MIMDepartment` and `MIMGroup` have mappings to `prov:Organization`.
+- The other agent classes use PROV-O, which JERM builds on (`jerm:Person` is a `prov:Person`): `MIMAgent` → `prov:Agent`, `MIMSoftwareAgent` → `prov:SoftwareAgent`, and `MIMInstitution` → `prov:Organization`. `MIMDepartment` and `MIMGroup` have broad mappings to `prov:Organization`. JERM has no institution or organization class, so PROV-O decides here: a `prov:Organization` is a `prov:Agent`, and `MIMInstitution` is therefore a subclass of `MIMAgent`, the one class for institutions used as affiliations, funders, project members and contributors.
 
 ## Attributes
 
@@ -153,9 +153,9 @@ These concepts are not specific to a domain and fit the scope of JERM and SEEK.
 
 | Concept | MIM elements | In JERM | Suggested update |
 |---|---|---|---|
-| Agents other than persons | `MIMAgent`, `MIMOrganization`, `MIMDepartment`, `MIMGroup`, `MIMSoftwareAgent` | Only `jerm:Person`; `jerm:hasContributor` and `jerm:hasCreator` have the range `jerm:Person` | Widen the range of `hasContributor`/`hasCreator` to `prov:Agent` (JERM already makes `jerm:Person` a `prov:Person`); add organization and group classes, or reuse `prov:Organization` |
-| Person details | `MIMPerson.first_name`, `middle_name`, `last_name`, `orcid`; `MIMAgent.email`, `affiliations`, `roles` | `jerm:Person` has only `seekID` | Add name, ORCID, email and affiliation properties (or reuse FOAF/schema.org) |
-| Institutions | `MIMInstitution` (`ror`, `address`, `web_page`) | None | Add an institution class with a ROR identifier |
+| Agents other than persons | `MIMAgent`, `MIMInstitution`, `MIMDepartment`, `MIMGroup`, `MIMSoftwareAgent` | Only `jerm:Person`; `jerm:hasContributor` and `jerm:hasCreator` have the range `jerm:Person` | Widen the range of `hasContributor`/`hasCreator` to `prov:Agent` (JERM already makes `jerm:Person` a `prov:Person`); add organization and group classes, or reuse `prov:Organization` |
+| Person details | `MIMPerson.first_name`, `middle_name`, `last_name`, `orcid`, `affiliations`; `MIMAgent.email`, `roles` | `jerm:Person` has only `seekID` | Add name, ORCID, email and affiliation properties (or reuse FOAF/schema.org) |
+| Institutions | `MIMInstitution` (`ror`, `address`, `web_page`), `MIMDepartment.part_of`, `MIMGroup.part_of` | None | Add an institution class with a ROR identifier, as a subclass of `prov:Organization` |
 | Funding | `MIMFunding` (`funder`, `award_number`, `award_url`, `applicants`), `funding` | `jerm:Programme` ("multiple scientific investigations from the same funding initiative") is the closest | Add a funding/grant class and a `hasFunding` property |
 | Licenses | `MIMLicense`, `license` | `jerm:termsOfDistribution`, a string, used only on `jerm:Model` | Use `dct:license` (with a license resource) for every asset |
 | Asset types | `MIMDocument`, `MIMPresentation`, `MIMWorkflow`, `file` | None (SEEK has documents, presentations and workflows) | Add `jerm:Document`, `jerm:Presentation`, `jerm:Workflow` under `jerm:Asset` |
@@ -164,6 +164,7 @@ These concepts are not specific to a domain and fit the scope of JERM and SEEK.
 | Study design | `MIMStudyDesign` (`design_type`, `factors`) | `jerm:Experimental_design_type` is only a term (under `Microarray_factors`) | Add a study design class linked to factors |
 | Protocol execution | `MIMProcess.protocol`, `performed_on`, `parameter_values`, `measurements` | `jerm:process` has inputs, outputs and contributors, but no link to the protocol it executes | Add an `executesProtocol` property (or reuse `prov:used`/OBI `realizes`) |
 | Parameters | `MIMParameterSpecification`, `MIMParameterValue` | None | Add parameter classes (protocol parameter, parameter value) |
+| Treatment conditions | `MIMHCSPackage.screen_treatments`: a treatment (agent, dose, duration) declared once and referenced from every well that received it | `jerm:treatment` is a process, that is one event; nothing describes a condition that many samples share apart from the events that applied it | Distinguish a treatment condition (what is applied, as factor values) from a treatment process (one application, with date and performer). MIM uses a shared `MIMScreenTreatment` for the condition and leaves its date and performers empty |
 | Measurements and typed values | `MIMMeasurement`, `MIMValue` and its subclasses (quantity with unit, categorical, date, text) | `jerm:units` (a string) and `jerm:timepoint` (an integer) on factors studied; `jerm:Measured_item` has no terms | Add a value pattern with units (or reuse QUDT/OBI/schema.org `QuantitativeValue`) |
 | Reagents and protocol components | `MIMProtocolComponent`, `MIMReagentComponent` (`catalog_number`, `lot_number`, `supplier`) | `jerm:Instrument` and `jerm:Software` exist; `jerm:Compound` is a biological entity, not a reagent; no "protocol has component" property | Add a reagent class and a `hasComponent` property for protocols |
 | File details | `MIMDataFile.location`, `checksum`; `MIMFileFormat.media_type`, `file_extension` | None | Reuse DCAT (`dcat:downloadURL`, `dcat:mediaType`) and SPDX (`spdx:checksum`) |

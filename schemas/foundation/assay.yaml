@@ -1,13 +1,13 @@
-id: https://w3id.org/mim/schemas/1.0.0/foundation/assay
+id: https://w3id.org/mim/schemas/0.1.0/foundation/assay
 name: mim_foundation_assay
 title: MIM assay
 description: JERM-aligned assay linked to study, processes, and samples.
-version: 1.0.0
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -128,8 +128,9 @@ classes:
     attributes:
       assay_reference:
         description: Back-reference to the assay that this record (a research asset or a process) is part of. When the
-          record is embedded under an assay (directly or, for well treatments, via plates and wells), the value must
-          equal that assay's id.
+          record is embedded under an assay (directly or via plates and wells), the value must equal that assay's id.
+          A process declared in a registry and referenced from inside an assay (a screen treatment referenced from a
+          well) must name that assay.
         range: MIMAssay
         slot_uri: jerm:isPartOf
         inlined: false

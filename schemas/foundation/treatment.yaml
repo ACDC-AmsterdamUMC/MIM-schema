@@ -1,13 +1,13 @@
-id: https://w3id.org/mim/schemas/1.0.0/foundation/treatment
+id: https://w3id.org/mim/schemas/0.1.0/foundation/treatment
 name: mim_foundation_treatment
 title: MIM treatment
 description: Specialized process representing an experimental intervention or treatment applied to a sample.
-version: 1.0.0
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
