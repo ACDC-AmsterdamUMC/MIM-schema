@@ -91,7 +91,7 @@ Notes:
 | `doi` | `MIMPublication` | `jerm:DOI` (slot_uri) | `uri` | |
 | `factors_studied` | `MIMSOP` | `jerm:hasPart` (slot_uri) | `MIMFactor` | `jerm:Factors_studied` |
 | `format` | `MIMFormatMixin` (`MIMDataFile`, `MIMModel`) | `jerm:hasFormat` (slot_uri) | `MIMFileFormat` | `jerm:Data_file_format` (data files), `jerm:Model_format` (models) |
-| `internal_id` | `MIMAssay` | `jerm:labInternalID` (slot_uri) | `string` | |
+| `internal_id` | `MIMInternalIdMixin` (`MIMInvestigation`, `MIMStudy`, `MIMAssay`) | `jerm:labInternalID` (slot_uri) | `string` | |
 | `investigations` | `MIMProject` | `jerm:hasItem` (slot_uri) | `MIMInvestigation` | |
 | `members` | `MIMProject` | `jerm:isAssociatedWith` (slot_uri) | `MIMAgent` | `jerm:Person` |
 | `model_number` | `MIMHardwareComponent` | `jerm:instrumentModel` (slot_uri) | `string` | |

@@ -36,7 +36,7 @@ record whose slug is already taken gets ``-2``, ``-3`` and so on)
     package            ns + package/<package name>
     profile metadata   ns + profile-metadata/<package name>
     project            ns + project/<title>
-    investigation      ns + investigation/<internal ID, or title>
+    investigation      ns + investigation/<internal ID, or title>  (the internal ID itself is kept as written)
     study              ns + study/<internal ID, or title>
     person             ns + agent/<user name, or name>
     institution        ns + institution/<name>
@@ -202,8 +202,9 @@ INVESTIGATION_SECTIONS: list[tuple[str, list[Column]]] = [
     (
         INVESTIGATION,
         [
-            _col("Internal ID", note="Short name that the investigation identifier is built from, for example the "
-                 "MIHCSME Investigation internal ID. Defaults to the title."),
+            _col("Internal ID", slot="internal_id", cls="MIMInvestigation",
+                 note="The investigation identifier is built from it (in lower case), or from the title when it is "
+                 "empty."),
             _col("Title", slot="title", cls="MIMInvestigation"),
             _col("Description", slot="description", cls="MIMInvestigation"),
             _col("Contact person", "ref", "contact_person", "MIMInvestigation", target="person", note=_PERSON_NOTE),
@@ -213,8 +214,8 @@ INVESTIGATION_SECTIONS: list[tuple[str, list[Column]]] = [
     (
         STUDY,
         [
-            _col("Internal ID", note="Short name that the study identifier is built from, for example the MIHCSME "
-                 "Study internal ID. Defaults to the title."),
+            _col("Internal ID", slot="internal_id", cls="MIMStudy",
+                 note="The study identifier is built from it (in lower case), or from the title when it is empty."),
             _col("Title", slot="title", cls="MIMStudy"),
             _col("Description", slot="description", cls="MIMStudy"),
             _col("Keyword", "list", "keywords", "MIMStudy"),
@@ -733,12 +734,12 @@ class _Writer:
                 (PROJECT, "Web link"): project.get("web_link"),
                 (PROJECT, "Institution"): project.get("institutions"),
                 (PROJECT, "Member"): project.get("members"),
-                (INVESTIGATION, "Internal ID"): _key_from_id(investigation.get("id"), namespace + "investigation/"),
+                (INVESTIGATION, "Internal ID"): investigation.get("internal_id"),
                 (INVESTIGATION, "Title"): investigation.get("title"),
                 (INVESTIGATION, "Description"): investigation.get("description"),
                 (INVESTIGATION, "Contact person"): investigation.get("contact_person"),
                 (INVESTIGATION, "Contributor"): investigation.get("contributors"),
-                (STUDY, "Internal ID"): _key_from_id(study.get("id"), namespace + "study/"),
+                (STUDY, "Internal ID"): study.get("internal_id"),
                 (STUDY, "Title"): study.get("title"),
                 (STUDY, "Description"): study.get("description"),
                 (STUDY, "Keyword"): study.get("keywords"),
@@ -1646,8 +1647,8 @@ class _Reader:
                 del plate["wells"]
 
         # The project hierarchy.
-        study_key = inv(STUDY, "Internal ID") or inv(STUDY, "Title") or ""
-        study_id = self.mint(f"study/{slug(study_key)}")
+        study_internal_id = inv(STUDY, "Internal ID")
+        study_id = self.mint(f"study/{slug(study_internal_id or inv(STUDY, 'Title') or '')}")
         screen = _record(
             id=screen_id,
             study_reference=study_id,
@@ -1669,6 +1670,7 @@ class _Reader:
         )
         study = _record(
             id=study_id,
+            internal_id=study_internal_id,
             title=inv(STUDY, "Title"),
             description=inv(STUDY, "Description"),
             keywords=inv(STUDY, "Keyword"),
@@ -1676,9 +1678,10 @@ class _Reader:
             comments=inv(STUDY, "Comment"),
             assays=[screen],
         )
-        investigation_key = inv(INVESTIGATION, "Internal ID") or inv(INVESTIGATION, "Title") or ""
+        investigation_internal_id = inv(INVESTIGATION, "Internal ID")
         investigation = _record(
-            id=self.mint(f"investigation/{slug(investigation_key)}"),
+            id=self.mint(f"investigation/{slug(investigation_internal_id or inv(INVESTIGATION, 'Title') or '')}"),
+            internal_id=investigation_internal_id,
             title=inv(INVESTIGATION, "Title"),
             description=inv(INVESTIGATION, "Description"),
             contact_person=inv(INVESTIGATION, "Contact person"),

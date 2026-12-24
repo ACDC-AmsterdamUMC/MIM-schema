@@ -671,6 +671,7 @@ def main() -> int:
 
     study_record = {
         "id": study_id,
+        "internal_id": study.get("Study internal ID"),
         "title": study.get("Study Title", ""),
         "description": study.get("Study Description", ""),
         "keywords": [part.strip() for part in study.get("Study Key Words", "").split(",") if part.strip()],
@@ -679,6 +680,7 @@ def main() -> int:
     }
     investigation_record = {
         "id": investigation_id,
+        "internal_id": investigation.get("Investigation internal ID"),
         "title": investigation.get("Investigation Title", ""),
         "description": investigation.get("Investigation description", ""),
         "contact_person": agent_id,

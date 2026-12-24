@@ -44,6 +44,7 @@ classes:
     - MIMIdentifiedMixin
     - MIMNamedMixin
     - MIMDescribedMixin
+    - MIMInternalIdMixin
     - MIMProvenanceMixin
     - MIMSeekIDMixin
     - MIMContributorsMixin

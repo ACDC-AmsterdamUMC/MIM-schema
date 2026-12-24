@@ -49,6 +49,7 @@ classes:
       - MIMNamedMixin
       - MIMDescribedMixin
       - MIMCommentedMixin
+      - MIMInternalIdMixin
       - MIMProvenanceMixin
       - MIMSeekIDMixin
       - MIMContributorsMixin

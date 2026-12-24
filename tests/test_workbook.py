@@ -110,6 +110,17 @@ def test_identifiers_are_built_under_the_given_namespace(five_wells):
     )
 
 
+def test_internal_ids_are_kept_as_written_and_identifiers_use_them_in_lower_case(five_wells):
+    package = _read(_written(five_wells))
+    investigation = package["project"]["investigations"][0]
+    study = investigation["studies"][0]
+    screen = _screen(package)
+    assert (investigation["internal_id"], study["internal_id"], screen["internal_id"]) == ("iMV01", "sMV03", "aMV01")
+    assert investigation["id"].endswith("/investigation/imv01")
+    assert study["id"].endswith("/study/smv03")
+    assert screen["id"].endswith("/screen/amv01")
+
+
 def test_wells_with_the_same_treatment_share_one_record(five_wells):
     workbook = _written(five_wells)
     workbook["Wells"]["C4"] = "S2549"  # the second well now gets the first well's treatment

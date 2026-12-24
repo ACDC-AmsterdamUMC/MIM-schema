@@ -1,8 +1,8 @@
 {
   "summary": {
-    "classes_count": 82,
+    "classes_count": 83,
     "enums_count": 1,
-    "total_fields": 687
+    "total_fields": 690
   },
   "classes": [
     {
@@ -102,6 +102,7 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
+        "MIMInternalIdMixin",
         "MIMProvenanceMixin",
         "MIMSeekIDMixin",
         "MIMContributorsMixin",
@@ -2845,6 +2846,27 @@
       ]
     },
     {
+      "class": "MIMInternalIdMixin",
+      "description": "Adds the identifier that the lab uses for the record, for example in an electronic lab notebook.",
+      "module": "common",
+      "profile": "foundation",
+      "abstract": false,
+      "is_a": null,
+      "mixins": [],
+      "fields": [
+        {
+          "path": "MIMInternalIdMixin.internal_id",
+          "name": "internal_id",
+          "range": "string",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMInternalIdMixin",
+          "is_enum": false
+        }
+      ]
+    },
+    {
       "class": "MIMInvestigation",
       "description": "",
       "module": "investigation",
@@ -2855,6 +2877,7 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
+        "MIMInternalIdMixin",
         "MIMProvenanceMixin",
         "MIMSeekIDMixin",
         "MIMContributorsMixin",
@@ -2917,6 +2940,16 @@
           "name": "id",
           "range": "uriorcurie",
           "required": true,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMInvestigation",
+          "is_enum": false
+        },
+        {
+          "path": "MIMInvestigation.internal_id",
+          "name": "internal_id",
+          "range": "string",
+          "required": false,
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMInvestigation",
@@ -7005,6 +7038,7 @@
         "MIMNamedMixin",
         "MIMDescribedMixin",
         "MIMCommentedMixin",
+        "MIMInternalIdMixin",
         "MIMProvenanceMixin",
         "MIMSeekIDMixin",
         "MIMContributorsMixin",
@@ -7099,6 +7133,16 @@
           "name": "id",
           "range": "uriorcurie",
           "required": true,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMStudy",
+          "is_enum": false
+        },
+        {
+          "path": "MIMStudy.internal_id",
+          "name": "internal_id",
+          "range": "string",
+          "required": false,
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMStudy",

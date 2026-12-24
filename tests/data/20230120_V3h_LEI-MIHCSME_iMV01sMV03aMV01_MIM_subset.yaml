@@ -45,6 +45,7 @@ project:
   - https://example.org/agent/vlasveldmp
   investigations:
   - id: https://example.org/investigation/imv01
+    internal_id: iMV01
     title: Is integrated stress response related expression of CHOP predictive for DILI
     description: Development of High-throughput screening pipeline for Drug Safety Assessment
     contact_person: https://example.org/agent/vlasveldmp
@@ -52,6 +53,7 @@ project:
     - https://example.org/agent/vlasveldmp
     studies:
     - id: https://example.org/study/smv03
+      internal_id: sMV03
       title: The integrated stress response-related expression of CHOP due to mitochondrial toxicity is predictive for drug-induced
         liver injury liability.
       description: High throughput screen of FDA approved drugs on HepG2 CHOP-GFP reproter, followed by downstream hit analysis

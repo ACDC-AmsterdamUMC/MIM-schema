@@ -47,6 +47,7 @@ classes:
     - MIMIdentifiedMixin
     - MIMNamedMixin
     - MIMDescribedMixin
+    - MIMInternalIdMixin
     - MIMProvenanceMixin
     - MIMSeekIDMixin
     - MIMContributorsMixin
@@ -61,10 +62,6 @@ classes:
         slot_uri: mim:hasAssayCategory
         designates_type: true
         ifabsent: string(MIMAssay)
-      internal_id:
-        description: Internal experimental or ELN identifier for the assay.
-        range: string
-        slot_uri: jerm:labInternalID
       assay_type:
         description: ontology term describing the type of assay.
         range: MIMOntologyTerm

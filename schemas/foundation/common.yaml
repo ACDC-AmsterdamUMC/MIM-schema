@@ -67,6 +67,18 @@ classes:
         description: SEEK identifier for the entity (e.g., https://www.ebi.ac.uk/seek/projects/1).
         range: uri
         slot_uri: jerm:seekID
+  MIMInternalIdMixin:
+    class_uri: mim:InternalIdMixin
+    description: Adds the identifier that the lab uses for the record, for example in an electronic lab notebook.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      internal_id:
+        description: Internal experimental or ELN identifier of the record, kept as written (for example the MIHCSME
+          Investigation, Study or Assay internal ID).
+        range: string
+        slot_uri: jerm:labInternalID
   MIMNamedMixin:
     class_uri: mim:NamedMixin
     mixin: true
