@@ -9,22 +9,23 @@
 # The data owner's email is replaced.
 #
 # Notes:
-# - The source workbook has 2,464 rows where the Plate and CellLine columns are swapped; these are corrected.
+# - The source workbook has 2,464 rows where the Plate and CellLine columns are swapped (the Plate value
+#   repeats well addresses and is the cell line of other rows); they are read swapped back.
 # - The workbook declares 24 plates while 23 plates are present in AssayConditions.
-# - The workbook reports Image number of channels = 2 while three channel definitions are present.
+# - The workbook reports Image number of channels = 2 while 3 channel definitions are present.
 # - screen_stage is not populated because the workbook has no explicit screen-stage field.
 # - Each distinct treatment is declared once in screen_treatments; wells reference it by id.
-# - Each MIHCSME protocol field is an SOP named by the field, with an EFO protocol type where one
-#   exists (none for the sample preparation protocol). The field's value is the SOP document, a data file.
-# - Control wells name their compound with a position label (DMSO_1, Mitomycin_3, Tunicamycin_c5b).
-#   Each label is kept as a treatment title and linked to one reagent per compound.
-# - Wells whose remarks are 'Control' get well_role control (EFO:0001461); the source has no well-role column.
-# - The DMSO control dose is 0.5 uM in the source (probably 0.5 % v/v); it is kept as recorded.
+# - Each MIHCSME protocol field is an SOP named by the field, with an EFO protocol type where one exists
+#   (none for the sample preparation protocol). The field's value is the SOP document, a data file.
+# - Control wells name their compound with a position label (DMSO_1, Mitomycin_3, Tunicamycin_c5b). Each
+#   label is kept as a treatment title and linked to one reagent per compound.
+# - Wells whose remarks are 'Control' get well_role control (EFO:0001461); the source has no well-role
+#   column.
 # - TimeTreatment has no unit in the source; hours are assumed.
 # - Channel Transmission id is NA in the source: no channel is a transmission channel.
 # - The source states no treatment type, reagent modality or data-owner role, so none is written.
-# - 'Assay data URL' is the OMERO screen (omero_screen_url, image data location). 'Assay External URL'
-#   is NA in the source, so the screen has no external_references.
+# - 'Assay data URL' is the OMERO screen (omero_screen_url, image data location). 'Assay External URL' is NA
+#   in the source, so the screen has no external_references.
 #
 id: https://example.org/package/20230120-v3h-lei-mihcsme-imv01smv03amv01
 title: MIM HCS metadata package
@@ -349,7 +350,7 @@ image_data_files:
     channel_label: PI
     title: PI
   comments:
-  - Source workbook reports Image number of channels = 2 while three channel definitions (Channel 1, 2 and 3) are present.
+  - Source workbook reports Image number of channels = 2 while 3 channel definitions (Channel 1, 2 and 3) are present.
 screening_libraries:
 - id: https://example.org/library/amv01
   title: FDA_lib_v2.xlsx

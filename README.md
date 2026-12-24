@@ -121,11 +121,37 @@ There are no identifier columns. Rows refer to each other by name: a well names 
 
 `write` and `check` list anything a package holds that the workbook has no place for (for example a second treatment in one well); `read` lists every problem it finds, each with its sheet and cell. CI checks that the test package survives the round trip unchanged, and a test checks that the empty workbook in `templates/` is the one `template` writes.
 
+### MIHCSME converter
+
+`scripts/convert_mihcsme.py` converts a filled MIHCSME workbook (template v3) into a MIM HCS package. Written as an HCS workbook, the package can then be checked and completed by hand:
+
+```bash
+python scripts/convert_mihcsme.py MIHCSME.xlsx PACKAGE.yaml
+python -m mim_schema.workbook write PACKAGE.yaml MIM_HCS_workbook.xlsx
+```
+
+The converter writes only what the workbook states. A value the workbook does not have is left out rather than guessed. Where it reads more than the literal values, the package header says so:
+
+- Rows whose Plate and CellLine values are exchanged are swapped back. A row counts as swapped when its Plate value cannot be a plate, because it repeats a well address, and is the cell line of other rows.
+- A control well (remark Control) names its compound with a position label, for example DMSO_1 or Tunicamycin_c1a. The label stays the treatment's name, and the compound is the reagent.
+- Ontology terms that MIHCSME gives as text (dose unit, library type, taxon) come from tables in the script, each term checked in OLS. An unknown value stops the conversion.
+- MIHCSME gives no unit for the treatment duration; the converter writes hours.
+
+So far it has been run on one workbook, and it handles one cell line per workbook. The MIHCSME workbooks are not in the repository (`examples/bioimaging/hcs/MIHCSME/` is git-ignored), so CI does not run the converter. The test package is regenerated with:
+
+```bash
+python scripts/convert_mihcsme.py \
+  examples/bioimaging/hcs/MIHCSME/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01.xlsx \
+  tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml \
+  --wells 20190207-p1-KIN1:K09,20190207-p1-KIN1:C03,20190207-p1-KIN1:J03,20190207-p1-KIN1:I19,20190222-p7-KIN1:E02 \
+  --replace-email data.owner@example.org
+```
+
 ### Examples and test data
 
 The empty MIHCSME workbook (`LEI-MIHCSME.xlsx`) is published on FAIRDOMHub as [LEI-MIHCSME - empty template](https://fairdomhub.org/data_files/6300). MIHCSME is described in [Hosseini et al., 2023](https://doi.org/10.1038/s41597-023-02367-w). The workbook has four metadata sheets (`InvestigationInformation`, `StudyInformation`, `AssayInformation`, `AssayConditions`) and four ontology lookup sheets. The empty MIM HCS workbook, laid out like MIHCSME with dropdowns for ontology terms, is `templates/bioimaging/hcs/MIM_HCS_workbook.xlsx` (see *HCS workbook* above).
 
-The repository holds no filled examples. The test suite and CI use `tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml`: five wells of one MIHCSME screen (an FDA compound, a kinase inhibitor, a Tunicamycin and a DMSO control on one plate, and an FDA compound on a plate whose Plate and CellLine columns are swapped in the source). It is generated from the screen's MIHCSME workbook by a converter that is not in this repository; its header lists the wells and the conversion notes, and the data owner's email is replaced. It is test data, not a template.
+The repository holds no filled examples. The test suite and CI use `tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml`: five wells of one MIHCSME screen (an FDA compound, a kinase inhibitor, a Tunicamycin and a DMSO control on one plate, and an FDA compound on a plate whose Plate and CellLine columns are swapped in the source). It is generated from the screen's MIHCSME workbook by `scripts/convert_mihcsme.py` (see *MIHCSME converter* above); its header lists the wells and the conversion notes, and the data owner's email is replaced. It is test data, not a template.
 
 ---
 
