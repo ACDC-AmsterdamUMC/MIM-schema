@@ -1,6 +1,7 @@
 # Term lists that the HCS workbook offers as dropdowns (mim_schema/workbook.py).
 # The first four are the lookup sheets of the MIHCSME template v3, with comment rows, entries
-# without a URI and repeated labels left out. A workbook copies these lists into its Terms sheet,
+# without a URI and repeated labels left out. The others are short lists; each term is checked in the
+# EBI Ontology Lookup Service before it is added. A workbook copies these lists into its Terms sheet,
 # together with any other term its data uses; the reader takes the lists from that sheet.
 lists:
   study_types:
@@ -691,3 +692,41 @@ lists:
       curie: UO:0000032
     - label: day
       curie: UO:0000033
+  library_types:
+    title: Library types
+    source: Experimental Factor Ontology (EFO); label checked against the EBI Ontology Lookup Service on 2026-12-24
+    terms:
+    - label: compound library
+      curie: EFO:0007569
+  material_types:
+    title: Material types
+    source: Cell Line Ontology (CLO); label checked against the EBI Ontology Lookup Service on 2026-12-24
+    terms:
+    - label: cell line
+      curie: CLO:0000031
+  taxa:
+    title: Taxa
+    source: NCBI Taxonomy (NCBITaxon); label checked against the EBI Ontology Lookup Service on 2026-12-24
+    terms:
+    - label: Homo sapiens
+      curie: NCBITaxon:9606
+  protocol_types:
+    title: Protocol types
+    source: Experimental Factor Ontology (EFO); labels checked against the EBI Ontology Lookup Service on 2026-12-24
+    terms:
+    - label: HCS library protocol
+      curie: EFO:0007571
+    - label: growth protocol
+      curie: EFO:0003789
+    - label: treatment protocol
+      curie: EFO:0003969
+    - label: HCS data analysis protocol
+      curie: EFO:0007573
+    - label: imaging protocol
+      curie: EFO:0920094
+  well_roles:
+    title: Well roles
+    source: Experimental Factor Ontology (EFO); label checked against the EBI Ontology Lookup Service on 2026-12-24
+    terms:
+    - label: control
+      curie: EFO:0001461
