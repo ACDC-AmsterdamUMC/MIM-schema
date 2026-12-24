@@ -12,7 +12,8 @@
 # - The source workbook has 2,464 rows where the Plate and CellLine columns are swapped (the Plate value
 #   repeats well addresses and is the cell line of other rows); they are read swapped back.
 # - The workbook declares 24 plates while 23 plates are present in AssayConditions.
-# - The workbook reports Image number of channels = 2 while 3 channel definitions are present.
+# - The workbook reports Image number of channels = 2 while 3 channels are described; size_c is 3, and a
+#   comment keeps the declared number.
 # - screen_stage is not populated because the workbook has no explicit screen-stage field.
 # - Each distinct treatment is declared once in screen_treatments; wells reference it by id.
 # - Each MIHCSME protocol field is an SOP named by the field, with an EFO protocol type where one exists
@@ -36,6 +37,8 @@ version: 0.1.0
 comments:
 - 'Source workbook: 20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01.xlsx'
 - 'Source template: LEI-MIHCSME_userTemplate_v3; generated: Jan-20-2023; created by: RH'
+- 'Source template note: version 3 is updated version including recommendations by users, plus ISA and REMBI compliant.'
+- 'Assay External URL is NA in the source workbook: the screen has no external reference.'
 - 'Source workbook declares 1 cell line(s) used; sample preparation protocol: https://example.org/protocol/amv01/sample-preparation-protocol'
 project:
   id: https://example.org/project/imi2-etransafe
@@ -324,7 +327,7 @@ image_data_files:
   size_x: 512
   size_y: 512
   size_z: 1
-  size_c: 2
+  size_c: 3
   size_t: 1
   channels:
   - id: https://example.org/channel/amv01/ch-1
@@ -355,7 +358,7 @@ image_data_files:
     channel_label: PI
     title: PI
   comments:
-  - Source workbook reports Image number of channels = 2 while 3 channel definitions (Channel 1, 2 and 3) are present.
+  - Source workbook reports Image number of channels = 2; Size C is 3, the channels it describes (Channel 1, 2 and 3).
 screening_libraries:
 - id: https://example.org/library/amv01
   title: FDA_lib_v2.xlsx

@@ -136,6 +136,10 @@ The converter writes only what the workbook states. A value the workbook does no
 - A control well (remark Control) names its compound with a position label, for example DMSO_1 or Tunicamycin_c1a. The label stays the treatment's name, and the compound is the reagent.
 - Ontology terms that MIHCSME gives as text (dose unit, library type, taxon) come from tables in the script, each term checked in OLS. An unknown value stops the conversion.
 - MIHCSME has no field for the unit of TimeTreatment, the material type or the plate format. They are given as options (`--duration-unit 'hour [UO:0000032]'`, `--material-type 'cell line [CLO:0000031]'`, `--plate-format 384`); without an option the value is left out, and the HCS workbook shows the field as recommended.
+- Size C is the number of channels the workbook describes. When Image number of channels says otherwise, an image data comment keeps the declared number.
+- The template defines NA only for Channel Transmission id, meaning no transmission channel was acquired. NA in any other field is kept as written, except in Assay External URL, which must be a link: there it is left out, and a package comment records it.
+
+The converter also reads the fields around the values. The note on the template version becomes a package comment. A data collaborator is known only by an ORCID iD, so each one becomes a person named by the iD and a contributor to the investigation. A user comment (Comments_User) becomes a comment on the record that holds the field: the person, study, library, protocol, image data or instrument. The project, investigation, screen and sample have no comments, so comments on their fields become package comments.
 
 So far it has been run on one workbook, and it handles one cell line per workbook. The MIHCSME workbooks are not in the repository (`examples/bioimaging/hcs/MIHCSME/` is git-ignored), so CI does not run the converter. The test package is regenerated with:
 

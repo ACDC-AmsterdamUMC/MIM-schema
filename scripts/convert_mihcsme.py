@@ -23,6 +23,7 @@ import shutil
 import tempfile
 import textwrap
 from collections import Counter, OrderedDict
+from dataclasses import dataclass
 from pathlib import Path
 
 import openpyxl
@@ -94,22 +95,43 @@ def curie(uri: str) -> str:
     return uri
 
 
-def read_key_values(worksheet) -> dict[str, str]:
-    values: dict[str, str] = {}
+@dataclass
+class Field:
+    """One row of a MIHCSME key/value sheet: Annotation_groups, Key, Value and Comments_User."""
+
+    sheet: str
+    group: str
+    key: str
+    value: str
+    comment: str
+
+
+def read_fields(worksheet) -> list[Field]:
+    fields = []
     for row in worksheet.iter_rows(values_only=True):
-        if len(row) < 3:
+        row = list(row) + [None] * 4
+        group, key = as_text(row[0]), as_text(row[1])
+        if not group or group.startswith("#") or group == "Annotation_groups" or not key:
             continue
-        group, key, value = row[0], row[1], row[2]
-        group_text = as_text(group)
-        key_text = as_text(key)
-        value_text = as_text(value)
-        if not group_text or group_text.startswith("#"):
-            continue
-        if group_text == "Annotation_groups" or not key_text:
-            continue
-        if value_text:
-            values[key_text] = value_text
+        fields.append(Field(worksheet.title, group, key, as_text(row[2]), as_text(row[3])))
+    return fields
+
+
+def first_values(fields: list[Field]) -> dict[str, str]:
+    """The first filled value of each key."""
+    values: dict[str, str] = {}
+    for item in fields:
+        if item.value and item.key not in values:
+            values[item.key] = item.value
     return values
+
+
+ORCID_ID = re.compile(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]")
+
+
+def orcid_iri(value: str) -> str:
+    """An ORCID as its IRI; MIHCSME asks for the URL, and a bare ORCID iD gets the https://orcid.org/ prefix."""
+    return f"https://orcid.org/{value}" if ORCID_ID.fullmatch(value) else value
 
 
 def read_lookup(worksheet) -> dict[str, str]:
@@ -124,24 +146,17 @@ def read_lookup(worksheet) -> dict[str, str]:
     return lookup
 
 
-def read_investigation_info(worksheet) -> tuple[dict[str, str], dict[str, str]]:
-    values: dict[str, str] = {}
+def read_template_info(worksheet) -> dict[str, str]:
+    """The '#' rows of InvestigationInformation: the template's name, date and author, and a note on each."""
     template: dict[str, str] = {}
     for row in worksheet.iter_rows(values_only=True):
-        if len(row) < 3:
-            continue
-        group, key, value = as_text(row[0]), as_text(row[1]), as_text(row[2])
-        if not group:
-            continue
-        if group.startswith("#"):
-            if key:
-                template[group[1:].strip()] = key
-            continue
-        if group == "Annotation_groups" or not key:
-            continue
-        if value:
-            values[key] = value
-    return values, template
+        row = list(row) + [None] * 3
+        group, key, note = as_text(row[0]), as_text(row[1]), as_text(row[2])
+        if group.startswith("#") and key:
+            template[group[1:].strip()] = key
+            if note:
+                template[f"{group[1:].strip()} note"] = note
+    return template
 
 
 def term(label: str, lookup: dict[str, str]) -> dict | None:
@@ -276,9 +291,12 @@ def main() -> int:
 
     wb = openpyxl.load_workbook(temp_path, read_only=True, data_only=True)
     try:
-        investigation, template_info = read_investigation_info(wb["InvestigationInformation"])
-        study = read_key_values(wb["StudyInformation"])
-        assay = read_key_values(wb["AssayInformation"])
+        template_info = read_template_info(wb["InvestigationInformation"])
+        fields = [item for sheet in ("InvestigationInformation", "StudyInformation", "AssayInformation")
+                  for item in read_fields(wb[sheet])]
+        investigation = first_values([item for item in fields if item.sheet == "InvestigationInformation"])
+        study = first_values([item for item in fields if item.sheet == "StudyInformation"])
+        assay = first_values([item for item in fields if item.sheet == "AssayInformation"])
         fbbi_visualization = read_lookup(wb["_fbbiVisualizationMethods"])
         fbbi_imaging = read_lookup(wb["_fbbiImagingMethods"])
         efo_study = read_lookup(wb["_efo_studytypes"])
@@ -333,8 +351,8 @@ def main() -> int:
     # Identifiers. Each one is built from a name in the workbook (see mim_schema/workbook.py),
     # so a workbook written from this package can be read back to the same identifiers.
     ns = NAMESPACE
-    person_name = " ".join(value for value in (investigation.get("First Name", ""), investigation.get("Last Name", ""))
-                           if value)
+    person_name = " ".join(value for value in (investigation.get("First Name", ""), investigation.get("Middle Name(s)", ""),
+                                                investigation.get("Last Name", "")) if value)
     package_key = slug(Path(source_name).stem)
     assay_slug = slug(assay["Assay internal ID"])
     project_id = f"{ns}project/{slug(investigation.get('Project ID', ''))}"
@@ -405,6 +423,7 @@ def main() -> int:
         "id": agent_id,
         "agent_type": "MIMPerson",
         "first_name": investigation.get("First Name", ""),
+        "middle_name": investigation.get("Middle Name(s)"),
         "last_name": investigation.get("Last Name", ""),
         "title": person_name,
         "email": args.replace_email or investigation.get("E-Mail Address", ""),
@@ -412,7 +431,20 @@ def main() -> int:
         # No role is written: no ontology has a term for "data owner".
     }
     if investigation.get("ORCID investigator"):
-        agent["orcid"] = investigation["ORCID investigator"]
+        agent["orcid"] = orcid_iri(investigation["ORCID investigator"])
+    # Data collaborators: MIHCSME gives only their ORCID, which is also their name in the HCS workbook.
+    collaborators = []
+    collaborator_by_field: dict[int, dict] = {}
+    for index, item in enumerate(fields):
+        if item.group == "DataCollaborator" and item.value:
+            orcid = orcid_iri(item.value)
+            name = orcid.rsplit("/", 1)[-1]
+            collaborator = next((person for person in collaborators if person["orcid"] == orcid), None)
+            if collaborator is None:
+                collaborator = {"id": f"{ns}agent/{slug(name)}", "agent_type": "MIMPerson", "title": name,
+                                "orcid": orcid}
+                collaborators.append(collaborator)
+            collaborator_by_field[index] = collaborator
 
     # Organism / sample
     organism = {
@@ -501,10 +533,9 @@ def main() -> int:
         del acquisition["protocol"]
 
     # "Channel Transmission id" names the transmission channel; the template says to state NA when none
-    # is acquired.
-    transmission_id = assay.get("Channel Transmission id", "")
-    if transmission_id.upper() == "NA":
-        transmission_id = ""
+    # is acquired. When it is empty, the workbook does not say, and no channel is marked either way.
+    transmission_stated = assay.get("Channel Transmission id", "")
+    transmission_id = "" if transmission_stated.upper() == "NA" else transmission_stated
     channels = []
     for index in range(1, 5):
         method = assay.get(f"Channel {index} visualization method", "")
@@ -517,7 +548,7 @@ def main() -> int:
             {
                 "id": f"{ns}channel/{assay_slug}/ch-{index}",
                 "channel_index": int(channel_id) if channel_id.isdigit() else index,
-                "is_transmission_channel": bool(transmission_id) and transmission_id == channel_id,
+                "is_transmission_channel": transmission_id == channel_id if transmission_stated else None,
                 "visualization_method": term(method, fbbi_visualization),
                 "visualized_entity": entity,
                 "channel_label": label,
@@ -539,17 +570,16 @@ def main() -> int:
         "size_x": int(assay.get("Image number of pixelsX", 0) or 0),
         "size_y": int(assay.get("Image number of pixelsY", 0) or 0),
         "size_z": int(assay.get("Image number of  z-stacks", 0) or 0),
-        "size_c": declared_channels,
+        "size_c": len(channels) if channels else declared_channels,
         "size_t": int(assay.get("Image number of timepoints", 0) or 0),
         "channels": channels,
     }
-    if declared_channels != len(channels):
+    if channels and declared_channels != len(channels):
+        described = (f"{', '.join(described_channels[:-1])} and {described_channels[-1]}" if len(channels) > 1
+                     else described_channels[0])
         image_data["comments"] = [
-            f"Source workbook reports Image number of channels = {declared_channels} while {len(channels)} channel "
-            f"definitions (Channel {', '.join(described_channels[:-1])} and {described_channels[-1]}) are present."
-            if len(channels) > 1 else
-            f"Source workbook reports Image number of channels = {declared_channels} while {len(channels)} channel "
-            "definition is present."
+            f"Source workbook reports Image number of channels = {declared_channels}; Size C is {len(channels)}, "
+            f"the channels it describes (Channel {described})."
         ]
 
     # Reagents: one per compound. Control labels (DMSO_1, Tunicamycin_c5b) name their compound.
@@ -709,7 +739,7 @@ def main() -> int:
         "title": investigation.get("Investigation Title", ""),
         "description": investigation.get("Investigation description", ""),
         "contact_person": agent_id,
-        "contributors": [agent_id],
+        "contributors": [agent_id, *(person["id"] for person in collaborators)],
         "studies": [study_record],
     }
     project = {
@@ -740,11 +770,15 @@ def main() -> int:
             f"Source template: {template_info.get('TemplateVersion', '')}; "
             f"generated: {template_info.get('DateTemplateGenerated', '')}; "
             f"created by: {template_info.get('CreatedBy', '')}",
+            *([f"Source template note: {template_info['TemplateVersion note']}"]
+              if template_info.get("TemplateVersion note") else []),
+            *(["Assay External URL is NA in the source workbook: the screen has no external reference."]
+              if external_url.upper() == "NA" else []),
             f"Source workbook declares {study.get('Number of cell lines used', '')} cell line(s) used"
             + (f"; sample preparation protocol: {protocol_ids['sample_prep']}" if "sample_prep" in protocol_ids else ""),
         ],
         "project": project,
-        "agents": [agent],
+        "agents": [agent, *collaborators],
         "institutions": [institution],
         "protocols": protocols,
         "samples": [sample],
@@ -758,6 +792,30 @@ def main() -> int:
         "screen_treatments": treatments,
         "profile_specific_metadata": [profile_metadata],
     }
+
+    # Comments_User: each user comment goes to the record that holds its field. The project, investigation,
+    # screen and sample have no comments, so theirs (and any other) go to the package.
+    comment_targets = {
+        ("InvestigationInformation", "DataOwner"): agent,
+        ("StudyInformation", "Study"): study_record,
+        ("StudyInformation", "Library"): library,
+        ("AssayInformation", "ImageData"): image_data,
+        ("AssayInformation", "Specimen"): image_data,
+        ("AssayInformation", "ImageAcquisition"): instrument,
+    }
+    protocols_by_title = {protocol["title"]: protocol for protocol in protocols}
+    user_comments = 0
+    for index, item in enumerate(fields):
+        if not item.comment:
+            continue
+        user_comments += 1
+        record = (
+            collaborator_by_field.get(index)
+            or (protocols_by_title.get(item.key) if item.group in ("Protocols", "AssayComponent") else None)
+            or comment_targets.get((item.sheet, item.group))
+            or package
+        )
+        record.setdefault("comments", []).append(f"MIHCSME comment on {item.key}: {item.comment}")
 
     # Values that MIHCSME has no field for, as given on the command line.
     given_notes = []
@@ -781,9 +839,9 @@ def main() -> int:
     if declared_plates and declared_plates != len(source_plates):
         notes.append(f"The workbook declares {declared_plates} plates while {len(source_plates)} plates are present "
                      "in AssayConditions.")
-    if declared_channels != len(channels):
+    if channels and declared_channels != len(channels):
         notes.append(f"The workbook reports Image number of channels = {declared_channels} while {len(channels)} "
-                     "channel definitions are present.")
+                     f"channels are described; size_c is {len(channels)}, and a comment keeps the declared number.")
     notes += [
         "screen_stage is not populated because the workbook has no explicit screen-stage field.",
         "Each distinct treatment is declared once in screen_treatments; wells reference it by id.",
@@ -793,14 +851,19 @@ def main() -> int:
         "is kept as a treatment title and linked to one reagent per compound.",
         "Wells whose remarks are 'Control' get well_role control (EFO:0001461); the source has no well-role column.",
         *given_notes,
-        "Channel Transmission id is NA in the source: no channel is a transmission channel."
-        if not transmission_id else f"Channel {transmission_id} is the transmission channel (Channel Transmission id).",
+        f"Channel {transmission_id} is the transmission channel (Channel Transmission id)." if transmission_id
+        else "Channel Transmission id is NA in the source: no channel is a transmission channel." if transmission_stated
+        else "Channel Transmission id is empty in the source, so is_transmission_channel is not written.",
         "The source states no treatment type, reagent modality or data-owner role, so none is written.",
         "'Assay data URL' is the OMERO screen (omero_screen_url, image data location). "
         + ("'Assay External URL' is NA in the source, so the screen has no external_references."
            if external_url.upper() == "NA" else "'Assay External URL' is the screen's external reference."
            if external_url else "'Assay External URL' is empty in the source."),
     ]
+    if user_comments:
+        notes.append(f"The {user_comments} user comment{'' if user_comments == 1 else 's'} (Comments_User) are "
+                     "comments on the record that holds the field. The project, investigation, screen and sample "
+                     "have no comments, so comments on their fields are package comments.")
     note_lines = "".join("# - " + "\n#   ".join(textwrap.wrap(note, 104)) + "\n" for note in notes)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
