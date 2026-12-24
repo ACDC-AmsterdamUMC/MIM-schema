@@ -196,6 +196,22 @@ def test_an_organism_keeps_its_common_name_and_has_only_one(five_wells):
     assert f"Samples!{letter}4: Homo sapiens already has the common name 'Human'" in error.value.problems
 
 
+def test_project_investigation_screen_and_sample_keep_their_comments(five_wells):
+    package = copy.deepcopy(five_wells)
+
+    def commented(found: dict) -> list:
+        investigation = found["project"]["investigations"][0]
+        return [found["project"], investigation, _screen(found), found["samples"][0]]
+
+    for index, record in enumerate(commented(package)):
+        record["comments"] = [f"comment {index}", f"second comment {index}"]
+    assert check_round_trip(package) == []
+    read = _read(_written(package))
+    assert [record.get("comments") for record in commented(read)] == [
+        [f"comment {index}", f"second comment {index}"] for index in range(4)
+    ]
+
+
 def test_recommended_fields_are_marked_and_empty_ones_are_warnings(five_wells):
     workbook = _written(five_wells)
 

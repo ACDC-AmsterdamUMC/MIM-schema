@@ -205,6 +205,7 @@ INVESTIGATION_SECTIONS: list[tuple[str, list[Column]]] = [
             _col("Institution", "refs", "institutions", "MIMProject", target="institution",
                  note="Name from the Institutions sheet."),
             _col("Member", "refs", "members", "MIMProject", target="person", note=_PERSON_NOTE),
+            _col("Comment", "lines", "comments", "MIMProject"),
         ],
     ),
     (
@@ -217,6 +218,7 @@ INVESTIGATION_SECTIONS: list[tuple[str, list[Column]]] = [
             _col("Description", slot="description", cls="MIMInvestigation"),
             _col("Contact person", "ref", "contact_person", "MIMInvestigation", target="person", note=_PERSON_NOTE),
             _col("Contributor", "refs", "contributors", "MIMInvestigation", target="person", note=_PERSON_NOTE),
+            _col("Comment", "lines", "comments", "MIMInvestigation"),
         ],
     ),
     (
@@ -251,6 +253,7 @@ SCREEN_SECTIONS: list[tuple[str, list[Column]]] = [
             _col("External reference", "xrefs", "external_references", "MIMScreen", note="URL or CURIE."),
             _col("Sample", "refs", "samples", "MIMScreen", target="sample",
                  note="Name from the Samples sheet. The image acquisition takes these samples as its input."),
+            _col("Comment", "lines", "comments", "MIMScreen"),
         ],
     ),
     (
@@ -347,6 +350,7 @@ SAMPLES = [
          note="Taxon of the organism; the organism record is built from it."),
     _col("Organism common name", slot="common_name", cls="MIMOrganism",
          note="Samples of one organism give it the same common name."),
+    _col("Comments", "lines", "comments", "MIMSample", width=40, note="One per line."),
 ]
 PROTOCOLS = [
     _col("Name", slot="title", cls="MIMProtocol", required=True, width=30,
@@ -757,11 +761,13 @@ class _Writer:
                 (PROJECT, "Web link"): project.get("web_link"),
                 (PROJECT, "Institution"): project.get("institutions"),
                 (PROJECT, "Member"): project.get("members"),
+                (PROJECT, "Comment"): project.get("comments"),
                 (INVESTIGATION, "Internal ID"): investigation.get("internal_id"),
                 (INVESTIGATION, "Title"): investigation.get("title"),
                 (INVESTIGATION, "Description"): investigation.get("description"),
                 (INVESTIGATION, "Contact person"): investigation.get("contact_person"),
                 (INVESTIGATION, "Contributor"): investigation.get("contributors"),
+                (INVESTIGATION, "Comment"): investigation.get("comments"),
                 (STUDY, "Internal ID"): study.get("internal_id"),
                 (STUDY, "Title"): study.get("title"),
                 (STUDY, "Description"): study.get("description"),
@@ -1449,7 +1455,7 @@ class _Reader:
                 self.problem(row.cells["organism common name"][0], "an organism common name needs an Organism")
             samples.append(
                 _record(id=identifier, title=name, description=v("Description"), material_type=v("Material type"),
-                        organism=organism_id, characteristics=characteristics)
+                        organism=organism_id, characteristics=characteristics, comments=v("Comments"))
             )
 
         data_files = []
@@ -1717,6 +1723,7 @@ class _Reader:
             sites_per_well=scr(SCREEN, "Sites per well"),
             omero_screen_url=scr(SCREEN, "OMERO screen URL"),
             external_references=scr(SCREEN, "External reference"),
+            comments=scr(SCREEN, "Comment"),
             library=library["id"] if library else None,
             samples=samples_of_screen,
             processes=[acquisition] if acquisition else None,
@@ -1740,6 +1747,7 @@ class _Reader:
             description=inv(INVESTIGATION, "Description"),
             contact_person=inv(INVESTIGATION, "Contact person"),
             contributors=inv(INVESTIGATION, "Contributor"),
+            comments=inv(INVESTIGATION, "Comment"),
             studies=[study],
         )
         project_title = inv(PROJECT, "Title") or ""
@@ -1750,6 +1758,7 @@ class _Reader:
             web_link=inv(PROJECT, "Web link"),
             institutions=inv(PROJECT, "Institution"),
             members=inv(PROJECT, "Member"),
+            comments=inv(PROJECT, "Comment"),
             investigations=[investigation],
         )
         profile_version = inv(PACKAGE, "HCS profile version")

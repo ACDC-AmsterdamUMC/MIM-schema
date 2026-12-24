@@ -2,7 +2,7 @@
   "summary": {
     "classes_count": 83,
     "enums_count": 1,
-    "total_fields": 691
+    "total_fields": 696
   },
   "classes": [
     {
@@ -102,6 +102,7 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
+        "MIMCommentedMixin",
         "MIMInternalIdMixin",
         "MIMProvenanceMixin",
         "MIMSeekIDMixin",
@@ -127,6 +128,16 @@
           "required": false,
           "multivalued": false,
           "inlined": true,
+          "declared_in": "MIMAssay",
+          "is_enum": false
+        },
+        {
+          "path": "MIMAssay.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
           "declared_in": "MIMAssay",
           "is_enum": false
         },
@@ -2877,6 +2888,7 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
+        "MIMCommentedMixin",
         "MIMInternalIdMixin",
         "MIMProvenanceMixin",
         "MIMSeekIDMixin",
@@ -2885,6 +2897,16 @@
         "MIMPublicationsMixin"
       ],
       "fields": [
+        {
+          "path": "MIMInvestigation.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMInvestigation",
+          "is_enum": false
+        },
         {
           "path": "MIMInvestigation.contact_person",
           "name": "contact_person",
@@ -4733,11 +4755,22 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
+        "MIMCommentedMixin",
         "MIMProvenanceMixin",
         "MIMSeekIDMixin",
         "MIMFundingMixin"
       ],
       "fields": [
+        {
+          "path": "MIMProject.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMProject",
+          "is_enum": false
+        },
         {
           "path": "MIMProject.created_on",
           "name": "created_on",
@@ -5728,7 +5761,9 @@
       "profile": "foundation",
       "abstract": false,
       "is_a": "MIMMaterial",
-      "mixins": [],
+      "mixins": [
+        "MIMCommentedMixin"
+      ],
       "fields": [
         {
           "path": "MIMSample.characteristics",
@@ -5737,6 +5772,16 @@
           "required": false,
           "multivalued": true,
           "inlined": true,
+          "declared_in": "MIMSample",
+          "is_enum": false
+        },
+        {
+          "path": "MIMSample.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
           "declared_in": "MIMSample",
           "is_enum": false
         },
@@ -5959,6 +6004,16 @@
           "required": false,
           "multivalued": false,
           "inlined": true,
+          "declared_in": "MIMScreen",
+          "is_enum": false
+        },
+        {
+          "path": "MIMScreen.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
           "declared_in": "MIMScreen",
           "is_enum": false
         },

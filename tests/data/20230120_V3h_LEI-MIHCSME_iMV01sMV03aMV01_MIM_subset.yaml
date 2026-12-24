@@ -38,7 +38,6 @@ comments:
 - 'Source workbook: 20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01.xlsx'
 - 'Source template: LEI-MIHCSME_userTemplate_v3; generated: Jan-20-2023; created by: RH'
 - 'Source template note: version 3 is updated version including recommendations by users, plus ISA and REMBI compliant.'
-- 'Assay External URL is NA in the source workbook: the screen has no external reference.'
 - 'Source workbook declares 1 cell line(s) used; sample preparation protocol: https://example.org/protocol/amv01/sample-preparation-protocol'
 project:
   id: https://example.org/project/imi2-etransafe
@@ -88,6 +87,8 @@ project:
         declared_number_of_plates: 24
         sites_per_well: 2
         omero_screen_url: https://omeroweb.services.universiteitleiden.nl/webclient/?show=screen-1460
+        comments:
+        - 'Assay External URL is NA in the source workbook: the screen has no external reference.'
         library: https://example.org/library/amv01
         samples:
         - https://example.org/sample/hepg2-chop-gfp

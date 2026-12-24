@@ -125,6 +125,20 @@
     "is_enum": false,
     "enum_values": []
   },
+  "MIMAssay.comments": {
+    "class": "MIMAssay",
+    "attribute": "comments",
+    "description": "Free-text notes or curator comments associated with the entity.",
+    "slot_uri": "mim:hasComments",
+    "range": "string",
+    "required": false,
+    "multivalued": true,
+    "inlined": false,
+    "pattern": null,
+    "declared_in": "MIMAssay",
+    "is_enum": false,
+    "enum_values": []
+  },
   "MIMAssay.contributors": {
     "class": "MIMAssay",
     "attribute": "contributors",
@@ -3429,6 +3443,20 @@
     "is_enum": false,
     "enum_values": []
   },
+  "MIMInvestigation.comments": {
+    "class": "MIMInvestigation",
+    "attribute": "comments",
+    "description": "Free-text notes or curator comments associated with the entity.",
+    "slot_uri": "mim:hasComments",
+    "range": "string",
+    "required": false,
+    "multivalued": true,
+    "inlined": false,
+    "pattern": null,
+    "declared_in": "MIMInvestigation",
+    "is_enum": false,
+    "enum_values": []
+  },
   "MIMInvestigation.contact_person": {
     "class": "MIMInvestigation",
     "attribute": "contact_person",
@@ -5627,6 +5655,20 @@
     "is_enum": false,
     "enum_values": []
   },
+  "MIMProject.comments": {
+    "class": "MIMProject",
+    "attribute": "comments",
+    "description": "Free-text notes or curator comments associated with the entity.",
+    "slot_uri": "mim:hasComments",
+    "range": "string",
+    "required": false,
+    "multivalued": true,
+    "inlined": false,
+    "pattern": null,
+    "declared_in": "MIMProject",
+    "is_enum": false,
+    "enum_values": []
+  },
   "MIMProject.created_on": {
     "class": "MIMProject",
     "attribute": "created_on",
@@ -6859,6 +6901,20 @@
     "is_enum": false,
     "enum_values": []
   },
+  "MIMSample.comments": {
+    "class": "MIMSample",
+    "attribute": "comments",
+    "description": "Free-text notes or curator comments associated with the entity.",
+    "slot_uri": "mim:hasComments",
+    "range": "string",
+    "required": false,
+    "multivalued": true,
+    "inlined": false,
+    "pattern": null,
+    "declared_in": "MIMSample",
+    "is_enum": false,
+    "enum_values": []
+  },
   "MIMSample.created_on": {
     "class": "MIMSample",
     "attribute": "created_on",
@@ -7106,6 +7162,20 @@
     "required": false,
     "multivalued": false,
     "inlined": true,
+    "pattern": null,
+    "declared_in": "MIMScreen",
+    "is_enum": false,
+    "enum_values": []
+  },
+  "MIMScreen.comments": {
+    "class": "MIMScreen",
+    "attribute": "comments",
+    "description": "Free-text notes or curator comments associated with the entity.",
+    "slot_uri": "mim:hasComments",
+    "range": "string",
+    "required": false,
+    "multivalued": true,
+    "inlined": false,
     "pattern": null,
     "declared_in": "MIMScreen",
     "is_enum": false,

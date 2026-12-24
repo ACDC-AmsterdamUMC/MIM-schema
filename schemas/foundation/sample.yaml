@@ -13,6 +13,7 @@ prefixes:
 
 imports:
 - linkml:types
+- common
 - material
 - organism
 - strain
@@ -40,6 +41,8 @@ classes:
       alignment_status: aligned_with_mim_extensions
       aligned_standards: JERM
     is_a: MIMMaterial
+    mixins:
+      - MIMCommentedMixin
     extra_slots:
       allowed: true
     attributes:

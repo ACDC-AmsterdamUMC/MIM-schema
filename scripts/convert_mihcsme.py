@@ -718,6 +718,8 @@ def main() -> int:
         "sites_per_well": int(assay.get("Image sites per well", 0) or 0),
         "omero_screen_url": assay.get("Assay data URL", ""),
         **({"external_references": external_references} if external_references else {}),
+        **({"comments": ["Assay External URL is NA in the source workbook: the screen has no external reference."]}
+           if external_url.upper() == "NA" else {}),
         "library": library_id,
         "samples": [sample_id],
         "processes": [acquisition],
@@ -772,8 +774,6 @@ def main() -> int:
             f"created by: {template_info.get('CreatedBy', '')}",
             *([f"Source template note: {template_info['TemplateVersion note']}"]
               if template_info.get("TemplateVersion note") else []),
-            *(["Assay External URL is NA in the source workbook: the screen has no external reference."]
-              if external_url.upper() == "NA" else []),
             f"Source workbook declares {study.get('Number of cell lines used', '')} cell line(s) used"
             + (f"; sample preparation protocol: {protocol_ids['sample_prep']}" if "sample_prep" in protocol_ids else ""),
         ],
@@ -793,12 +793,17 @@ def main() -> int:
         "profile_specific_metadata": [profile_metadata],
     }
 
-    # Comments_User: each user comment goes to the record that holds its field. The project, investigation,
-    # screen and sample have no comments, so theirs (and any other) go to the package.
+    # Comments_User: each user comment goes to the record that holds its field. The plate fields, which every
+    # plate shares, and a data collaborator without an ORCID iD have no one record: their comments (and any
+    # other) go to the package.
     comment_targets = {
         ("InvestigationInformation", "DataOwner"): agent,
+        ("InvestigationInformation", "InvestigationInformation"): investigation_record,
         ("StudyInformation", "Study"): study_record,
+        ("StudyInformation", "Biosample"): sample,
         ("StudyInformation", "Library"): library,
+        ("AssayInformation", "Assay"): screen,
+        ("AssayInformation", "Biosample"): sample,
         ("AssayInformation", "ImageData"): image_data,
         ("AssayInformation", "Specimen"): image_data,
         ("AssayInformation", "ImageAcquisition"): instrument,
@@ -812,6 +817,7 @@ def main() -> int:
         record = (
             collaborator_by_field.get(index)
             or (protocols_by_title.get(item.key) if item.group in ("Protocols", "AssayComponent") else None)
+            or (project if item.key == "Project ID" else None)
             or comment_targets.get((item.sheet, item.group))
             or package
         )
@@ -862,8 +868,8 @@ def main() -> int:
     ]
     if user_comments:
         notes.append(f"The {user_comments} user comment{'' if user_comments == 1 else 's'} (Comments_User) are "
-                     "comments on the record that holds the field. The project, investigation, screen and sample "
-                     "have no comments, so comments on their fields are package comments.")
+                     "comments on the record that holds the field. Comments on the plate fields, which every plate "
+                     "shares, and on a data collaborator without an ORCID iD are package comments.")
     note_lines = "".join("# - " + "\n#   ".join(textwrap.wrap(note, 104)) + "\n" for note in notes)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

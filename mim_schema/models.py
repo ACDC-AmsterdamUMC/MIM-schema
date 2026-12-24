@@ -906,7 +906,7 @@ class MIMFundingMixin(ConfiguredBaseModel):
     funding: Optional[list[str]] = Field(default=None, description="""Funding awards supporting this project, investigation, or study.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPackage', 'MIMFundingMixin'], 'slot_uri': 'mim:hasFunding'} })
 
 
-class MIMProject(MIMFundingMixin, MIMDescribedMixin, MIMNamedMixin, MIMSeekIDMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
+class MIMProject(MIMFundingMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMSeekIDMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
                                                'value': 'JERM'},
                          'alignment_status': {'tag': 'alignment_status',
@@ -918,6 +918,7 @@ class MIMProject(MIMFundingMixin, MIMDescribedMixin, MIMNamedMixin, MIMSeekIDMix
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
+                    'MIMCommentedMixin',
                     'MIMProvenanceMixin',
                     'MIMSeekIDMixin',
                     'MIMFundingMixin']})
@@ -932,6 +933,7 @@ class MIMProject(MIMFundingMixin, MIMDescribedMixin, MIMNamedMixin, MIMSeekIDMix
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
     seek_id: Optional[str] = Field(default=None, description="""SEEK identifier for the entity (e.g., https://www.ebi.ac.uk/seek/projects/1).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSeekIDMixin'], 'slot_uri': 'jerm:seekID'} })
@@ -1104,7 +1106,7 @@ class MIMExternalReferencesMixin(ConfiguredBaseModel):
          'slot_uri': 'mim:hasExternalReferences'} })
 
 
-class MIMAssay(MIMExternalReferencesMixin, MIMLicenseMixin, MIMContributorsMixin, MIMDescribedMixin, MIMNamedMixin, MIMInternalIdMixin, MIMSeekIDMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
+class MIMAssay(MIMExternalReferencesMixin, MIMLicenseMixin, MIMContributorsMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMInternalIdMixin, MIMSeekIDMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
                                                'value': 'JERM'},
                          'alignment_status': {'tag': 'alignment_status',
@@ -1116,6 +1118,7 @@ class MIMAssay(MIMExternalReferencesMixin, MIMLicenseMixin, MIMContributorsMixin
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
+                    'MIMCommentedMixin',
                     'MIMInternalIdMixin',
                     'MIMProvenanceMixin',
                     'MIMSeekIDMixin',
@@ -1155,6 +1158,7 @@ class MIMAssay(MIMExternalReferencesMixin, MIMLicenseMixin, MIMContributorsMixin
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
     internal_id: Optional[str] = Field(default=None, description="""Internal experimental or ELN identifier of the record, kept as written (for example the MIHCSME Investigation, Study or Assay internal ID).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInternalIdMixin'], 'slot_uri': 'jerm:labInternalID'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
@@ -1936,6 +1940,7 @@ class MIMScreen(MIMSitesPerWellMixin, MIMAssay):
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
     internal_id: Optional[str] = Field(default=None, description="""Internal experimental or ELN identifier of the record, kept as written (for example the MIHCSME Investigation, Study or Assay internal ID).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInternalIdMixin'], 'slot_uri': 'jerm:labInternalID'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
@@ -2257,7 +2262,7 @@ class MIMMaterial(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProve
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
 
 
-class MIMSample(MIMMaterial):
+class MIMSample(MIMMaterial, MIMCommentedMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
                                                'value': 'JERM'},
                          'alignment_status': {'tag': 'alignment_status',
@@ -2265,12 +2270,14 @@ class MIMSample(MIMMaterial):
          'class_uri': 'jerm:Sample',
          'extra_slots': {'allowed': True},
          'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/sample',
-         'instantiates': ['mim:AlignmentMetadata']})
+         'instantiates': ['mim:AlignmentMetadata'],
+         'mixins': ['MIMCommentedMixin']})
 
     derived_from: Optional[list[str]] = Field(default=None, description="""Material from which the sample was derived.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSample'], 'slot_uri': 'jerm:isDerivedFrom'} })
     organism: Optional[str] = Field(default=None, description="""Organism associated with the sample.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSample'], 'slot_uri': 'mim:hasOrganism'} })
     strain: Optional[str] = Field(default=None, description="""Reference to the strain of the organism from which the sample was obtained. Strains are declared under organisms[].strains in the package.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSample'], 'slot_uri': 'mim:hasStrain'} })
     characteristics: Optional[list[MIMSampleCharacteristicValue]] = Field(default=None, description="""Characteristic values recorded for the sample.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSample'], 'slot_uri': 'jerm:hasCharacteristics'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
     material_type: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology term classifying the biological or experimental material.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMMaterial'],
          'recommended': True,
          'slot_uri': 'mim:hasMaterialType'} })
@@ -2403,7 +2410,7 @@ class MIMStudy(MIMExternalReferencesMixin, MIMLicenseMixin, MIMFundingMixin, MIM
          'slot_uri': 'mim:hasPublications'} })
 
 
-class MIMInvestigation(MIMFundingMixin, MIMPublicationsMixin, MIMContributorsMixin, MIMDescribedMixin, MIMNamedMixin, MIMInternalIdMixin, MIMSeekIDMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
+class MIMInvestigation(MIMFundingMixin, MIMPublicationsMixin, MIMContributorsMixin, MIMCommentedMixin, MIMDescribedMixin, MIMNamedMixin, MIMInternalIdMixin, MIMSeekIDMixin, MIMIdentifiedMixin, MIMProvenanceMixin):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'aligned_standards': {'tag': 'aligned_standards',
                                                'value': 'JERM'},
                          'alignment_status': {'tag': 'alignment_status',
@@ -2415,6 +2422,7 @@ class MIMInvestigation(MIMFundingMixin, MIMPublicationsMixin, MIMContributorsMix
          'mixins': ['MIMIdentifiedMixin',
                     'MIMNamedMixin',
                     'MIMDescribedMixin',
+                    'MIMCommentedMixin',
                     'MIMInternalIdMixin',
                     'MIMProvenanceMixin',
                     'MIMSeekIDMixin',
@@ -2429,6 +2437,7 @@ class MIMInvestigation(MIMFundingMixin, MIMPublicationsMixin, MIMContributorsMix
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
+    comments: Optional[list[str]] = Field(default=None, description="""Free-text notes or curator comments associated with the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMCommentedMixin'], 'slot_uri': 'mim:hasComments'} })
     internal_id: Optional[str] = Field(default=None, description="""Internal experimental or ELN identifier of the record, kept as written (for example the MIHCSME Investigation, Study or Assay internal ID).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMInternalIdMixin'], 'slot_uri': 'jerm:labInternalID'} })
     created_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was created.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:createdOn'} })
     modified_on: Optional[datetime ] = Field(default=None, description="""Date and time when the metadata record was last modified.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMProvenanceMixin'], 'slot_uri': 'mim:modifiedOn'} })
