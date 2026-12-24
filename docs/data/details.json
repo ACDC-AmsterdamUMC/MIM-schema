@@ -6414,7 +6414,7 @@
   "MIMQuantityValue.unit": {
     "class": "MIMQuantityValue",
     "attribute": "unit",
-    "description": "Ontology unit term (e.g., from UO). On a quantity value it is the unit of the numeric value; on a sample characteristic definition it is the default unit for numeric values of the characteristic.",
+    "description": "Ontology unit term (e.g., from UO) of the numeric value. Recommended, since a quantity without its unit cannot be compared.",
     "slot_uri": "mim:hasUnit",
     "range": "MIMOntologyTerm",
     "required": false,

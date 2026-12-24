@@ -161,6 +161,16 @@ def taxon_term(value: str) -> dict:
     return {"curie": f"NCBITaxon:{number}", "label": TAXON_LABELS[number]}
 
 
+def given_term(text: str | None, option: str) -> dict | None:
+    """A term given on the command line as 'label [CURIE]', as in the HCS workbook."""
+    if not text:
+        return None
+    match = re.fullmatch(r"\s*(?P<label>.*?)\s*\[(?P<curie>[A-Za-z][A-Za-z0-9_.+-]*:\S+)\]\s*", text)
+    if match is None or not match.group("label"):
+        raise SystemExit(f"{option} takes 'label [CURIE]', for example 'hour [UO:0000032]', not {text!r}")
+    return {"curie": match.group("curie"), "label": match.group("label")}
+
+
 def library_type_term(value: str) -> dict | None:
     if not value:
         return None
@@ -208,7 +218,7 @@ def text_value(value: str) -> dict:
     return {"value_type": "MIMTextValue", "text_value": str(value)}
 
 
-def quantity_value(value: str, unit: dict) -> dict:
+def quantity_value(value: str, unit: dict | None) -> dict:
     return {
         "value_type": "MIMQuantityValue",
         "numeric_value": float(value),
@@ -236,6 +246,19 @@ def main() -> int:
         default=None,
         help="Write only these wells, as comma-separated PLATE:WELL pairs (for example 20190207-p1-KIN1:K09), "
         "in source order. Plate names are read after the Plate/CellLine swap is corrected.",
+    )
+    # Values MIHCSME has no field for. The converter does not guess them: without the option the value is
+    # left out (the HCS workbook marks these fields as recommended).
+    parser.add_argument(
+        "--material-type",
+        metavar="'LABEL [CURIE]'",
+        help="Material type of the cell line, for example 'cell line [CLO:0000031]'.",
+    )
+    parser.add_argument("--plate-format", type=int, metavar="WELLS", help="Number of wells per plate, for example 384.")
+    parser.add_argument(
+        "--duration-unit",
+        metavar="'LABEL [CURIE]'",
+        help="Unit of the AssayConditions TimeTreatment values, for example 'hour [UO:0000032]'.",
     )
     parser.add_argument(
         "--replace-email",
@@ -334,10 +357,10 @@ def main() -> int:
     # MIHCSME has no study-type field. The study type is fixed: high content screen, from the template's
     # _efo_studytypes sheet.
     study_type = term("high content screen", efo_study)
-    cell_line_type = {"curie": "CLO:0000031", "label": "cell line"}
+    cell_line_type = given_term(args.material_type, "--material-type")
     taxon = taxon_term(study.get("Biosample Taxon", ""))
     organism_id = f"{ns}organism/{slug(taxon['curie'])}"
-    duration_unit = {"curie": "UO:0000032", "label": "hour"}
+    duration_unit = given_term(args.duration_unit, "--duration-unit")
     # The workbook states no treatment type and no reagent modality, so neither is written.
 
     # Protocols: one SOP per MIHCSME protocol field, named by the field and identified by the screen and
@@ -640,7 +663,7 @@ def main() -> int:
             "title": plate_name,
             "description": f"{len(wells)} well{'' if len(wells) == 1 else 's'} recorded in the source workbook.",
             "plate_type": study.get("Plate type", ""),
-            "plate_format": 384,
+            "plate_format": args.plate_format,
             "replicate_id": rows[0]["replicate"],
             "manufacturer": study.get("Plate type Manufacturer", ""),
             "catalog_number": study.get("Plate type Catalog number", ""),
@@ -736,6 +759,18 @@ def main() -> int:
         "profile_specific_metadata": [profile_metadata],
     }
 
+    # Values that MIHCSME has no field for, as given on the command line.
+    given_notes = []
+    for option, what, value in (
+        ("--duration-unit", "the unit of TimeTreatment", duration_unit),
+        ("--material-type", "the material type", cell_line_type),
+        ("--plate-format", "the plate format", args.plate_format),
+    ):
+        if isinstance(value, dict):
+            value = f"{value['label']} ({value['curie']})"
+        given_notes.append(f"MIHCSME has no field for {what}: {value}, given with {option}." if value else
+                           f"MIHCSME has no field for {what}, and {option} was not given: it is left out.")
+
     # Notes on what the workbook says and how it is read; the facts are counted from the workbook.
     notes = []
     if swapped_rows:
@@ -757,7 +792,7 @@ def main() -> int:
         "Control wells name their compound with a position label (DMSO_1, Mitomycin_3, Tunicamycin_c5b). Each label "
         "is kept as a treatment title and linked to one reagent per compound.",
         "Wells whose remarks are 'Control' get well_role control (EFO:0001461); the source has no well-role column.",
-        "TimeTreatment has no unit in the source; hours are assumed.",
+        *given_notes,
         "Channel Transmission id is NA in the source: no channel is a transmission channel."
         if not transmission_id else f"Channel {transmission_id} is the transmission channel (Channel Transmission id).",
         "The source states no treatment type, reagent modality or data-owner role, so none is written.",

@@ -115,11 +115,11 @@ python -m mim_schema.workbook check package.yaml                 # would a round
 
 From Python: `read_workbook(path)`, `write_workbook(package, path)`, `check_round_trip(package)` and `write_template(path)` in `mim_schema.workbook`.
 
-One workbook describes one screen, and its *Start here* sheet explains how to fill it in. The sheets Investigation, People, Institutions, Samples, Protocols and Files are the foundation part that every domain shares; Screen, Channels, Library, Plates and Wells hold the HCS part. Each column's description and the `*` on required headers come from the schema. Ontology terms are dropdowns from the Terms sheet, which starts from `mim_schema/data/hcs_terms.yaml` (the four lookup lists of the MIHCSME template and a list of UO units) and also lists every term the data use. A term that is not listed can be written as `label [CURIE]`.
+One workbook describes one screen, and its *Start here* sheet explains how to fill it in. The sheets Investigation, People, Institutions, Samples, Protocols and Files are the foundation part that every domain shares; Screen, Channels, Library, Plates and Wells hold the HCS part. Each column's description, the `*` on required headers and the `(recommended)` on recommended ones come from the schema (`required` and `recommended` slots). The recommended fields are the material type of a sample, the plate format, a data file's format, and the unit of a dose or duration. Ontology terms are dropdowns from the Terms sheet, which starts from `mim_schema/data/hcs_terms.yaml` (the four lookup lists of the MIHCSME template and a list of UO units) and also lists every term the data use. A term that is not listed can be written as `label [CURIE]`.
 
 There are no identifier columns. Rows refer to each other by name: a well names its plate, treatment and cell line, a person names an institution, and the image acquisition names its protocol. The reader builds every identifier from those names under the *Identifier namespace* given on the Investigation sheet, by the rules in the `mim_schema/workbook.py` docstring (for example `<namespace>well/<screen>/<plate>/<well>`). Wells that list the same treatment, reagent, dose and duration share one record in `screen_treatments`. A protocol has a name, for example its MIHCSME field (*Imaging protocol*); its protocol type is optional, and a protocol that names its document on the Files sheet is a standard operating procedure (`MIMSOP`).
 
-`write` and `check` list anything a package holds that the workbook has no place for (for example a second treatment in one well); `read` lists every problem it finds, each with its sheet and cell. CI checks that the test package survives the round trip unchanged, and a test checks that the empty workbook in `templates/` is the one `template` writes.
+`write` and `check` list anything a package holds that the workbook has no place for (for example a second treatment in one well); `read` lists every problem it finds, each with its sheet and cell, and warns about each recommended column left empty (`read_workbook(path, warnings)` collects the warnings). CI checks that the test package survives the round trip unchanged, and a test checks that the empty workbook in `templates/` is the one `template` writes.
 
 ### MIHCSME converter
 
@@ -135,7 +135,7 @@ The converter writes only what the workbook states. A value the workbook does no
 - Rows whose Plate and CellLine values are exchanged are swapped back. A row counts as swapped when its Plate value cannot be a plate, because it repeats a well address, and is the cell line of other rows.
 - A control well (remark Control) names its compound with a position label, for example DMSO_1 or Tunicamycin_c1a. The label stays the treatment's name, and the compound is the reagent.
 - Ontology terms that MIHCSME gives as text (dose unit, library type, taxon) come from tables in the script, each term checked in OLS. An unknown value stops the conversion.
-- MIHCSME gives no unit for the treatment duration; the converter writes hours.
+- MIHCSME has no field for the unit of TimeTreatment, the material type or the plate format. They are given as options (`--duration-unit 'hour [UO:0000032]'`, `--material-type 'cell line [CLO:0000031]'`, `--plate-format 384`); without an option the value is left out, and the HCS workbook shows the field as recommended.
 
 So far it has been run on one workbook, and it handles one cell line per workbook. The MIHCSME workbooks are not in the repository (`examples/bioimaging/hcs/MIHCSME/` is git-ignored), so CI does not run the converter. The test package is regenerated with:
 
@@ -144,7 +144,8 @@ python scripts/convert_mihcsme.py \
   examples/bioimaging/hcs/MIHCSME/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01.xlsx \
   tests/data/20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01_MIM_subset.yaml \
   --wells 20190207-p1-KIN1:K09,20190207-p1-KIN1:C03,20190207-p1-KIN1:J03,20190207-p1-KIN1:I19,20190222-p7-KIN1:E02 \
-  --replace-email data.owner@example.org
+  --replace-email data.owner@example.org \
+  --material-type 'cell line [CLO:0000031]' --plate-format 384 --duration-unit 'hour [UO:0000032]'
 ```
 
 ### Examples and test data
@@ -227,6 +228,7 @@ The schema follows the LinkML guidelines for reusable schemas (v20261012):
   - `foundation/person.yaml`: `MIMPerson` and its `affiliations`.
 
   An institution is a `prov:Organization`, which PROV-O makes a `prov:Agent`. So it is a `MIMAgent` that can be credited as a contributor or member, while a package still declares it in `institutions`, not `agents`.
+- A value that a submission should give but may not know is `recommended: true` rather than `required` (the material type, the plate format, a data file's format, a quantity's unit). Validation still accepts it empty; the HCS workbook marks it and warns.
 - Whenever a multivalued attribute sets `inlined: true`, it also sets `inlined_as_list` explicitly.
 - Every class declares `extra_slots: {allowed: true}` (project decision: the model stays open for user-defined fields).
 - `scripts/check_schema_graph.py` enforces these conventions.

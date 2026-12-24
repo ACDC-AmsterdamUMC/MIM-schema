@@ -43,6 +43,7 @@ classes:
         range: MIMFileFormat
         slot_uri: jerm:hasFormat
         inlined: true
+        recommended: true
 
   MIMFileFormat:
     class_uri: jerm:Format

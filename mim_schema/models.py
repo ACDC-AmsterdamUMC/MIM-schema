@@ -654,7 +654,9 @@ class MIMFormatMixin(ConfiguredBaseModel):
          'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/file_format',
          'mixin': True})
 
-    format: Optional[MIMFileFormat] = Field(default=None, description="""File format of the data file or model.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMFormatMixin'], 'slot_uri': 'jerm:hasFormat'} })
+    format: Optional[MIMFileFormat] = Field(default=None, description="""File format of the data file or model.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMFormatMixin'],
+         'recommended': True,
+         'slot_uri': 'jerm:hasFormat'} })
 
 
 class MIMFileFormat(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
@@ -777,12 +779,19 @@ class MIMQuantityValue(MIMUnitMixin, MIMValue):
          'extra_slots': {'allowed': True},
          'from_schema': 'https://w3id.org/mim/schemas/0.1.0/foundation/quantity_value',
          'mixins': ['MIMUnitMixin'],
-         'slot_usage': {'value_type': {'equals_string': 'MIMQuantityValue',
+         'slot_usage': {'unit': {'description': 'Ontology unit term (e.g., from UO) of '
+                                                'the numeric value. Recommended, since '
+                                                'a quantity without its unit cannot be '
+                                                'compared.',
+                                 'name': 'unit',
+                                 'recommended': True},
+                        'value_type': {'equals_string': 'MIMQuantityValue',
                                        'name': 'value_type'}}})
 
     numeric_value: float = Field(default=..., description="""Numeric magnitude of the quantity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMQuantityValue'], 'slot_uri': 'mim:hasNumericValue'} })
-    unit: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology unit term (e.g., from UO). On a quantity value it is the unit of the numeric value; on a sample characteristic definition it is the default unit for numeric values of the characteristic.""", json_schema_extra = { "linkml_meta": {'close_mappings': ['jerm:units'],
+    unit: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology unit term (e.g., from UO) of the numeric value. Recommended, since a quantity without its unit cannot be compared.""", json_schema_extra = { "linkml_meta": {'close_mappings': ['jerm:units'],
          'domain_of': ['MIMUnitMixin'],
+         'recommended': True,
          'slot_uri': 'mim:hasUnit'} })
     value_type: Literal["MIMQuantityValue"] = Field(default="MIMQuantityValue", description="""Concrete polymorphic value class discriminator.""", json_schema_extra = { "linkml_meta": {'designates_type': True,
          'domain_of': ['MIMValue'],
@@ -1308,6 +1317,7 @@ class MIMDataFile(MIMAsset, MIMFormatMixin):
                                         'value': 'jerm:Data_file_format'}},
          'domain_of': ['MIMFormatMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
+         'recommended': True,
          'slot_uri': 'jerm:hasFormat'} })
     asset_type: Literal["MIMDataFile"] = Field(default="MIMDataFile", description="""Concrete polymorphic research asset class discriminator.""", json_schema_extra = { "linkml_meta": {'designates_type': True,
          'domain_of': ['MIMAsset'],
@@ -1409,6 +1419,7 @@ class MIMModel(MIMAsset, MIMFormatMixin):
                                         'value': 'jerm:Model_format'}},
          'domain_of': ['MIMFormatMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
+         'recommended': True,
          'slot_uri': 'jerm:hasFormat'} })
     asset_type: Literal["MIMModel"] = Field(default="MIMModel", description="""Concrete polymorphic research asset class discriminator.""", json_schema_extra = { "linkml_meta": {'designates_type': True,
          'domain_of': ['MIMAsset'],
@@ -1665,6 +1676,7 @@ class MIMImageData(MIMDataFile):
                                         'value': 'jerm:Data_file_format'}},
          'domain_of': ['MIMFormatMixin'],
          'instantiates': ['mim:JermRangeMetadata'],
+         'recommended': True,
          'slot_uri': 'jerm:hasFormat'} })
     asset_type: Literal["MIMImageData"] = Field(default="MIMImageData", description="""Concrete polymorphic research asset class discriminator.""", json_schema_extra = { "linkml_meta": {'designates_type': True,
          'domain_of': ['MIMAsset'],
@@ -1733,7 +1745,9 @@ class MIMPlate(MIMReplicateMixin, MIMExternalReferencesMixin, MIMManufacturerMix
                     'MIMReplicateMixin']})
 
     plate_type: Optional[str] = Field(default=None, description="""Commercial or structural plate model/type name (e.g., uclear, SensoPlate, 384 imaging plate uclear).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPlate'], 'slot_uri': 'mim:hasPlateType'} })
-    plate_format: Optional[int] = Field(default=None, description="""Standard well count format of the microplate (e.g., 96, 384, 1536).""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPlate'], 'slot_uri': 'mim:hasPlateFormat'} })
+    plate_format: Optional[int] = Field(default=None, description="""Standard well count format of the microplate (e.g., 96, 384, 1536).""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPlate'],
+         'recommended': True,
+         'slot_uri': 'mim:hasPlateFormat'} })
     bottom_material: Optional[MIMOntologyTerm] = Field(default=None, description="""Optical composition of the well bottom (e.g., borosilicate glass, cyclic olefin copolymer, polystyrene).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPlate'], 'slot_uri': 'mim:hasBottomMaterial'} })
     bottom_thickness: Optional[MIMQuantityValue] = Field(default=None, description="""Physical thickness of the well bottom with unit (e.g., 190 um).""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPlate'], 'slot_uri': 'mim:hasBottomThickness'} })
     wells: Optional[list[MIMWell]] = Field(default=None, description="""Individual well annotations belonging to this microplate.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMPlate'], 'slot_uri': 'mim:hasWells'} })
@@ -2233,7 +2247,9 @@ class MIMMaterial(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin, MIMProve
                     'MIMDescribedMixin',
                     'MIMProvenanceMixin']})
 
-    material_type: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology term classifying the biological or experimental material.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMMaterial'], 'slot_uri': 'mim:hasMaterialType'} })
+    material_type: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology term classifying the biological or experimental material.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMMaterial'],
+         'recommended': True,
+         'slot_uri': 'mim:hasMaterialType'} })
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })
@@ -2255,7 +2271,9 @@ class MIMSample(MIMMaterial):
     organism: Optional[str] = Field(default=None, description="""Organism associated with the sample.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSample'], 'slot_uri': 'mim:hasOrganism'} })
     strain: Optional[str] = Field(default=None, description="""Reference to the strain of the organism from which the sample was obtained. Strains are declared under organisms[].strains in the package.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSample'], 'slot_uri': 'mim:hasStrain'} })
     characteristics: Optional[list[MIMSampleCharacteristicValue]] = Field(default=None, description="""Characteristic values recorded for the sample.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMSample'], 'slot_uri': 'jerm:hasCharacteristics'} })
-    material_type: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology term classifying the biological or experimental material.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMMaterial'], 'slot_uri': 'mim:hasMaterialType'} })
+    material_type: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology term classifying the biological or experimental material.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMMaterial'],
+         'recommended': True,
+         'slot_uri': 'mim:hasMaterialType'} })
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })
     description: Optional[str] = Field(default=None, description="""Free-text description of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMDescribedMixin'], 'slot_uri': 'jerm:description'} })

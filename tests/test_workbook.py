@@ -42,11 +42,15 @@ def _written(package: dict) -> openpyxl.Workbook:
     return openpyxl.load_workbook(buffer)
 
 
-def _read(workbook: openpyxl.Workbook) -> dict:
+def _saved(workbook: openpyxl.Workbook) -> io.BytesIO:
     buffer = io.BytesIO()
     workbook.save(buffer)
     buffer.seek(0)
-    return read_workbook(buffer)
+    return buffer
+
+
+def _read(workbook: openpyxl.Workbook) -> dict:
+    return read_workbook(_saved(workbook))
 
 
 def _screen(package: dict) -> dict:
@@ -190,6 +194,31 @@ def test_an_organism_keeps_its_common_name_and_has_only_one(five_wells):
         _read(workbook)
     letter = openpyxl.utils.get_column_letter(name_column)
     assert f"Samples!{letter}4: Homo sapiens already has the common name 'Human'" in error.value.problems
+
+
+def test_recommended_fields_are_marked_and_empty_ones_are_warnings(five_wells):
+    workbook = _written(five_wells)
+
+    def headers(sheet):
+        return [cell.value for cell in workbook[sheet][1]]
+
+    assert "Material type (recommended)" in headers("Samples")
+    assert "Plate format (recommended)" in headers("Plates")
+    assert "Format (recommended)" in headers("Files")
+    assert {"Dose unit (recommended)", "Duration unit (recommended)"} <= set(headers("Wells"))
+    warnings: list[str] = []
+    read_workbook(_saved(workbook), warnings)
+    assert warnings == ["Files!B4: Format is recommended; empty in 3 rows"]  # the three SOP documents
+    material = headers("Samples").index("Material type (recommended)") + 1
+    workbook["Samples"].cell(3, material).value = None
+    duration_unit = headers("Wells").index("Duration unit (recommended)") + 1
+    workbook["Wells"].cell(4, duration_unit).value = None
+    warnings = []
+    package = read_workbook(_saved(workbook), warnings)  # warnings do not stop the reader
+    letter = openpyxl.utils.get_column_letter
+    assert f"Samples!{letter(material)}3: Material type is recommended" in warnings
+    assert f"Wells!{letter(duration_unit)}4: Duration unit is recommended" in warnings
+    assert "material_type" not in package["samples"][0]
 
 
 def test_round_trip_reports_what_the_workbook_cannot_hold(five_wells):

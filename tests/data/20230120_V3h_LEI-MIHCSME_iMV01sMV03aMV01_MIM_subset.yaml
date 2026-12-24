@@ -21,7 +21,9 @@
 #   label is kept as a treatment title and linked to one reagent per compound.
 # - Wells whose remarks are 'Control' get well_role control (EFO:0001461); the source has no well-role
 #   column.
-# - TimeTreatment has no unit in the source; hours are assumed.
+# - MIHCSME has no field for the unit of TimeTreatment: hour (UO:0000032), given with --duration-unit.
+# - MIHCSME has no field for the material type: cell line (CLO:0000031), given with --material-type.
+# - MIHCSME has no field for the plate format: 384, given with --plate-format.
 # - Channel Transmission id is NA in the source: no channel is a transmission channel.
 # - The source states no treatment type, reagent modality or data-owner role, so none is written.
 # - 'Assay data URL' is the OMERO screen (omero_screen_url, image data location). 'Assay External URL' is NA

@@ -3,11 +3,13 @@
 The workbook is meant to be filled in by hand. It has no identifier columns: rows refer to each
 other by name (a well names its plate, treatment and cell line; a person names an institution), and
 the reader builds every identifier from those names under the identifier namespace given on the
-Investigation sheet. Column descriptions and required marks (``*``) come from the schema. Ontology
+Investigation sheet. Column descriptions, required marks (``*``) and recommended marks
+(``(recommended)``) come from the schema. Ontology
 terms are offered as dropdowns from the Terms sheet.
 
     write_workbook(package, path)    a package (a dict shaped like the example YAML) -> workbook
     read_workbook(path)              workbook -> package; raises WorkbookError listing every problem
+                                     (empty recommended fields are warnings, not problems)
     check_round_trip(package)        what writing and reading back would lose or change
     write_template(path)             an empty workbook
 
@@ -131,6 +133,8 @@ class Column:
     terms: str | None = None
     target: str | None = None
     required: bool = False
+    recommended: bool = False
+    recommended_with: str | None = None  # the header of the column whose value makes this one recommended
     note: str = ""
     width: int = 22
 
@@ -143,8 +147,12 @@ class Column:
         return _header_key(self.header)
 
 
+RECOMMENDED_MARK = "(recommended)"
+
+
 def _header_key(header: Any) -> str:
-    return re.sub(r"\s+", " ", str(header or "").replace("*", "")).strip().lower()
+    text = str(header or "").replace("*", "").replace(RECOMMENDED_MARK, "")
+    return re.sub(r"\s+", " ", text).strip().lower()
 
 
 def _col(header, kind="text", slot=None, cls=None, **extra) -> Column:
@@ -354,7 +362,7 @@ PROTOCOLS = [
 FILES = [
     _col("Name", slot="title", cls="MIMDataFile", required=True, width=30,
          note="Other sheets refer to the file by this name."),
-    _col("Format", note="Name of the file format, for example xlsx."),
+    _col("Format", slot="format", cls="MIMDataFile", note="Name of the file format, for example xlsx."),
     _col("Location", slot="location", cls="MIMDataFile", width=40),
     _col("Description", slot="description", cls="MIMDataFile", width=40),
     _col("Comments", "lines", "comments", "MIMDataFile", width=40, note="One per line."),
@@ -402,9 +410,11 @@ WELLS = [
     _col("Reagent", "ref", "reagent", "MIMScreenTreatment", target="reagent", width=24,
          note="Name from the Library sheet. Defaults to the treatment name."),
     _col("Dose", "float", "dose", "MIMScreenTreatment", width=10),
-    _col("Dose unit", "term", terms="units", width=14, note="Unit of the dose."),
+    _col("Dose unit", "term", terms="units", width=14, recommended=True, recommended_with="Dose",
+         note="Unit of the dose; recommended when a dose is given."),
     _col("Duration", "float", "duration", "MIMScreenTreatment", width=10),
-    _col("Duration unit", "term", terms="units", width=14, note="Unit of the duration."),
+    _col("Duration unit", "term", terms="units", width=14, recommended=True, recommended_with="Duration",
+         note="Unit of the duration; recommended when a duration is given."),
     _col("Cell line", "ref", "sample_reference", "MIMWell", target="sample", width=20,
          note="Name from the Samples sheet."),
     _col("Replicate", slot="replicate_id", cls="MIMWell", width=12),
@@ -528,9 +538,10 @@ def _schema_view():
 
 
 @lru_cache(maxsize=None)
-def _slot_info(cls: str, slot: str) -> tuple[str, bool]:
+def _slot_info(cls: str, slot: str) -> tuple[str, bool, bool]:
+    """The slot's description, and whether it is required and whether recommended, in that class."""
     induced = _schema_view().induced_slot(slot, cls)
-    return (induced.description or "").strip(), bool(induced.required)
+    return (induced.description or "").strip(), bool(induced.required), bool(induced.recommended)
 
 
 def _description(column: Column) -> str:
@@ -544,8 +555,18 @@ def _is_required(column: Column) -> bool:
     return bool(column.cls and column.slot and _slot_info(column.cls, column.slot)[1])
 
 
+def _is_recommended(column: Column) -> bool:
+    if _is_required(column):
+        return False
+    if column.recommended:
+        return True
+    return bool(column.cls and column.slot and _slot_info(column.cls, column.slot)[2])
+
+
 def _header(column: Column) -> str:
-    return f"{column.header} *" if _is_required(column) else column.header
+    if _is_required(column):
+        return f"{column.header} *"
+    return f"{column.header} {RECOMMENDED_MARK}" if _is_recommended(column) else column.header
 
 
 def _quantity(value: Any) -> tuple[Any, Any]:
@@ -940,7 +961,8 @@ def _write_start_here(worksheet) -> None:
         (f"MIM schema {SCHEMA_VERSION}, bioimaging/HCS profile. One workbook describes one screen.", None),
         ("", None),
         ("How to fill it in", Font(bold=True)),
-        ("• Work through the sheets from left to right. A header that ends in * must be filled in.", None),
+        ("• Work through the sheets from left to right. A header that ends in * must be filled in; one that ends "
+         f"in {RECOMMENDED_MARK} should be, and the reader warns when it is empty.", None),
         ("• Tables: row 1 holds the headers and row 2 describes each column (keep it). Enter data from row 3.", None),
         ("• Investigation and Screen: one field per row. For a further value of a field, add a row with the same "
          "section and field.", None),
@@ -1114,6 +1136,9 @@ class _KeyValueSheet:
         if column.required and not entries:
             where = self.cells.get((section.lower(), column.key), self.title)
             self.reader.problem(where, f"{column.header} ({section}) is required")
+        elif not entries and _is_recommended(column):
+            where = self.cells.get((section.lower(), column.key), self.title)
+            self.reader.warn(where, f"{column.header} ({section}) is recommended")
         if not column.multivalued:
             if len(entries) > 1:
                 self.reader.problem(entries[1][0], f"{section} {column.header} takes one value")
@@ -1135,6 +1160,7 @@ class _Reader:
     def __init__(self, workbook) -> None:
         self.workbook = workbook
         self.problems: list[str] = []
+        self.warnings: list[str] = []
         self.namespace = DEFAULT_NAMESPACE
         self.used: set[str] = set()
         self.names: dict[str, dict[str, str]] = {target: {} for target in REF_SHEETS}
@@ -1143,6 +1169,9 @@ class _Reader:
 
     def problem(self, where: str, message: str) -> None:
         self.problems.append(f"{where}: {message}")
+
+    def warn(self, where: str, message: str) -> None:
+        self.warnings.append(f"{where}: {message}")
 
     def mint(self, path: str) -> str:
         candidate = self.namespace + path
@@ -1281,7 +1310,22 @@ class _Reader:
                 elif key and _text(value) != "":
                     cells[key] = (where, value)
             out.append(_Row(number, cells, extra))
+        self.warn_recommended(title, columns, headers, out)
         return out
+
+    def warn_recommended(self, title: str, columns: list[Column], headers: list[str], rows: list[_Row]) -> None:
+        """One warning per recommended column that is empty in some rows: its first such cell and the count."""
+        positions = {_header_key(header): index for index, header in enumerate(headers) if header}
+        for column in columns:
+            if not _is_recommended(column) or column.key not in positions:
+                continue
+            condition = _header_key(column.recommended_with) if column.recommended_with else None
+            empty = [row.number for row in rows
+                     if column.key not in row.cells and (condition is None or condition in row.cells)]
+            if empty:
+                letter = get_column_letter(positions[column.key] + 1)
+                more = f"; empty in {len(empty):,} rows" if len(empty) > 1 else ""
+                self.warn(f"{title}!{letter}{empty[0]}", f"{column.header} is recommended{more}")
 
     def value(self, row: _Row, column: Column) -> Any:
         entry = row.cells.get(column.key)
@@ -1757,10 +1801,12 @@ def _quantity_value(number: float | None, unit: dict | None) -> dict | None:
     return _record(value_type="MIMQuantityValue", numeric_value=number, unit=unit)
 
 
-def read_workbook(source: str | Path | io.IOBase) -> dict:
+def read_workbook(source: str | Path | io.IOBase, warnings: list[str] | None = None) -> dict:
     """Read an HCS workbook into a package (a dict shaped like the example YAML).
 
     Raises :class:`WorkbookError` listing every problem found, so that all of them can be fixed at once.
+    Recommended fields that are empty are not problems: give a list as ``warnings`` to receive them,
+    as 'Sheet!cell: message'.
     """
     workbook = openpyxl.load_workbook(source, read_only=True, data_only=True)
     try:
@@ -1768,6 +1814,8 @@ def read_workbook(source: str | Path | io.IOBase) -> dict:
         package = reader.read()
     finally:
         workbook.close()
+    if warnings is not None:
+        warnings.extend(reader.warnings)
     if reader.problems:
         raise WorkbookError(reader.problems)
     return package
@@ -1870,11 +1918,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Wrote {args.workbook}")
         return 0
     if args.command == "read":
+        warnings: list[str] = []
         try:
-            package = read_workbook(args.workbook)
+            package = read_workbook(args.workbook, warnings)
         except WorkbookError as error:
             print(error, file=sys.stderr)
             return 1
+        finally:
+            for line in warnings:
+                print(f"warning: {line}", file=sys.stderr)
         args.package.write_text(dump_package(package, args.workbook.name), encoding="utf-8")
         print(f"Wrote {args.package}")
         return 0

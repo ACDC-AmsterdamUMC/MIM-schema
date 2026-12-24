@@ -36,6 +36,10 @@ classes:
     slot_usage:
       value_type:
         equals_string: MIMQuantityValue
+      unit:
+        description: Ontology unit term (e.g., from UO) of the numeric value. Recommended, since a quantity without
+          its unit cannot be compared.
+        recommended: true
     mixins:
       - MIMUnitMixin
     extra_slots:

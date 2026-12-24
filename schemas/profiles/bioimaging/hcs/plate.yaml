@@ -63,6 +63,7 @@ classes:
         range: integer
         slot_uri: mim:hasPlateFormat
         minimum_value: 1
+        recommended: true
       bottom_material:
         description: Optical composition of the well bottom (e.g., borosilicate glass, cyclic olefin copolymer,
           polystyrene).

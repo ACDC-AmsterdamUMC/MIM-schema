@@ -51,3 +51,4 @@ classes:
         range: MIMOntologyTerm
         slot_uri: mim:hasMaterialType
         inlined: true
+        recommended: true
