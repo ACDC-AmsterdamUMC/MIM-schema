@@ -2,7 +2,7 @@
   "summary": {
     "classes_count": 83,
     "enums_count": 1,
-    "total_fields": 690
+    "total_fields": 691
   },
   "classes": [
     {
@@ -3600,6 +3600,16 @@
         "MIMDescribedMixin"
       ],
       "fields": [
+        {
+          "path": "MIMOrganism.common_name",
+          "name": "common_name",
+          "range": "string",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMOrganism",
+          "is_enum": false
+        },
         {
           "path": "MIMOrganism.description",
           "name": "description",

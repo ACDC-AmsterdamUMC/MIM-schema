@@ -4241,6 +4241,20 @@
     "is_enum": false,
     "enum_values": []
   },
+  "MIMOrganism.common_name": {
+    "class": "MIMOrganism",
+    "attribute": "common_name",
+    "description": "Common (vernacular) name of the organism, for example Human. The title holds the taxon's scientific name.",
+    "slot_uri": "mim:hasCommonName",
+    "range": "string",
+    "required": false,
+    "multivalued": false,
+    "inlined": false,
+    "pattern": null,
+    "declared_in": "MIMOrganism",
+    "is_enum": false,
+    "enum_values": []
+  },
   "MIMOrganism.description": {
     "class": "MIMOrganism",
     "attribute": "description",

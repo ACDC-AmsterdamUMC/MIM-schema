@@ -337,6 +337,8 @@ SAMPLES = [
     _col("Material type", "term", "material_type", "MIMSample", terms="material_types"),
     _col("Organism", "term", "organism", "MIMSample", terms="taxa",
          note="Taxon of the organism; the organism record is built from it."),
+    _col("Organism common name", slot="common_name", cls="MIMOrganism",
+         note="Samples of one organism give it the same common name."),
 ]
 PROTOCOLS = [
     _col("Name", slot="title", cls="MIMProtocol", required=True, width=30,
@@ -774,7 +776,8 @@ class _Writer:
                 assigned = characteristic.get("assigned_value") or {}
                 values[characteristic.get("definition")] = assigned.get("text_value")
             organism = organisms.get(sample.get("organism")) or {}
-            cells = self.row(SAMPLES, sample, organism=organism.get("taxon"))
+            cells = self.row(SAMPLES, sample, organism=organism.get("taxon"),
+                             organism_common_name=organism.get("common_name"))
             for definition, column in zip(definitions, characteristic_columns):
                 cells.append(self.values(column, values.get(definition.get("id"))))
             samples.rows.append(cells)
@@ -1386,13 +1389,20 @@ class _Reader:
                             "assigned_value": {"value_type": "MIMTextValue", "text_value": _text(value)},
                         }
                     )
-            taxon = v("Organism")
+            taxon, common_name = v("Organism"), v("Organism common name")
             organism_id = None
             if taxon:
                 if taxon["curie"] not in organism_ids:
                     organism_ids[taxon["curie"]] = self.mint(f"organism/{slug(taxon['curie'])}")
-                    organisms.append({"id": organism_ids[taxon["curie"]], "title": taxon["label"], "taxon": taxon})
+                    organisms.append(_record(id=organism_ids[taxon["curie"]], title=taxon["label"],
+                                             common_name=common_name, taxon=taxon))
                 organism_id = organism_ids[taxon["curie"]]
+                organism = next(o for o in organisms if o["id"] == organism_id)
+                if common_name and organism.setdefault("common_name", common_name) != common_name:
+                    self.problem(row.cells["organism common name"][0],
+                                 f"{taxon['label']} already has the common name '{organism['common_name']}'")
+            elif common_name:
+                self.problem(row.cells["organism common name"][0], "an organism common name needs an Organism")
             samples.append(
                 _record(id=identifier, title=name, description=v("Description"), material_type=v("Material type"),
                         organism=organism_id, characteristics=characteristics)

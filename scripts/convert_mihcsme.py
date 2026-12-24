@@ -394,8 +394,10 @@ def main() -> int:
     # Organism / sample
     organism = {
         "id": organism_id,
-        # The HCS workbook builds the organism record from its taxon, so the title is the taxon's label.
+        # The HCS workbook builds the organism record from its taxon, so the title is the taxon's label;
+        # the workbook's organism name is the common name.
         "title": taxon["label"],
+        "common_name": study.get("Biosample Organism"),
         "taxon": taxon,
     }
     # Characteristic definitions are declared once in the package registry

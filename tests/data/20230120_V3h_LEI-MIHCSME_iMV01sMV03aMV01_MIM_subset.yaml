@@ -281,6 +281,7 @@ sample_characteristic_definitions:
 organisms:
 - id: https://example.org/organism/ncbitaxon-9606
   title: Homo sapiens
+  common_name: Human
   taxon:
     curie: NCBITaxon:9606
     label: Homo sapiens

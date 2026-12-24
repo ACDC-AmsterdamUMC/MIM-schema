@@ -9,7 +9,7 @@ Compared against `JERM.owl` from the `master` branch of FAIRdom/JERMOntology, do
 | | Uses the JERM term as its URI | Mapped to a JERM term | No JERM counterpart | Total |
 |---|---:|---:|---:|---:|
 | MIM classes (mixins not counted) | 20 | 4 | 36 | 60 |
-| MIM attribute names | 18 | 17 | 180 | 215 |
+| MIM attribute names | 18 | 17 | 181 | 216 |
 
 Before this alignment, 16 classes and 7 attribute names used JERM URIs, and `seek_id` had an exact mapping to `jerm:seekID`. Five more JERM links were written only as free-text annotations: `jerm_source_property` on three `MIMAssay` attributes, and two mappings on `MIMFactor`. They are now builtin mappings.
 

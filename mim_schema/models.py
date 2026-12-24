@@ -969,6 +969,9 @@ class MIMOrganism(MIMDescribedMixin, MIMNamedMixin, MIMIdentifiedMixin):
     taxon: Optional[MIMOntologyTerm] = Field(default=None, description="""Ontology-backed taxonomic concept for the organism.""", json_schema_extra = { "linkml_meta": {'close_mappings': ['jerm:NCBI_ID'],
          'domain_of': ['MIMOrganism'],
          'slot_uri': 'mim:hasTaxon'} })
+    common_name: Optional[str] = Field(default=None, description="""Common (vernacular) name of the organism, for example Human. The title holds the taxon's scientific name.""", json_schema_extra = { "linkml_meta": {'close_mappings': ['dwc:vernacularName'],
+         'domain_of': ['MIMOrganism'],
+         'slot_uri': 'mim:hasCommonName'} })
     strains: Optional[list[MIMStrain]] = Field(default=None, description="""Strains of the organism.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMOrganism'], 'slot_uri': 'mim:hasStrains'} })
     id: str = Field(default=..., description="""Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMIdentifiedMixin'], 'slot_uri': 'mim:hasId'} })
     title: Optional[str] = Field(default=None, description="""Human-readable title or name of the entity.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MIMNamedMixin'], 'slot_uri': 'jerm:title'} })

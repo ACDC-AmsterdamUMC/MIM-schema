@@ -174,6 +174,24 @@ def test_reader_reports_every_problem_with_its_cell(five_wells):
     assert any(p.startswith("Channels!A3: Index must be a whole number") for p in problems)
 
 
+def test_an_organism_keeps_its_common_name_and_has_only_one(five_wells):
+    workbook = _written(five_wells)
+    samples = workbook["Samples"]
+    headers = [cell.value for cell in samples[1]]
+    name_column = headers.index("Organism common name") + 1
+    assert samples.cell(3, name_column).value == "Human"
+    assert _read(workbook)["organisms"][0]["common_name"] == "Human"
+    # A second sample of the same organism that gives it another common name.
+    for column in range(1, len(headers) + 1):
+        samples.cell(4, column).value = samples.cell(3, column).value
+    samples.cell(4, 1).value = "HepG2 clone 2"
+    samples.cell(4, name_column).value = "man"
+    with pytest.raises(WorkbookError) as error:
+        _read(workbook)
+    letter = openpyxl.utils.get_column_letter(name_column)
+    assert f"Samples!{letter}4: Homo sapiens already has the common name 'Human'" in error.value.problems
+
+
 def test_round_trip_reports_what_the_workbook_cannot_hold(five_wells):
     package = copy.deepcopy(five_wells)
     _screen(package)["screen_stage"] = {"curie": "EFO:0000001", "label": "primary screen"}

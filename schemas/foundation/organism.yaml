@@ -10,6 +10,7 @@ prefixes:
   mim: https://w3id.org/mim/v0/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
+  dwc: http://rs.tdwg.org/dwc/terms/
 
 imports:
   - linkml:types
@@ -52,6 +53,13 @@ classes:
         inlined: true
         close_mappings:
           - jerm:NCBI_ID
+      common_name:
+        description: Common (vernacular) name of the organism, for example Human. The title holds the taxon's
+          scientific name.
+        range: string
+        slot_uri: mim:hasCommonName
+        close_mappings:
+          - dwc:vernacularName
       strains:
         description: Strains of the organism.
         range: MIMStrain
