@@ -10,6 +10,8 @@ import pytest
 import yaml
 from helpers import ROOT
 
+from mim_schema.workbook import check_round_trip
+
 spec = importlib.util.spec_from_file_location("convert_mihcsme", ROOT / "scripts" / "convert_mihcsme.py")
 converter = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(converter)
@@ -25,7 +27,8 @@ CONDITIONS = [
 
 
 def _fields(**values) -> dict[str, list[tuple]]:
-    """The key/value sheets: (group, key, value[, comment]) rows; a keyword replaces the value of its key."""
+    """The key/value sheets: (group, key, value[, comment]) rows; a keyword replaces the value of its key, and a
+    (value, comment) pair also gives its user comment."""
     sheets = {
         "InvestigationInformation": [
             ("DataOwner", "First Name", "Ada"),
@@ -61,7 +64,7 @@ def _fields(**values) -> dict[str, list[tuple]]:
     for rows in sheets.values():
         for index, (group, key, *_rest) in enumerate(rows):
             if key in values:
-                rows[index] = (group, key, values[key])
+                rows[index] = (group, key, *(values[key] if isinstance(values[key], tuple) else (values[key],)))
     return sheets
 
 
@@ -125,6 +128,40 @@ def test_a_workbook_is_read_by_its_column_names_and_converts_to_a_valid_package(
     assert "warning: AssayConditions columns not read: Gene Symbol" in capsys.readouterr().err
     assert "# - Not read: the AssayConditions columns Gene Symbol." in text
     assert "# - The TimeTreatment header gives its unit: hour (UO:0000032)." in text
+    assert check_round_trip(package) == []
+
+
+def test_each_cell_line_is_a_sample_with_the_biosample_fields(tmp_path, validate, checker):
+    conditions = [row.copy() for row in CONDITIONS]
+    conditions[1][5] = "HEK293"
+    package, text = _convert(tmp_path, conditions=conditions,
+                             **{"Biosample description": ("Two cell lines", "as described")})
+    assert validate(package, "MIMHCSPackage") == []
+    assert checker.check(package, "MIMHCSPackage", strict=True) == []
+    samples = {sample["title"]: sample for sample in package["samples"]}
+    assert list(samples) == ["HeLa", "HEK293"]
+    for sample in samples.values():
+        assert sample["description"] == "Two cell lines" and sample["organism"] == package["organisms"][0]["id"]
+    screen = package["project"]["investigations"][0]["studies"][0]["assays"][0]
+    assert screen["samples"] == screen["processes"][0]["input_materials"] == [s["id"] for s in samples.values()]
+    wells = _wells(package)
+    assert [wells[address].get("sample_reference") for address in ("A01", "A02", "A03")] == [
+        samples["HeLa"]["id"], samples["HEK293"]["id"], None]
+    # The comment on a Biosample field belongs to every sample, so it is a package comment.
+    assert "MIHCSME comment on Biosample description: as described" in package["comments"]
+    assert "comments" not in samples["HeLa"]
+    assert "# - AssayConditions names 2 cell lines (HeLa, HEK293), each a sample." in text
+    assert check_round_trip(package) == []
+
+
+def test_cell_lines_that_give_one_identifier_are_a_problem(tmp_path):
+    conditions = [row.copy() for row in CONDITIONS]
+    conditions[1][5] = "hela"
+    source = _workbook(tmp_path / "screen.xlsx", conditions=conditions)
+    with pytest.raises(SystemExit) as stop:
+        converter.main([str(source), str(tmp_path / "screen.yaml")])
+    assert ("AssayConditions!F3, AssayConditions!F4: the CellLine values 'HeLa' and 'hela' give one sample "
+            "identifier, https://example.org/sample/hela") in str(stop.value)
 
 
 def test_every_problem_is_listed_once_before_anything_is_written(tmp_path):

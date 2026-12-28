@@ -21,6 +21,7 @@ The test package in tests/data comes from 20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime
 import re
 import shutil
@@ -426,9 +427,6 @@ def main(argv: list[str] | None = None) -> int:
         problems.append(f"AssayConditions lists {len(repeated_wells):,} well{'' if len(repeated_wells) == 1 else 's'} "
                         f"more than once: {shown}{', …' if len(repeated_wells) > 5 else ''}")
     source_plates = list(dict.fromkeys(row["plate"] for row in condition_rows))
-    cell_line_names = list(dict.fromkeys(row["cell_line"] for row in condition_rows if row["cell_line"]))
-    if len(cell_line_names) != 1:
-        raise SystemExit(f"The converter handles one cell line; AssayConditions names {len(cell_line_names)}")
     if not assay.get("Assay internal ID"):
         problems.append("AssayInformation has no Assay internal ID; the screen's identifiers are built from it")
     if not investigation.get("Project ID"):
@@ -471,6 +469,12 @@ def main(argv: list[str] | None = None) -> int:
         condition_rows = [row for row in condition_rows if f"{row['plate']}:{row['well']}" in wanted]
         selected_wells = [f"{row['plate']}:{row['well']}" for row in condition_rows]
     is_subset = len(condition_rows) < source_well_count
+    # Each CellLine of the wells written is a sample.
+    first_row_of_cell_line: dict[str, dict] = {}
+    for row in condition_rows:
+        if row["cell_line"]:
+            first_row_of_cell_line.setdefault(row["cell_line"], row)
+    cell_line_names = list(first_row_of_cell_line)
 
     # Identifiers. Each one is built from a name in the workbook (see mim_schema/workbook.py),
     # so a workbook written from this package can be read back to the same identifiers.
@@ -490,8 +494,16 @@ def main(argv: list[str] | None = None) -> int:
     institution_id = f"{ns}institution/{slug(investigation.get('Institute', ''))}"
     library_id = f"{ns}library/{assay_slug}"
     library_file_id = f"{ns}datafile/{slug(study.get('Library File Name', ''))}"
-    instrument_id = f"{ns}instrument/{slug(assay.get('Microscope id', ''))}"
-    sample_id = f"{ns}sample/{slug(cell_line_names[0])}"
+    instrument_id = f"{ns}instrument/{slug(assay.get('Microscope id') or 'microscope')}"
+    sample_ids = {name: f"{ns}sample/{slug(name)}" for name in cell_line_names}
+    names_by_sample: dict[str, list[str]] = {}
+    for name in cell_line_names:
+        names_by_sample.setdefault(sample_ids[name], []).append(name)
+    for identifier, names in names_by_sample.items():
+        if len(names) > 1:
+            problems.append(f"{', '.join(cell_of(first_row_of_cell_line[name], 'cell_line') for name in names)}: "
+                            f"the CellLine values {' and '.join(map(repr, names))} give one sample identifier, "
+                            f"{identifier}")
 
     # Common ontology terms
     technology_type = terms.find("imaging_methods", assay.get("Assay Technology Type", ""),
@@ -610,14 +622,18 @@ def main(argv: list[str] | None = None) -> int:
                     "assigned_value": text_value(value),
                 }
             )
-    sample = {
-        "id": sample_id,
-        "title": cell_line_names[0],
-        "description": study.get("Biosample description", ""),
-        "material_type": cell_line_type,
-        "organism": organism_id,
-        "characteristics": characteristics,
-    }
+    # MIHCSME gives the Biosample fields once for the whole workbook, so every sample gets them.
+    samples = [
+        {
+            "id": sample_ids[name],
+            "title": name,
+            "description": study.get("Biosample description", ""),
+            "material_type": cell_line_type,
+            "organism": organism_id,
+            "characteristics": copy.deepcopy(characteristics),
+        }
+        for name in cell_line_names
+    ]
 
     # Library and library data file
     library_file = {
@@ -662,7 +678,7 @@ def main(argv: list[str] | None = None) -> int:
         "protocol": protocol_ids.get("imaging"),
         "imaging_method": technology_type,
         "instrument": instrument_id,
-        "input_materials": [sample_id],
+        "input_materials": list(sample_ids.values()) or None,
         "output_data": [imagedata_id],
     }
     if acquisition["protocol"] is None:
@@ -823,7 +839,7 @@ def main(argv: list[str] | None = None) -> int:
                 "row_coordinate": row_coordinate,
                 "column_coordinate": column_coordinate,
                 "replicate_id": row["replicate"],
-                "sample_reference": sample_id if row["cell_line"] else None,
+                "sample_reference": sample_ids.get(row["cell_line"]),
                 "image_acquisition": acquisition_id,
                 "treatments": [treatment_ids[treatment_key]] if row["treatment"] else None,
             }
@@ -878,7 +894,7 @@ def main(argv: list[str] | None = None) -> int:
         **({"comments": ["Assay External URL is NA in the source workbook: the screen has no external reference."]}
            if external_url.upper() == "NA" else {}),
         "library": library_id,
-        "samples": [sample_id],
+        "samples": list(sample_ids.values()) or None,
         "processes": [acquisition],
         "plates": plates,
     }
@@ -919,6 +935,11 @@ def main(argv: list[str] | None = None) -> int:
         "conforms_to": hcs_uri,
     }
 
+    template_parts = [part for part in (
+        template_info.get("TemplateVersion", ""),
+        f"generated: {template_info['DateTemplateGenerated']}" if template_info.get("DateTemplateGenerated") else "",
+        f"created by: {template_info['CreatedBy']}" if template_info.get("CreatedBy") else "",
+    ) if part]
     package = {
         "id": f"{ns}package/{package_key}",
         "title": "MIM HCS metadata package",
@@ -926,9 +947,7 @@ def main(argv: list[str] | None = None) -> int:
         "version": "0.1.0",
         "comments": [
             f"Source workbook: {source_name}",
-            f"Source template: {template_info.get('TemplateVersion', '')}; "
-            f"generated: {template_info.get('DateTemplateGenerated', '')}; "
-            f"created by: {template_info.get('CreatedBy', '')}",
+            *([f"Source template: {'; '.join(template_parts)}"] if template_parts else []),
             *([f"Source template note: {template_info['TemplateVersion note']}"]
               if template_info.get("TemplateVersion note") else []),
             f"Source workbook declares {study.get('Number of cell lines used', '')} cell line(s) used"
@@ -938,7 +957,7 @@ def main(argv: list[str] | None = None) -> int:
         "agents": [agent, *collaborators],
         "institutions": [institution],
         "protocols": protocols,
-        "samples": [sample],
+        "samples": samples,
         "sample_characteristic_definitions": characteristic_definitions,
         "organisms": [organism],
         "data_files": [library_file, *sop_files.values()],
@@ -951,8 +970,9 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     # Comments_User: each user comment goes to the record that holds its field. The plate fields, which every
-    # plate shares, and a data collaborator without an ORCID iD have no one record: their comments (and any
-    # other) go to the package.
+    # plate shares, the Biosample fields when there are several samples, and a data collaborator without an
+    # ORCID iD have no one record: their comments (and any other) go to the package.
+    sample = samples[0] if len(samples) == 1 else None
     comment_targets = {
         ("InvestigationInformation", "DataOwner"): agent,
         ("InvestigationInformation", "InvestigationInformation"): investigation_record,
@@ -1045,6 +1065,10 @@ def main(argv: list[str] | None = None) -> int:
         notes.append(f"{len(untreated):,} well{'' if len(untreated) == 1 else 's'} have no Treatment, so no treatment "
                      "record" + (f"; the dose or duration given for {kept:,} of them is kept in the well's comment."
                                  if kept else "."))
+    if len(samples) > 1:
+        named = ", ".join(cell_line_names[:5]) + (", …" if len(cell_line_names) > 5 else "")
+        notes.append(f"AssayConditions names {len(samples)} cell lines ({named}), each a sample. The workbook gives "
+                     "its Biosample fields once for all of them, so each sample gets them.")
     without_cell_line = sum(1 for row in condition_rows if not row["cell_line"])
     if without_cell_line:
         notes.append(f"{without_cell_line:,} well{'' if without_cell_line == 1 else 's'} have no CellLine, so no sample.")
@@ -1054,9 +1078,11 @@ def main(argv: list[str] | None = None) -> int:
     for key in dict.fromkeys(na_numbers):
         notes.append(f"{key} is NA in the source; it is left out.")
     if user_comments:
+        shared = ("the plate fields, which every plate shares," if len(samples) < 2 else
+                  "the plate and Biosample fields, which every plate and every sample share,")
         notes.append(f"The {user_comments} user comment{'' if user_comments == 1 else 's'} (Comments_User) are "
-                     "comments on the record that holds the field. Comments on the plate fields, which every plate "
-                     "shares, and on a data collaborator without an ORCID iD are package comments.")
+                     f"comments on the record that holds the field. Comments on {shared} and on a data collaborator "
+                     "without an ORCID iD are package comments.")
     # Fields and AssayConditions columns that the converter does not read: reported, so that nothing is lost unseen.
     unread_fields = [f"{key} ({values.cell(key)})" for values in (investigation, study, assay) for key in values.unread()]
     for item in unread_fields:
