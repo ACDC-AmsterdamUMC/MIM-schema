@@ -4,6 +4,7 @@ lists, every problem listed before anything is written, and AssayConditions read
 from __future__ import annotations
 
 import importlib.util
+import sys
 
 import openpyxl
 import pytest
@@ -14,6 +15,8 @@ from mim_schema.workbook import check_round_trip
 
 spec = importlib.util.spec_from_file_location("convert_mihcsme", ROOT / "scripts" / "convert_mihcsme.py")
 converter = importlib.util.module_from_spec(spec)
+# Registered before it runs, as importlib documents: on Python 3.12 @dataclass looks the module up in sys.modules.
+sys.modules[spec.name] = converter
 spec.loader.exec_module(converter)
 
 EFO, FBBI = "http://www.ebi.ac.uk/efo/EFO_", "http://purl.obolibrary.org/obo/FBbi_"
