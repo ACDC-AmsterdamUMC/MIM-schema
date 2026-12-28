@@ -14,6 +14,8 @@ from helpers import ROOT, TEST_PACKAGE
 from mim_schema.workbook import (
     HIDDEN_SHEETS,
     SHEET_ORDER,
+    TERM_FILES,
+    TERM_LISTS,
     WorkbookError,
     check_round_trip,
     main,
@@ -186,6 +188,22 @@ def test_terms_are_read_as_listed_label_label_with_curie_or_listed_curie(five_we
         {"curie": "UO:0000065", "label": "nanomolar"},
     ]
     assert treatments[0]["duration"]["unit"] == {"curie": "UO:0000031", "label": "minute"}
+
+
+def test_the_term_files_join_into_lists_without_repeated_labels_or_curies():
+    joined: dict[str, list[dict]] = {}
+    for name in TERM_FILES:
+        lists = _load(ROOT / "mim_schema" / "data" / name)["lists"]
+        assert set(lists) <= set(TERM_LISTS), name
+        for key, block in lists.items():
+            joined.setdefault(key, []).extend(block["terms"])
+    for key, terms in joined.items():
+        labels, curies = [term["label"] for term in terms], [term["curie"] for term in terms]
+        assert len(set(labels)) == len(labels) and len(set(curies)) == len(curies), key
+    # The foundation lists come first, then those of the bioimaging and HCS profiles.
+    protocol_types = [term["label"] for term in joined["protocol_types"]]
+    assert protocol_types.index("growth protocol") < protocol_types.index("imaging protocol")
+    assert protocol_types.index("imaging protocol") < protocol_types.index("HCS library protocol")
 
 
 def test_reader_reports_every_problem_with_its_cell(five_wells):

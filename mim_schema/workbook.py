@@ -108,6 +108,10 @@ TERM_LISTS = {
     "protocol_types": "Protocol types",
     "well_roles": "Well roles",
 }
+# The files of the term lists, in mim_schema/data: the foundation lists that every domain can use, then the
+# lists of the bioimaging profile and of the HCS profile. A list that more than one file has is joined in
+# this order.
+TERM_FILES = ("foundation_terms.yaml", "bioimaging_terms.yaml", "hcs_terms.yaml")
 
 SEPARATOR = "; "
 SPARE_ROWS = 1000  # rows below the data that keep the dropdowns, so that rows can be added
@@ -584,14 +588,16 @@ def _quantity(value: Any) -> tuple[Any, Any]:
 
 
 def _load_curated_lists() -> dict[str, list[tuple[str, str]]]:
-    resource = files("mim_schema") / "data" / "hcs_terms.yaml"
-    path = Path(str(resource))
-    if not path.exists():
-        path = Path(__file__).resolve().parent / "data" / "hcs_terms.yaml"
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    lists = {}
-    for key, block in (data.get("lists") or {}).items():
-        lists[key] = [(str(term["label"]), str(term["curie"])) for term in block.get("terms") or []]
+    lists: dict[str, list[tuple[str, str]]] = {}
+    for name in TERM_FILES:
+        path = Path(str(files("mim_schema") / "data" / name))
+        if not path.exists():
+            path = Path(__file__).resolve().parent / "data" / name
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        for key, block in (data.get("lists") or {}).items():
+            lists.setdefault(key, []).extend(
+                (str(term["label"]), str(term["curie"])) for term in block.get("terms") or []
+            )
     return lists
 
 

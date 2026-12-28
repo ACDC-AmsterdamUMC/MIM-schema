@@ -168,17 +168,42 @@ def test_every_problem_is_listed_once_before_anything_is_written(tmp_path):
     conditions = [row.copy() for row in CONDITIONS]
     conditions[0][4] = conditions[1][4] = "nmol"
     source = _workbook(tmp_path / "screen.xlsx", conditions=conditions, **{
-        "Library Type": "siRNA librar", "Biosample Taxon": "NCBITAXON:10090", "Image number of channels": "two"})
+        "Library Type": "siRNA librar", "Biosample Taxon": "NCBITAXON:9913", "Image number of channels": "two"})
     output = tmp_path / "screen.yaml"
     with pytest.raises(SystemExit) as stop:
         converter.main([str(source), str(output)])
     message = str(stop.value)
     assert message.startswith("Cannot convert screen.xlsx: 4 problems.")
     assert "AssayInformation!C6: Image number of channels must be a whole number, not 'two'" in message
-    assert "StudyInformation!C4: 'NCBITAXON:10090' is not in the taxa list" in message
+    assert "StudyInformation!C4: 'NCBITAXON:9913' is not in the taxa list" in message
     assert "StudyInformation!C8: 'siRNA librar' is not in the library_types list" in message
     assert "AssayConditions!E3 and 1 more cell: 'nmol' is not in the units list" in message
     assert not output.exists()
+
+
+def test_terms_come_from_the_foundation_bioimaging_and_hcs_term_lists(tmp_path):
+    conditions = [row.copy() for row in CONDITIONS]
+    conditions[0][4] = "ug/ml"  # a unit, foundation_terms.yaml
+    conditions[1][8] = "Vehicle Control"  # a well role, hcs_terms.yaml (the well has DMSO)
+    source = _workbook(tmp_path / "screen.xlsx", conditions=conditions,
+                       **{"Library Type": "siRNA library", "Biosample Taxon": "NCBITAXON:10090",
+                          "Biosample Organism": "Mouse", "Biosample description": "mouse cells"})
+    workbook = openpyxl.load_workbook(source)
+    workbook["AssayInformation"].append(["Protocols", "Imaging protocol", "imaging.docx"])  # bioimaging_terms.yaml
+    workbook.save(source)
+    output = tmp_path / "screen.yaml"
+    assert converter.main([str(source), str(output)]) == 0
+    package = yaml.safe_load(output.read_text(encoding="utf-8"))
+    treatments = {treatment["title"]: treatment for treatment in package["screen_treatments"]}
+    assert treatments["cmpd1"]["dose"]["unit"] == {"curie": "UO:0000274", "label": "microgram per milliliter"}
+    assert package["organisms"][0]["taxon"] == {"curie": "NCBITaxon:10090", "label": "Mus musculus"}
+    assert _wells(package)["A02"]["well_role"] == {"curie": "NCIT:C184728", "label": "Vehicle Control"}
+    assert package["screening_libraries"][0]["library_type"] == {"curie": "EFO:0007564", "label": "siRNA library"}
+    protocol_types = {protocol["title"]: protocol["protocol_type"] for protocol in package["protocols"]}
+    assert protocol_types == {
+        "treatment protocol": {"curie": "EFO:0003969", "label": "treatment protocol"},
+        "Imaging protocol": {"curie": "EFO:0920094", "label": "imaging protocol"},
+    }
 
 
 def test_a_cell_may_give_its_term_as_label_and_curie(tmp_path):

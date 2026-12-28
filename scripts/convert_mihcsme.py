@@ -9,10 +9,11 @@ mim_schema/workbook.py builds them, so the HCS workbook written from the package
 same identifiers.
 
 Ontology terms for the values the workbook gives as text (library type, taxon, units, well roles,
-protocol types) come from the term lists of the HCS workbook, mim_schema/data/hcs_terms.yaml; the
-assay type, technology type and visualization methods also come from the workbook's own lookup
-sheets. A cell may give its term as 'label [CURIE]'. A value without a term, like any other problem
-of the workbook, is listed with its cell, and the conversion stops once with the whole list.
+protocol types) come from the term lists of the HCS workbook: mim_schema/data/foundation_terms.yaml,
+bioimaging_terms.yaml and hcs_terms.yaml. The assay type, technology type and visualization methods
+also come from the workbook's own lookup sheets. A cell may give its term as 'label [CURIE]'. A
+value without a term, like any other problem of the workbook, is listed with its cell, and the
+conversion stops once with the whole list.
 Fields and AssayConditions columns that the converter does not read are reported as warnings.
 
 The test package in tests/data comes from 20230120_V3h_LEI-MIHCSME_iMV01sMV03aMV01.xlsx.
@@ -39,8 +40,10 @@ from openpyxl.utils import get_column_letter
 SCHEMA_ROOT = Path(__file__).resolve().parents[1] / "schemas"
 NAMESPACE = "https://example.org/"
 
-# The term lists of the HCS workbook, each term checked in OLS (https://www.ebi.ac.uk/ols4).
-TERMS_FILE = Path(__file__).resolve().parents[1] / "mim_schema" / "data" / "hcs_terms.yaml"
+# The term lists of the HCS workbook, each term checked in OLS (https://www.ebi.ac.uk/ols4): the foundation lists,
+# then those of the bioimaging and HCS profiles. A list that more than one file has is joined in this order.
+TERMS_DIR = Path(__file__).resolve().parents[1] / "mim_schema" / "data"
+TERMS_FILES = [TERMS_DIR / name for name in ("foundation_terms.yaml", "bioimaging_terms.yaml", "hcs_terms.yaml")]
 # The MIHCSME protocol fields with a protocol type, and its label in the protocol_types list. The workbook's
 # "Sample preparation protocol" has none: no ontology has a term for it.
 PROTOCOL_TYPE_LABELS = {
@@ -164,14 +167,17 @@ class Values(dict):
 class Terms:
     """Ontology terms for the values the workbook gives as text.
 
-    A value matches a term of a list in mim_schema/data/hcs_terms.yaml by its label (case ignored) or one of
-    its synonyms (case kept: mM is not MM), or a term of one of the workbook's own lookup sheets by its label.
+    A value matches a term of the term lists (TERMS_FILES) by its label (case ignored) or one of its synonyms
+    (case kept: mM is not MM), or a term of one of the workbook's own lookup sheets by its label.
     A value written as 'label [CURIE]' is that term. A value without a term is collected with its cells.
     """
 
-    def __init__(self, path: Path | None = None) -> None:
-        data = yaml.safe_load((path or TERMS_FILE).read_text(encoding="utf-8")) or {}
-        self.lists = {key: block.get("terms") or [] for key, block in (data.get("lists") or {}).items()}
+    def __init__(self, paths: list[Path] | None = None) -> None:
+        self.lists: dict[str, list[dict]] = {}
+        for path in paths or TERMS_FILES:
+            data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            for key, block in (data.get("lists") or {}).items():
+                self.lists.setdefault(key, []).extend(block.get("terms") or [])
         self.unknown: dict[tuple[str, str], list[str]] = {}
 
     def find(self, key: str, value: str, where: str, lookup: dict[str, str] | None = None,
@@ -1100,8 +1106,9 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(
             f"Cannot convert {args.workbook.name}: {len(problems)} problem{'' if len(problems) == 1 else 's'}.\n"
             + "".join(f"  - {problem}\n" for problem in problems)
-            + ("A missing term is added to mim_schema/data/hcs_terms.yaml after checking it in OLS, or written in "
-               "its cell as 'label [CURIE]'." if terms.unknown else "")
+            + ("A missing term is added to its term list in mim_schema/data (foundation_terms.yaml, "
+               "bioimaging_terms.yaml or hcs_terms.yaml) after checking it in OLS, or written in its cell as "
+               "'label [CURIE]'." if terms.unknown else "")
         )
 
     note_lines = "".join("# - " + "\n#   ".join(textwrap.wrap(note, 104)) + "\n" for note in notes)
