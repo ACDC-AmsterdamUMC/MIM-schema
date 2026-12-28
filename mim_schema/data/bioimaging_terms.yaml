@@ -2,12 +2,16 @@
 # foundation_terms.yaml, and hcs_terms.yaml adds the lists of high content screening; a list that more than one
 # file has is joined in that order: foundation, bioimaging, HCS. foundation_terms.yaml says how the lists are
 # checked and used.
-# The two method lists are lookup sheets of the MIHCSME template v3, with comment rows, entries without a URI
-# and repeated labels left out.
+# The two method lists start with the lookup sheets of the MIHCSME template v3, with comment rows, entries without
+# a URI and repeated labels left out; those terms keep the sheet's labels. The imaging methods go on with the FBbi
+# terms the sheet lacks: the methods of FBbi's 'recorded image' branch (FBbi:00000265) and its resolution-enhancing
+# methods (FBbi:00000321). FBbi's drawn images ('portrayed image') and its illumination, detection and
+# contrast-enhancing methods are not imaging methods of an acquisition, so they are left out.
 lists:
   imaging_methods:
     title: Imaging methods
-    source: MIHCSME template v3 (LEI-MIHCSME.xlsx), sheet _fbbiImagingMethods
+    source: MIHCSME template v3 (LEI-MIHCSME.xlsx), sheet _fbbiImagingMethods; then Biological Imaging Methods
+      Ontology (FBbi) terms the sheet lacks, labels checked against the EBI Ontology Lookup Service on 2026-12-28
     terms:
     - label: microscopy
       curie: FBbi:00000241
@@ -101,6 +105,53 @@ lists:
       curie: FBbi:00000349
     - label: X-ray microscopy
       curie: FBbi:00000260
+    # From FBbi (2026-12-28): its other imaging methods that acquire images, and its resolution-enhancing methods.
+    - label: macroscopy
+      curie: FBbi:00000240
+    - label: wide-field fluorescence microscopy
+      curie: FBbi:00100013
+    - label: resolution-enhancing method
+      curie: FBbi:00000321
+    - label: structured illumination microscopy (SIM)
+      curie: FBbi:00000332
+    - label: saturated structured-illumination microscopy (SSIM)
+      curie: FBbi:00000340
+    - label: stimulated emission depletion (STED)
+      curie: FBbi:00000334
+    - label: ground state depletion scanning  (GSD)
+      curie: FBbi:00000618
+    - label: point-localization method
+      curie: FBbi:00000333
+    - label: PALM (photoactivation localization microscopy)
+      curie: FBbi:00000335
+    - label: STORM (stochastic optical reconstruction microscopy)
+      curie: FBbi:00000336
+    - label: PAINT (point accumulation for imaging in nanoscale topography)
+      curie: FBbi:00000339
+    - label: FIONA (fluorescence imaging with one nanometer accuracy)
+      curie: FBbi:00000337
+    - label: DOPI (defocussed orientation and position imaging)
+      curie: FBbi:00000338
+    - label: cryogenic scanning electron microscopy
+      curie: FBbi:00100016
+    - label: cryogenic focused ion beam scanning electron microscopy
+      curie: FBbi:00100017
+    - label: cryogenic transmission electron microscopy
+      curie: FBbi:00100014
+    - label: cryogenic electron tomography
+      curie: FBbi:00100015
+    - label: tomography
+      curie: FBbi:00001004
+    - label: computed tomography
+      curie: FBbi:00001005
+    - label: X-ray tomography
+      curie: FBbi:00001003
+    - label: X-ray computed tomography
+      curie: FBbi:00001002
+    - label: radiography
+      curie: FBbi:00001000
+    - label: X-ray radiography
+      curie: FBbi:00001001
   visualization_methods:
     title: Visualization methods
     source: MIHCSME template v3 (LEI-MIHCSME.xlsx), sheet _fbbiVisualizationMethods
