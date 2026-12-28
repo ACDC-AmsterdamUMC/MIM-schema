@@ -18,8 +18,8 @@
 # - Each distinct treatment is declared once in screen_treatments; wells reference it by id.
 # - Each MIHCSME protocol field is an SOP named by the field, with an EFO protocol type where one exists
 #   (none for the sample preparation protocol). The field's value is the SOP document, a data file.
-# - Control wells name their compound with a position label (DMSO_1, Mitomycin_3, Tunicamycin_c5b). Each
-#   label is kept as a treatment title and linked to one reagent per compound.
+# - Control wells name their compound with a position label (DMSO_1, Tunicamycin_c1a). Each label is kept as
+#   a treatment title and linked to one reagent per compound.
 # - Wells whose remarks are 'Control' get well_role control (EFO:0001461); the source has no well-role
 #   column.
 # - MIHCSME has no field for the unit of TimeTreatment: hour (UO:0000032), given with --duration-unit.

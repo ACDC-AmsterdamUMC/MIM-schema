@@ -3,6 +3,9 @@
 # without a URI and repeated labels left out. The others are short lists; each term is checked in the
 # EBI Ontology Lookup Service before it is added. A workbook copies these lists into its Terms sheet,
 # together with any other term its data uses; the reader takes the lists from that sheet.
+# The MIHCSME converter (scripts/convert_mihcsme.py) takes its terms from these lists too: it matches a value
+# to a label (case ignored) or to one of the term's synonyms (case kept). The synonyms of a unit are its exact
+# synonyms in UO, as OLS gives them.
 lists:
   study_types:
     title: Study types
@@ -672,24 +675,33 @@ lists:
       curie: FBbi:00000534
   units:
     title: Units
-    source: Units of Measurement Ontology (UO); labels checked against the EBI Ontology Lookup Service on 2026-12-23
+    source: Units of Measurement Ontology (UO); labels checked against the EBI Ontology Lookup Service on 2026-12-23,
+      synonyms on 2026-12-28
     terms:
     - label: molar
       curie: UO:0000062
+      synonyms: [M]
     - label: millimolar
       curie: UO:0000063
+      synonyms: [mM]
     - label: micromolar
       curie: UO:0000064
+      synonyms: [uM, µM]  # uM is UO's synonym; µM is the same unit written with the micro sign
     - label: nanomolar
       curie: UO:0000065
+      synonyms: [nM]
     - label: percent
       curie: UO:0000187
+      synonyms: ['%']
     - label: second
       curie: UO:0000010
+      synonyms: [s]
     - label: minute
       curie: UO:0000031
+      synonyms: [min]
     - label: hour
       curie: UO:0000032
+      synonyms: [h]
     - label: day
       curie: UO:0000033
   library_types:
