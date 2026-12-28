@@ -12,6 +12,7 @@ import yaml
 from helpers import ROOT, TEST_PACKAGE
 
 from mim_schema.workbook import (
+    HIDDEN_SHEETS,
     SHEET_ORDER,
     WorkbookError,
     check_round_trip,
@@ -88,7 +89,7 @@ def test_command_line_check_passes_for_the_test_package(capsys):
 def test_tables_have_no_identifier_columns(five_wells):
     workbook = _written(five_wells)
     assert workbook.sheetnames == SHEET_ORDER
-    for title in ("People", "Institutions", "Samples", "Protocols", "Files", "Channels", "Library", "Plates", "Wells"):
+    for title in ("People", "Samples", "Protocols", "Channels", "Library", "Plates", "Wells"):
         headers = [str(cell.value or "").replace("*", "").strip().lower() for cell in workbook[title][1]]
         assert not {"id", "identifier"} & set(headers), title
 
@@ -100,11 +101,18 @@ def test_headers_mark_required_slots_and_carry_schema_descriptions(five_wells, s
     assert sheet["B3"].value == "K09"  # data starts on row 3
 
 
+def test_the_project_comes_first_and_the_terms_and_package_sheets_are_hidden(five_wells):
+    workbook = _written(five_wells)
+    assert workbook.sheetnames[:2] == ["Start here", "Project"]
+    assert workbook["Project"]["A2"].value == "Project"
+    assert {sheet.title for sheet in workbook.worksheets if sheet.sheet_state == "hidden"} == set(HIDDEN_SHEETS)
+    assert workbook["Package"]["B2"].value == "Identifier namespace"
+    assert workbook["Package"]["C3"].value == "20230120-v3h-lei-mihcsme-imv01smv03amv01"
+
+
 def test_identifiers_are_built_under_the_given_namespace(five_wells):
     workbook = _written(five_wells)
-    sheet = workbook["Investigation"]
-    assert sheet["B2"].value == "Identifier namespace *"
-    sheet["C2"] = "https://data.example.net/hcs/"
+    workbook["Package"]["C2"] = "https://data.example.net/hcs/"
     package = _read(workbook)
     identifiers = _identifiers(package)
     assert identifiers and all(i.startswith("https://data.example.net/hcs/") for i in identifiers)
@@ -112,6 +120,21 @@ def test_identifiers_are_built_under_the_given_namespace(five_wells):
     assert _screen(package)["plates"][0]["wells"][0]["id"] == (
         "https://data.example.net/hcs/well/amv01/20190207-p1-kin1/k09"
     )
+    # The reader's namespace option overrides the Package sheet.
+    package = read_workbook(_saved(workbook), namespace="https://other.example.net/")
+    assert all(i.startswith("https://other.example.net/") for i in _identifiers(package))
+    with pytest.raises(WorkbookError) as error:
+        read_workbook(_saved(workbook), namespace="https://w3id.org/mim/v0/")
+    assert error.value.problems == ["namespace option: Identifier namespace must not be under https://w3id.org/mim/"]
+
+
+def test_without_a_package_sheet_the_package_is_named_by_the_screen(five_wells, validate):
+    workbook = _written(five_wells)
+    del workbook["Package"]
+    package = _read(workbook)
+    assert package["id"] == "https://example.org/package/amv01"
+    assert _screen(package)["id"] == "https://example.org/screen/amv01"
+    assert validate(package, "MIMHCSPackage") == []
 
 
 def test_internal_ids_are_kept_as_written_and_identifiers_use_them_in_lower_case(five_wells):
@@ -220,11 +243,11 @@ def test_recommended_fields_are_marked_and_empty_ones_are_warnings(five_wells):
 
     assert "Material type (recommended)" in headers("Samples")
     assert "Plate format (recommended)" in headers("Plates")
-    assert "Format (recommended)" in headers("Files")
+    assert "Document format (recommended)" in headers("Protocols")
     assert {"Dose unit (recommended)", "Duration unit (recommended)"} <= set(headers("Wells"))
     warnings: list[str] = []
     read_workbook(_saved(workbook), warnings)
-    assert warnings == ["Files!B4: Format is recommended; empty in 3 rows"]  # the three SOP documents
+    assert warnings == ["Protocols!D3: Document format is recommended; empty in 6 rows"]  # every protocol's document
     material = headers("Samples").index("Material type (recommended)") + 1
     workbook["Samples"].cell(3, material).value = None
     duration_unit = headers("Wells").index("Duration unit (recommended)") + 1
@@ -262,7 +285,6 @@ def test_template_has_every_sheet_and_reports_the_missing_required_fields(tmp_pa
         read_workbook(path)
     assert sorted(problem.split(": ", 1)[1] for problem in error.value.problems) == [
         "Internal ID (Screen) is required",
-        "Package name (Package) is required",
         "Title (Project) is required",
     ]
 
@@ -270,7 +292,8 @@ def test_template_has_every_sheet_and_reports_the_missing_required_fields(tmp_pa
 def test_protocols_are_named_by_their_title_and_an_sop_names_its_document(five_wells):
     workbook = _written(five_wells)
     sheet = workbook["Protocols"]
-    assert [cell.value for cell in sheet[1]][:3] == ["Name *", "Protocol type", "File"]
+    assert [cell.value for cell in sheet[1]][:5] == [
+        "Name *", "Protocol type", "Document", "Document format (recommended)", "Document location"]
     assert [row[0] for row in sheet.iter_rows(min_row=3, max_col=1, values_only=True) if row[0]] == [
         "HCS library protocol",
         "growth protocol",
@@ -289,6 +312,60 @@ def test_protocols_are_named_by_their_title_and_an_sop_names_its_document(five_w
     assert imaging["asset_type"] == "MIMSOP"
     assert imaging["file"] == "https://example.org/datafile/sop-fdakiscreen-docx"
     assert imaging["protocol_type"] == {"curie": "EFO:0920094", "label": "imaging protocol"}
+
+
+def test_protocols_that_share_a_document_share_one_file_and_must_agree_on_it(five_wells):
+    workbook = _written(five_wells)
+    sheet = workbook["Protocols"]
+    # Rows 3 to 5 name the same document; the Screen sheet's Library section names the library file.
+    assert sheet["C3"].value == sheet["C4"].value == sheet["C5"].value
+    package = _read(workbook)
+    assert [f["title"] for f in package["data_files"]] == [
+        "FDA_lib_v2.xlsx",
+        "SOP_FDA-KI_library_primaryScreen_v1.3.docx",
+        "SOP_FDA-KI_library_primaryScreen_DataAnalysis_v1.1.docx",
+        "SOP_FDAKIScreen.docx",
+    ]
+    assert package["screening_libraries"][0]["library_file"] == package["data_files"][0]["id"]
+    sheet["D3"] = "docx"
+    sheet["E3"] = "https://example.org/sops/library.docx"
+    sheet["D5"] = "pdf"
+    with pytest.raises(WorkbookError) as error:
+        _read(workbook)
+    assert error.value.problems == [
+        "Protocols!C5: 'SOP_FDA-KI_library_primaryScreen_v1.3.docx' was named before with the format 'docx'"]
+    sheet["D5"] = None
+    document = _read(workbook)["data_files"][1]
+    assert (document["format"]["title"], document["location"]) == ("docx", "https://example.org/sops/library.docx")
+
+
+def test_institutions_are_named_in_the_people_sheet(five_wells):
+    workbook = _written(five_wells)
+    people = workbook["People"]
+    headers = [cell.value for cell in people[1]]
+    institution, ror = headers.index("Institution") + 1, headers.index("Institution ROR") + 1
+    assert people.cell(3, institution).value == "LACDR"
+    people.cell(3, institution).value = "LACDR; Leiden University"
+    people.cell(3, ror).value = "; https://ror.org/027bh9e22"
+    people.cell(4, 1).value = "A. Colleague"
+    people.cell(4, institution).value = "Leiden University"
+    package = _read(workbook)
+    assert package["institutions"] == [
+        {"id": "https://example.org/institution/lacdr", "agent_type": "MIMInstitution", "title": "LACDR"},
+        {"id": "https://example.org/institution/leiden-university", "agent_type": "MIMInstitution",
+         "title": "Leiden University", "ror": "https://ror.org/027bh9e22"},
+    ]
+    assert package["agents"][1]["affiliations"] == ["https://example.org/institution/leiden-university"]
+    assert check_round_trip(package) == []
+    people.cell(4, ror).value = "https://ror.org/00000000"
+    workbook["Project"]["C5"] = "Utrecht University"  # the project's institution
+    with pytest.raises(WorkbookError) as error:
+        _read(workbook)
+    letter = openpyxl.utils.get_column_letter(ror)
+    assert error.value.problems == [
+        f"People!{letter}4: Leiden University already has the ROR https://ror.org/027bh9e22",
+        "Project!C5: 'Utrecht University' is not an institution in the Institution column of the People sheet",
+    ]
 
 
 def _content(workbook: openpyxl.Workbook) -> dict:

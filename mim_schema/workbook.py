@@ -1,14 +1,15 @@
 """Write and read the MIM HCS workbook: one Excel workbook that describes one screen.
 
-The workbook is meant to be filled in by hand. It has no identifier columns: rows refer to each
-other by name (a well names its plate, treatment and cell line; a person names an institution), and
-the reader builds every identifier from those names under the identifier namespace given on the
-Investigation sheet. Column descriptions, required marks (``*``) and recommended marks
-(``(recommended)``) come from the schema. Ontology
-terms are offered as dropdowns from the Terms sheet.
+The workbook is meant to be filled in by hand, starting from the project. It has no identifier
+columns: rows refer to each other by name (a well names its plate, treatment and cell line; the
+Project sheet names people and their institutions), and the reader builds every identifier from those
+names under the identifier namespace (on the hidden Package sheet, or given to the reader). Column
+descriptions, required marks (``*``) and recommended marks (``(recommended)``) come from the schema.
+Ontology terms are offered as dropdowns from the hidden Terms sheet.
 
     write_workbook(package, path)    a package (a dict shaped like the example YAML) -> workbook
-    read_workbook(path)              workbook -> package; raises WorkbookError listing every problem
+    read_workbook(path, warnings=None, namespace=None)
+                                     workbook -> package; raises WorkbookError listing every problem
                                      (empty recommended fields are warnings, not problems)
     check_round_trip(package)        what writing and reading back would lose or change
     write_template(path)             an empty workbook
@@ -16,26 +17,28 @@ terms are offered as dropdowns from the Terms sheet.
 Command line::
 
     python -m mim_schema.workbook write PACKAGE.yaml WORKBOOK.xlsx
-    python -m mim_schema.workbook read WORKBOOK.xlsx PACKAGE.yaml
+    python -m mim_schema.workbook read WORKBOOK.xlsx PACKAGE.yaml [--namespace IRI]
     python -m mim_schema.workbook check PACKAGE.yaml [PACKAGE.yaml ...]
     python -m mim_schema.workbook template WORKBOOK.xlsx
 
 Sheets
     Start here       how to fill in the workbook
-    Investigation    package, project, investigation and study: one field per row
-    People, Institutions, Samples, Protocols, Files
-                     one row per record; these foundation sheets are shared by every domain
-    Screen           the screen, its library, image acquisition, microscope, image data and the
-                     defaults for its treatments: one field per row
+    Project          project, investigation and study: one field per row
+    People, Samples, Protocols
+                     one row per person (with the institutions of the person), sample and protocol
+                     (with its document); these foundation sheets are shared by every domain
+    Screen           the screen, its library (with the library file), image acquisition, microscope,
+                     image data and the defaults for its treatments: one field per row
     Channels, Library, Plates, Wells
                      one row per imaging channel, reagent, plate and well
-    Terms            the ontology term lists behind the dropdowns
+    Terms (hidden)   the ontology term lists behind the dropdowns
+    Package (hidden) the package itself: identifier namespace, name, versions and comments
 
 Identifiers (``ns`` is the identifier namespace, ``screen`` the slug of the screen's internal ID;
 a slug is the lower-cased name with every run of other characters replaced by ``-``; a second
 record whose slug is already taken gets ``-2``, ``-3`` and so on)
 
-    package            ns + package/<package name>
+    package            ns + package/<package name, or else the screen's internal ID>
     profile metadata   ns + profile-metadata/<package name>
     project            ns + project/<title>
     investigation      ns + investigation/<internal ID, or title>  (the internal ID itself is kept as written)
@@ -45,7 +48,8 @@ record whose slug is already taken gets ``-2``, ``-3`` and so on)
     sample             ns + sample/<name>
     characteristic     ns + chardef/<name>
     organism           ns + organism/<taxon CURIE>
-    file               ns + datafile/<name>; its format ns + format/<format>
+    file               ns + datafile/<name> (the library file or a protocol's document);
+                       its format ns + format/<format>
     protocol           ns + protocol/<screen>/<name>
     screen             ns + screen/<internal ID>
     library, image acquisition, image data
@@ -172,21 +176,22 @@ SCREEN, LIBRARY, ACQUISITION, MICROSCOPE, IMAGE_DATA, TREATMENTS = (
     "Treatments",
 )
 
-INVESTIGATION_SECTIONS: list[tuple[str, list[Column]]] = [
+# The hidden Package sheet: the package that holds the workbook's records, which a researcher does not fill in.
+PACKAGE_SECTIONS: list[tuple[str, list[Column]]] = [
     (
         PACKAGE,
         [
             _col(
                 "Identifier namespace",
-                required=True,
-                note="A namespace that you control, for example https://example.org/ or your institute's own "
-                "w3id. Every identifier in the package is built under it from the names in this workbook. "
-                "Never https://w3id.org/mim/, the namespace of the schema's own terms.",
+                note="A namespace that you control, for example https://example.org/ (the default) or your "
+                "institute's own w3id. Every identifier in the package is built under it from the names in this "
+                "workbook. Never https://w3id.org/mim/, the namespace of the schema's own terms. The reader's "
+                "namespace option overrides it.",
             ),
             _col(
                 "Package name",
-                required=True,
-                note="Short name of this package; its identifier is <namespace>package/<package name>.",
+                note="Short name of this package; its identifier is <namespace>package/<package name>. Defaults to "
+                "the screen's internal ID.",
             ),
             _col("Title", slot="title", cls="MIMHCSPackage"),
             _col("Description", slot="description", cls="MIMHCSPackage"),
@@ -196,6 +201,9 @@ INVESTIGATION_SECTIONS: list[tuple[str, list[Column]]] = [
             _col("HCS profile version", slot="profile_version", cls="MIMProfileSpecificMetadata"),
         ],
     ),
+]
+
+PROJECT_SECTIONS: list[tuple[str, list[Column]]] = [
     (
         PROJECT,
         [
@@ -203,7 +211,7 @@ INVESTIGATION_SECTIONS: list[tuple[str, list[Column]]] = [
             _col("Description", slot="description", cls="MIMProject"),
             _col("Web link", slot="web_link", cls="MIMProject"),
             _col("Institution", "refs", "institutions", "MIMProject", target="institution",
-                 note="Name from the Institutions sheet."),
+                 note="Name from the Institution column of the People sheet."),
             _col("Member", "refs", "members", "MIMProject", target="person", note=_PERSON_NOTE),
             _col("Comment", "lines", "comments", "MIMProject"),
         ],
@@ -266,8 +274,11 @@ SCREEN_SECTIONS: list[tuple[str, list[Column]]] = [
             _col("Manufacturer", slot="manufacturer", cls="MIMScreeningLibrary"),
             _col("Experimental conditions", slot="experimental_conditions", cls="MIMScreeningLibrary"),
             _col("Quality control description", slot="quality_control_description", cls="MIMScreeningLibrary"),
-            _col("Library file", "ref", "library_file", "MIMScreeningLibrary", target="file",
-                 note="Name from the Files sheet."),
+            _col("Library file", note="Name of the library file, the manifest or annotation file of the library, "
+                 "for example its file name. The file's identifier is built from it."),
+            _col("Library file format", slot="format", cls="MIMDataFile", recommended_with="Library file",
+                 note="Name of the file format, for example xlsx; recommended when a library file is given."),
+            _col("Library file location", slot="location", cls="MIMDataFile"),
             _col("Comment", "lines", "comments", "MIMScreeningLibrary"),
         ],
     ),
@@ -326,19 +337,15 @@ PEOPLE = [
     _col("Last name", slot="last_name", cls="MIMPerson"),
     _col("ORCID", slot="orcid", cls="MIMPerson"),
     _col("Email", slot="email", cls="MIMPerson", width=30),
-    _col("Affiliations", "refs", "affiliations", "MIMPerson", target="institution",
-         note="Names from the Institutions sheet, separated by '; '."),
+    _col("Institution", "list", "affiliations", "MIMPerson", width=30,
+         note="Name of each institution, separated by '; '. The institution's identifier is built from its name, "
+         "and the Project sheet refers to it by this name."),
+    _col("Institution ROR", slot="ror", cls="MIMInstitution", width=30,
+         note="One for each institution, in the same order, separated by '; '. An institution that several "
+         "people share needs it only once."),
     _col("Roles", "terms", "roles", "MIMPerson", terms="roles", note="Separated by '; '."),
     _col("Description", slot="description", cls="MIMPerson", width=40),
     _col("Comments", "lines", "comments", "MIMPerson", width=40, note="One per line."),
-]
-INSTITUTIONS = [
-    _col("Name", slot="title", cls="MIMInstitution", required=True, width=30,
-         note="Other sheets refer to the institution by this name."),
-    _col("ROR", slot="ror", cls="MIMInstitution"),
-    _col("Address", slot="address", cls="MIMInstitution", width=40),
-    _col("Web page", slot="web_page", cls="MIMInstitution", width=30),
-    _col("Description", slot="description", cls="MIMInstitution", width=40),
 ]
 CHARACTERISTIC_PREFIX = "Characteristic:"
 SAMPLES = [
@@ -356,20 +363,16 @@ PROTOCOLS = [
     _col("Name", slot="title", cls="MIMProtocol", required=True, width=30,
          note="Other sheets refer to the protocol by this name, for example Imaging protocol."),
     _col("Protocol type", "term", "protocol_type", "MIMProtocol", terms="protocol_types", width=30),
-    _col("File", "ref", "file", "MIMSOP", target="file", width=40,
-         note="Name from the Files sheet: the document of the protocol. A protocol with a document is a standard "
-         "operating procedure (SOP)."),
+    _col("Document", width=40,
+         note="Name of the protocol's document, a data file, for example its file name. A protocol with a document "
+         "is a standard operating procedure (SOP). Protocols may share a document; the first row that names it "
+         "gives its format and location."),
+    _col("Document format", slot="format", cls="MIMDataFile", recommended_with="Document",
+         note="Name of the file format, for example docx; recommended when a document is given."),
+    _col("Document location", slot="location", cls="MIMDataFile", width=40),
     _col("Description", slot="description", cls="MIMProtocol", width=40),
     _col("Version", slot="version", cls="MIMProtocol"),
     _col("Comments", "lines", "comments", "MIMProtocol", width=40, note="One per line."),
-]
-FILES = [
-    _col("Name", slot="title", cls="MIMDataFile", required=True, width=30,
-         note="Other sheets refer to the file by this name."),
-    _col("Format", slot="format", cls="MIMDataFile", note="Name of the file format, for example xlsx."),
-    _col("Location", slot="location", cls="MIMDataFile", width=40),
-    _col("Description", slot="description", cls="MIMDataFile", width=40),
-    _col("Comments", "lines", "comments", "MIMDataFile", width=40, note="One per line."),
 ]
 CHANNELS = [
     _col("Index", "int", "channel_index", "MIMImagingChannel"),
@@ -426,55 +429,52 @@ WELLS = [
     _col("Remarks", "lines", "comments", "MIMWell", width=30, note="One per line."),
 ]
 
-# Sheets whose first column holds the names that ref columns use.
+# Sheets whose first column holds the names that ref columns use. Institutions are named in the Institution
+# column of the People sheet.
 REF_SHEETS = {
     "person": "People",
-    "institution": "Institutions",
     "sample": "Samples",
     "protocol": "Protocols",
-    "file": "Files",
     "reagent": "Library",
     "plate": "Plates",
 }
 TABLES = {
     "People": PEOPLE,
-    "Institutions": INSTITUTIONS,
     "Samples": SAMPLES,
     "Protocols": PROTOCOLS,
-    "Files": FILES,
     "Channels": CHANNELS,
     "Library": REAGENTS,
     "Plates": PLATES,
     "Wells": WELLS,
 }
+HIDDEN_SHEETS = ["Terms", "Package"]
 SHEET_ORDER = [
     "Start here",
-    "Investigation",
+    "Project",
     "People",
-    "Institutions",
     "Samples",
     "Protocols",
-    "Files",
     "Screen",
     "Channels",
     "Library",
     "Plates",
     "Wells",
-    "Terms",
+    *HIDDEN_SHEETS,
 ]
 SHEET_SUMMARIES = {
-    "Investigation": "The package, project, investigation and study.",
-    "People": "One row per person.",
-    "Institutions": "One row per institution.",
+    "Project": "The project, investigation and study.",
+    "People": "One row per person, with the institutions the person is affiliated with.",
     "Samples": "One row per sample (cell line). Add a column 'Characteristic: <name>' for each characteristic.",
-    "Protocols": "One row per protocol, for example each protocol field of a MIHCSME workbook.",
-    "Files": "One row per data file, for example the library file or a protocol document.",
-    "Screen": "The screen, its library, image acquisition, microscope, image data and treatment defaults.",
+    "Protocols": "One row per protocol, for example each protocol field of a MIHCSME workbook, with its document.",
+    "Screen": "The screen, its library and library file, image acquisition, microscope, image data and treatment "
+    "defaults.",
     "Channels": "One row per imaging channel.",
     "Library": "One row per reagent of the screening library (compound, siRNA, ...).",
     "Plates": "One row per plate.",
     "Wells": "One row per well: its plate, treatment, dose, duration and cell line.",
-    "Terms": "The ontology terms behind the dropdowns. Add a term here to offer it in the dropdowns.",
+    "Terms": "The ontology terms behind the dropdowns. Unhide it (right-click a sheet tab, Unhide) to add a term.",
+    "Package": "The package that holds the records of this workbook: its identifier namespace, name, versions and "
+    "comments. The tools fill it in; the identifier namespace defaults to https://example.org/.",
 }
 
 # ----------------------------------------------------------------------------- helpers
@@ -715,7 +715,8 @@ class _Writer:
                     sheet.rows.append((section, column, item))
         return sheet
 
-    def build(self) -> list[_Table | _KeyValues]:
+    def build(self) -> tuple[list[_Table | _KeyValues], _KeyValues]:
+        """The visible sheets, in order, and the hidden Package sheet."""
         package = self.package
         namespace, package_name = _namespace_and_name(package.get("id"))
         project = package.get("project") or {}
@@ -730,6 +731,18 @@ class _Writer:
         library = _first(package.get("screening_libraries"))
         treatments = [t for t in package.get("screen_treatments") or [] if isinstance(t, dict)]
         profile = _first(package.get("profile_specific_metadata"))
+        files_by_id = {f.get("id"): f for f in package.get("data_files") or [] if isinstance(f, dict)}
+        institutions_by_id = {i.get("id"): i for i in package.get("institutions") or [] if isinstance(i, dict)}
+
+        def data_file(identifier: Any) -> dict:
+            """The name, format and location of a data file, for the columns that describe it."""
+            if not identifier:
+                return {}
+            record = files_by_id.get(identifier)
+            if record is None:
+                return {"name": identifier}
+            return {"name": _text(record.get("title")) or identifier,
+                    "format": (record.get("format") or {}).get("title"), "location": record.get("location")}
 
         for person in package.get("agents") or []:
             self.names[person.get("id")] = _person_name(person)
@@ -744,9 +757,9 @@ class _Writer:
         versions = (profile.get("mim_schema_version"), profile.get("profile_version"))
         if not package:
             versions = (SCHEMA_VERSION, SCHEMA_VERSION)
-        investigation_sheet = self.key_values(
-            "Investigation",
-            INVESTIGATION_SECTIONS,
+        package_sheet = self.key_values(
+            "Package",
+            PACKAGE_SECTIONS,
             {
                 (PACKAGE, "Identifier namespace"): namespace,
                 (PACKAGE, "Package name"): package_name,
@@ -756,6 +769,12 @@ class _Writer:
                 (PACKAGE, "Comment"): package.get("comments"),
                 (PACKAGE, "MIM schema version"): versions[0],
                 (PACKAGE, "HCS profile version"): versions[1],
+            },
+        )
+        project_sheet = self.key_values(
+            "Project",
+            PROJECT_SECTIONS,
+            {
                 (PROJECT, "Title"): project.get("title"),
                 (PROJECT, "Description"): project.get("description"),
                 (PROJECT, "Web link"): project.get("web_link"),
@@ -781,13 +800,14 @@ class _Writer:
         for person in package.get("agents") or []:
             name = _person_name(person)
             user_name = _key_from_id(person.get("id"), namespace + "agent/")
+            affiliated = [institutions_by_id.get(i) or {"title": i} for i in person.get("affiliations") or []]
+            rors = [_text(institution.get("ror")) for institution in affiliated]
             people.rows.append(
                 self.row(PEOPLE, person, name=name if person.get("title") else None,
-                         user_name=user_name if user_name != slug(name) else None)
+                         user_name=user_name if user_name != slug(name) else None,
+                         institution=[_text(institution.get("title")) for institution in affiliated],
+                         institution_ror=SEPARATOR.join(rors) if any(rors) else None)
             )
-        institutions = _Table("Institutions", INSTITUTIONS)
-        for institution in package.get("institutions") or []:
-            institutions.rows.append(self.row(INSTITUTIONS, institution))
 
         definitions = [d for d in package.get("sample_characteristic_definitions") or [] if isinstance(d, dict)]
         characteristic_columns = [
@@ -811,12 +831,11 @@ class _Writer:
 
         protocols = _Table("Protocols", PROTOCOLS)
         for protocol in package.get("protocols") or []:
-            protocols.rows.append(self.row(PROTOCOLS, protocol))
-        data_files = _Table("Files", FILES)
-        for data_file in package.get("data_files") or []:
-            data_files.rows.append(
-                self.row(FILES, data_file, format=(data_file.get("format") or {}).get("title"))
-            )
+            document = data_file(protocol.get("file"))
+            protocols.rows.append(self.row(PROTOCOLS, protocol, document=document.get("name"),
+                                           document_format=document.get("format"),
+                                           document_location=document.get("location")))
+        library_file = data_file(library.get("library_file"))
 
         treatment_defaults = treatments[0] if treatments else {}
         screen_sheet = self.key_values(
@@ -825,6 +844,9 @@ class _Writer:
             {
                 **{(SCREEN, c.header): screen.get(c.slot) for c in SCREEN_SECTIONS[0][1]},
                 **{(LIBRARY, c.header): library.get(c.slot) for c in SCREEN_SECTIONS[1][1]},
+                (LIBRARY, "Library file"): library_file.get("name"),
+                (LIBRARY, "Library file format"): library_file.get("format"),
+                (LIBRARY, "Library file location"): library_file.get("location"),
                 **{(ACQUISITION, c.header): acquisition.get(c.slot) for c in SCREEN_SECTIONS[2][1]},
                 **{(MICROSCOPE, c.header): instrument.get(c.slot) for c in SCREEN_SECTIONS[3][1]},
                 **{(IMAGE_DATA, c.header): image_data.get(c.slot) for c in SCREEN_SECTIONS[4][1]},
@@ -867,19 +889,7 @@ class _Writer:
                         duration_unit=duration_unit,
                     )
                 )
-        return [
-            investigation_sheet,
-            people,
-            institutions,
-            samples,
-            protocols,
-            data_files,
-            screen_sheet,
-            channels,
-            reagents,
-            plates,
-            wells,
-        ]
+        return [project_sheet, people, samples, protocols, screen_sheet, channels, reagents, plates, wells], package_sheet
 
 
 _HEADER_FONT = Font(bold=True)
@@ -967,28 +977,33 @@ def _write_start_here(worksheet) -> None:
         (f"MIM schema {SCHEMA_VERSION}, bioimaging/HCS profile. One workbook describes one screen.", None),
         ("", None),
         ("How to fill it in", Font(bold=True)),
-        ("• Work through the sheets from left to right. A header that ends in * must be filled in; one that ends "
-         f"in {RECOMMENDED_MARK} should be, and the reader warns when it is empty.", None),
+        ("• Work through the sheets from left to right, starting with Project. A header that ends in * must be "
+         f"filled in; one that ends in {RECOMMENDED_MARK} should be, and the reader warns when it is empty.", None),
         ("• Tables: row 1 holds the headers and row 2 describes each column (keep it). Enter data from row 3.", None),
-        ("• Investigation and Screen: one field per row. For a further value of a field, add a row with the same "
+        ("• Project and Screen: one field per row. For a further value of a field, add a row with the same "
          "section and field.", None),
-        ("• Rows refer to each other by name: a well names its plate, treatment and cell line; a person names "
-         "an institution. Names must be unique within a sheet.", None),
-        ("• There are no identifier columns. The reader builds every identifier from the names and the "
-         "Identifier namespace on the Investigation sheet, so keep names stable once the data is shared.", None),
-        ("• Ontology terms: pick a label from the dropdown, which shows the Terms sheet. For a term that is not "
-         "listed, write 'label [CURIE]', for example 'micromolar [UO:0000064]', or add it to the Terms sheet.", None),
+        ("• Rows refer to each other by name: a well names its plate, treatment and cell line; the Project sheet "
+         "names people and institutions of the People sheet. Names must be unique within a sheet.", None),
+        ("• There are no identifier columns. The reader builds every identifier from the names, so keep names "
+         "stable once the data is shared.", None),
+        ("• Ontology terms: pick a label from the dropdown. For a term that is not listed, write 'label [CURIE]', "
+         "for example 'micromolar [UO:0000064]'. The lists are on the hidden Terms sheet; unhide it (right-click "
+         "a sheet tab, Unhide) to add a term.", None),
         ("• Several values in one cell are separated by '; '. Comments and remarks take one value per line.", None),
         ("• Each distinct treatment (treatment, reagent, dose and duration) is stored once and shared by every "
          "well that lists it. The Reagent column defaults to the treatment name.", None),
         ("", None),
         ("Convert", Font(bold=True)),
-        ("python -m mim_schema.workbook read WORKBOOK.xlsx PACKAGE.yaml", None),
+        ("python -m mim_schema.workbook read WORKBOOK.xlsx PACKAGE.yaml [--namespace https://your.namespace/]",
+         None),
         ("python -m mim_schema.workbook write PACKAGE.yaml WORKBOOK.xlsx", None),
         ("", None),
         ("Sheets", Font(bold=True)),
     ]
-    lines += [(f"{name}: {SHEET_SUMMARIES[name]}", None) for name in SHEET_ORDER if name in SHEET_SUMMARIES]
+    lines += [(f"{name}: {SHEET_SUMMARIES[name]}", None) for name in SHEET_ORDER
+              if name in SHEET_SUMMARIES and name not in HIDDEN_SHEETS]
+    lines += [("", None), ("Hidden sheets", Font(bold=True))]
+    lines += [(f"{name}: {SHEET_SUMMARIES[name]}", None) for name in HIDDEN_SHEETS]
     for row, (text, font) in enumerate(lines, start=1):
         cell = worksheet.cell(row=row, column=1, value=text)
         cell.alignment = Alignment(wrap_text=True, vertical="top")
@@ -1062,7 +1077,7 @@ def _write_terms(worksheet, terms: _Terms) -> None:
 
 def _build_workbook(package: dict | None) -> openpyxl.Workbook:
     writer = _Writer(package or {})
-    sheets = writer.build()
+    sheets, package_sheet = writer.build()
     table_sizes = {sheet.title: len(sheet.rows) for sheet in sheets if isinstance(sheet, _Table)}
     workbook = openpyxl.Workbook()
     ranges = _define_lists(workbook, writer.terms, table_sizes)
@@ -1074,7 +1089,12 @@ def _build_workbook(package: dict | None) -> openpyxl.Workbook:
             _write_key_values(worksheet, sheet, writer.terms, ranges)
         else:
             _write_table(worksheet, sheet, writer.terms, ranges)
-    _write_terms(workbook.create_sheet("Terms"), writer.terms)
+    terms_sheet = workbook.create_sheet("Terms")
+    _write_terms(terms_sheet, writer.terms)
+    package_worksheet = workbook.create_sheet("Package")
+    _write_key_values(package_worksheet, package_sheet, writer.terms, ranges)
+    for worksheet in (terms_sheet, package_worksheet):
+        worksheet.sheet_state = "hidden"
     return workbook
 
 
@@ -1102,7 +1122,7 @@ class WorkbookError(ValueError):
 class _KeyValueSheet:
     """The values of a key/value sheet, by (section, field); decoded when asked for."""
 
-    def __init__(self, reader: _Reader, title: str, sections) -> None:
+    def __init__(self, reader: _Reader, title: str, sections, optional: bool = False) -> None:
         self.reader = reader
         self.title = title
         self.columns = {(section.lower(), column.key): column for section, columns in sections for column in columns}
@@ -1110,7 +1130,8 @@ class _KeyValueSheet:
         self.decoded: dict[tuple[str, str], Any] = {}
         self.cells: dict[tuple[str, str], str] = {}  # (section, field) -> its first value cell
         if title not in reader.workbook.sheetnames:
-            reader.problem(title, "the sheet is missing")
+            if not optional:
+                reader.problem(title, "the sheet is missing")
             return
         section = ""
         for number, row in enumerate(reader.workbook[title].iter_rows(min_row=2, values_only=True), start=2):
@@ -1142,7 +1163,9 @@ class _KeyValueSheet:
         if column.required and not entries:
             where = self.cells.get((section.lower(), column.key), self.title)
             self.reader.problem(where, f"{column.header} ({section}) is required")
-        elif not entries and _is_recommended(column):
+        elif not entries and _is_recommended(column) and (
+            not column.recommended_with or (section.lower(), _header_key(column.recommended_with)) in self.values
+        ):
             where = self.cells.get((section.lower(), column.key), self.title)
             self.reader.warn(where, f"{column.header} ({section}) is recommended")
         if not column.multivalued:
@@ -1163,13 +1186,14 @@ class _Row:
 
 
 class _Reader:
-    def __init__(self, workbook) -> None:
+    def __init__(self, workbook, namespace: str | None = None) -> None:
         self.workbook = workbook
         self.problems: list[str] = []
         self.warnings: list[str] = []
+        self.namespace_option = namespace
         self.namespace = DEFAULT_NAMESPACE
         self.used: set[str] = set()
-        self.names: dict[str, dict[str, str]] = {target: {} for target in REF_SHEETS}
+        self.names: dict[str, dict[str, str]] = {target: {} for target in (*REF_SHEETS, "institution")}
         self.extra_headers: dict[str, list[str]] = {}  # sheet -> headers of its characteristic columns
         self.terms = self.read_terms()
 
@@ -1251,8 +1275,34 @@ class _Reader:
         names = self.names[target]
         if name in names:
             return names[name]
-        self.problem(where, f"'{name}' is not a name on the {REF_SHEETS[target]} sheet")
+        sheet = REF_SHEETS.get(target)
+        self.problem(where, f"'{name}' is not a name on the {sheet} sheet" if sheet else
+                     f"'{name}' is not an institution in the Institution column of the People sheet")
         return None
+
+    def affiliations(self, row: _Row, institutions: list[dict]) -> list[str]:
+        """The identifiers of a person's institutions. An institution is built from the first row that names it;
+        its ROR may be given in any of them."""
+        names = self.value(row, _by_header(PEOPLE, "Institution"))
+        where, raw = row.cells.get("institution ror", ("", None))
+        rors = [part.strip() for part in _text(raw).split(";")] if _text(raw) else []
+        if rors and len(rors) != len(names):
+            self.problem(where, f"Institution ROR gives {len(rors)} values for {len(names)} institutions; give one "
+                         "for each institution, in the same order")
+            rors = []
+        identifiers = []
+        for index, name in enumerate(names):
+            identifier = self.names["institution"].get(name)
+            if identifier is None:
+                identifier = self.mint(f"institution/{slug(name)}")
+                self.names["institution"][name] = identifier
+                institutions.append({"id": identifier, "agent_type": "MIMInstitution", "title": name})
+            institution = next(record for record in institutions if record["id"] == identifier)
+            ror = rors[index] if rors else ""
+            if ror and institution.setdefault("ror", ror) != ror:
+                self.problem(where, f"{name} already has the ROR {institution['ror']}")
+            identifiers.append(identifier)
+        return identifiers
 
     # -- sheets
 
@@ -1356,36 +1406,55 @@ class _Reader:
     # -- the package
 
     def read(self) -> dict:
-        investigation_sheet = _KeyValueSheet(self, "Investigation", INVESTIGATION_SECTIONS)
+        project_sheet = _KeyValueSheet(self, "Project", PROJECT_SECTIONS)
         screen_sheet = _KeyValueSheet(self, "Screen", SCREEN_SECTIONS)
-        inv, scr = investigation_sheet.get, screen_sheet.get
+        package_sheet = _KeyValueSheet(self, "Package", PACKAGE_SECTIONS, optional=True)
+        inv, scr, pkg = project_sheet.get, screen_sheet.get, package_sheet.get
 
-        namespace = inv(PACKAGE, "Identifier namespace") or DEFAULT_NAMESPACE
+        if self.namespace_option:
+            namespace, where = self.namespace_option, "namespace option"
+        else:
+            namespace = pkg(PACKAGE, "Identifier namespace") or DEFAULT_NAMESPACE
+            where = package_sheet.cells.get((PACKAGE.lower(), "identifier namespace"), "Package")
         if not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:\S+$", namespace):
-            self.problem("Investigation", f"Identifier namespace '{namespace}' is not an IRI")
+            self.problem(where, f"Identifier namespace '{namespace}' is not an IRI")
         if namespace.startswith(MIM_NAMESPACE):
-            self.problem("Investigation", f"Identifier namespace must not be under {MIM_NAMESPACE}")
+            self.problem(where, f"Identifier namespace must not be under {MIM_NAMESPACE}")
         if not namespace.endswith(("/", "#")):
             namespace += "/"
         self.namespace = namespace
-        package_name = slug(inv(PACKAGE, "Package name") or "")
         screen_internal_id = scr(SCREEN, "Internal ID")
         screen_key = slug(screen_internal_id or scr(SCREEN, "Title") or "")
+        package_name = slug(pkg(PACKAGE, "Package name") or screen_internal_id or scr(SCREEN, "Title") or "")
         screen_id = self.mint(f"screen/{screen_key}")
 
-        institutions = []
-        for row in self.table("Institutions", INSTITUTIONS):
-            name = self.name(row, INSTITUTIONS[0], "Institutions", "institution")
-            if not name:
-                continue
-            identifier = self.mint(f"institution/{slug(name)}")
-            self.names["institution"][name] = identifier
-            v = lambda header, row=row: self.value(row, _by_header(INSTITUTIONS, header))  # noqa: E731
-            institutions.append(
-                _record(id=identifier, agent_type="MIMInstitution", title=name, ror=v("ROR"), address=v("Address"),
-                        web_page=v("Web page"), description=v("Description"))
-            )
+        # Data files: the library file and the protocols' documents, each built from the first row that names it.
+        data_files: list[dict] = []
+        files_by_name: dict[str, dict] = {}
 
+        def data_file(name: str | None, file_format: str | None, location: str | None, where: str) -> str | None:
+            if not name:
+                if file_format or location:
+                    self.problem(where, "a file format or location needs a file name")
+                return None
+            format_record = {"id": f"{namespace}format/{slug(file_format)}", "title": file_format} if file_format else None
+            record = files_by_name.get(name)
+            if record is None:
+                record = _record(id=self.mint(f"datafile/{slug(name)}"), asset_type="MIMDataFile", title=name,
+                                 assay_reference=screen_id, format=format_record, location=location)
+                files_by_name[name] = record
+                data_files.append(record)
+            for key, value in (("format", format_record), ("location", location)):
+                if value is not None and record.setdefault(key, value) != value:
+                    shown = record[key]["title"] if key == "format" else record[key]
+                    self.problem(where, f"'{name}' was named before with the {key} '{shown}'")
+            return record["id"]
+
+        library_file = data_file(scr(LIBRARY, "Library file"), scr(LIBRARY, "Library file format"),
+                                 scr(LIBRARY, "Library file location"),
+                                 screen_sheet.cells.get((LIBRARY.lower(), "library file"), "Screen"))
+
+        institutions: list[dict] = []
         people = []
         for row in self.table("People", PEOPLE):
             v = lambda header, row=row: self.value(row, _by_header(PEOPLE, header))  # noqa: E731
@@ -1404,7 +1473,7 @@ class _Reader:
                     last_name=v("Last name"),
                     title=v("Name") or default,
                     email=v("Email"),
-                    affiliations=v("Affiliations"),
+                    affiliations=self.affiliations(row, institutions),
                     roles=v("Roles"),
                     orcid=v("ORCID"),
                     description=v("Description"),
@@ -1458,30 +1527,6 @@ class _Reader:
                         organism=organism_id, characteristics=characteristics, comments=v("Comments"))
             )
 
-        data_files = []
-        for row in self.table("Files", FILES):
-            v = lambda header, row=row: self.value(row, _by_header(FILES, header))  # noqa: E731
-            name = self.name(row, FILES[0], "Files", "file")
-            if not name:
-                continue
-            identifier = self.mint(f"datafile/{slug(name)}")
-            self.names["file"][name] = identifier
-            file_format = v("Format")
-            data_files.append(
-                _record(
-                    id=identifier,
-                    asset_type="MIMDataFile",
-                    title=name,
-                    assay_reference=screen_id,
-                    format={"id": f"{namespace}format/{slug(file_format)}", "title": file_format}
-                    if file_format
-                    else None,
-                    location=v("Location"),
-                    description=v("Description"),
-                    comments=v("Comments"),
-                )
-            )
-
         protocols = []
         for row in self.table("Protocols", PROTOCOLS):
             v = lambda header, row=row: self.value(row, _by_header(PROTOCOLS, header))  # noqa: E731
@@ -1490,7 +1535,8 @@ class _Reader:
                 continue
             identifier = self.mint(f"protocol/{screen_key}/{slug(name)}")
             self.names["protocol"][name] = identifier
-            document = v("File")
+            document = data_file(v("Document"), v("Document format"), v("Document location"),
+                                 row.cells.get("document", (f"Protocols!A{row.number}", None))[0])
             protocols.append(
                 _record(
                     id=identifier,
@@ -1610,7 +1656,7 @@ class _Reader:
                 manufacturer=scr(LIBRARY, "Manufacturer"),
                 experimental_conditions=scr(LIBRARY, "Experimental conditions"),
                 quality_control_description=scr(LIBRARY, "Quality control description"),
-                library_file=scr(LIBRARY, "Library file"),
+                library_file=library_file,
                 description=scr(LIBRARY, "Description"),
                 comments=scr(LIBRARY, "Comment"),
             )
@@ -1761,8 +1807,8 @@ class _Reader:
             comments=inv(PROJECT, "Comment"),
             investigations=[investigation],
         )
-        profile_version = inv(PACKAGE, "HCS profile version")
-        schema_version = inv(PACKAGE, "MIM schema version")
+        profile_version = pkg(PACKAGE, "HCS profile version")
+        schema_version = pkg(PACKAGE, "MIM schema version")
         profile = None
         if profile_version or schema_version:
             profile = _record(
@@ -1774,10 +1820,10 @@ class _Reader:
             )
         return _record(
             id=f"{namespace}package/{package_name}",
-            title=inv(PACKAGE, "Title"),
-            description=inv(PACKAGE, "Description"),
-            version=inv(PACKAGE, "Version"),
-            comments=inv(PACKAGE, "Comment"),
+            title=pkg(PACKAGE, "Title"),
+            description=pkg(PACKAGE, "Description"),
+            version=pkg(PACKAGE, "Version"),
+            comments=pkg(PACKAGE, "Comment"),
             project=project,
             agents=people,
             institutions=institutions,
@@ -1810,16 +1856,18 @@ def _quantity_value(number: float | None, unit: dict | None) -> dict | None:
     return _record(value_type="MIMQuantityValue", numeric_value=number, unit=unit)
 
 
-def read_workbook(source: str | Path | io.IOBase, warnings: list[str] | None = None) -> dict:
+def read_workbook(source: str | Path | io.IOBase, warnings: list[str] | None = None,
+                  namespace: str | None = None) -> dict:
     """Read an HCS workbook into a package (a dict shaped like the example YAML).
 
     Raises :class:`WorkbookError` listing every problem found, so that all of them can be fixed at once.
     Recommended fields that are empty are not problems: give a list as ``warnings`` to receive them,
-    as 'Sheet!cell: message'.
+    as 'Sheet!cell: message'. ``namespace`` is the identifier namespace, instead of the one on the
+    workbook's hidden Package sheet (default https://example.org/).
     """
     workbook = openpyxl.load_workbook(source, read_only=True, data_only=True)
     try:
-        reader = _Reader(workbook)
+        reader = _Reader(workbook, namespace)
         package = reader.read()
     finally:
         workbook.close()
@@ -1916,6 +1964,8 @@ def main(argv: list[str] | None = None) -> int:
     read = commands.add_parser("read", help="read an HCS workbook into a package (YAML)")
     read.add_argument("workbook", type=Path)
     read.add_argument("package", type=Path)
+    read.add_argument("--namespace", metavar="IRI",
+                      help="identifier namespace, instead of the one on the workbook's hidden Package sheet")
     check = commands.add_parser("check", help="check that packages survive a workbook round trip")
     check.add_argument("packages", type=Path, nargs="+")
     template = commands.add_parser("template", help="write an empty HCS workbook")
@@ -1929,7 +1979,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "read":
         warnings: list[str] = []
         try:
-            package = read_workbook(args.workbook, warnings)
+            package = read_workbook(args.workbook, warnings, args.namespace)
         except WorkbookError as error:
             print(error, file=sys.stderr)
             return 1
