@@ -128,8 +128,67 @@ def test_sample_can_reference_a_strain(schema_view):
     assert not strain.inlined and not strain.multivalued
 
 
-def test_agent_roles_are_optional(schema_view):
-    assert not schema_view.induced_slot("roles", "MIMAgent").required
+def test_roles_belong_to_a_contribution_and_are_optional(schema_view):
+    # A person can have different roles in different records, so the roles are on the contribution.
+    assert not schema_view.induced_slot("roles", "MIMContribution").required
+    assert schema_view.induced_slot("agent", "MIMContribution").required
+    assert "roles" not in {slot.name for slot in schema_view.class_induced_slots("MIMAgent")}
+
+
+def _slots(schema_view, class_name: str) -> dict:
+    return {slot.name: slot for slot in schema_view.class_induced_slots(class_name)}
+
+
+def test_one_value_has_one_place(schema_view):
+    # The imaging method is the assay's technology_type and each acquisition's imaging_method; the OMERO
+    # address is the image data's location; a channel's label is its title; a reagent has a manufacturer.
+    assert "microscope_type" not in _slots(schema_view, "MIMImagingInstrument")
+    assert "omero_screen_url" not in _slots(schema_view, "MIMScreen")
+    assert "channel_label" not in _slots(schema_view, "MIMImagingChannel")
+    assert "supplier" not in _slots(schema_view, "MIMScreeningReagent")
+    assert "manufacturer" in _slots(schema_view, "MIMScreeningReagent")
+
+
+def test_dose_and_duration_are_quantities(schema_view):
+    for name in ("dose", "duration"):
+        assert schema_view.induced_slot(name, "MIMScreenTreatment").range == "MIMQuantityValue"
+
+
+def test_external_references_and_seek_ids_reach_components_samples_and_agents(schema_view):
+    for class_name in ("MIMProtocolComponent", "MIMImagingInstrument", "MIMSoftwareComponent", "MIMScreeningReagent",
+                       "MIMSample"):
+        assert "external_references" in _slots(schema_view, class_name), class_name
+    for class_name in ("MIMPerson", "MIMInstitution", "MIMSample", "MIMOrganism", "MIMStrain"):
+        assert "seek_id" in _slots(schema_view, class_name), class_name
+    assert schema_view.induced_slot("visualized_entity_reference", "MIMImagingChannel").range == "MIMOntologyTerm"
+
+
+def test_the_package_has_a_license_dates_and_contributors(schema_view):
+    slots = _slots(schema_view, "MIMHCSPackage")
+    assert {"license", "created_on", "modified_on", "contributors"} <= set(slots)
+
+
+def test_profile_metadata_names_the_schema_it_conforms_to(schema_view):
+    slots = _slots(schema_view, "MIMProfileSpecificMetadata")
+    assert slots["conforms_to"].required
+    assert not {"profile_uri", "profile_version", "mim_schema_version"} & set(slots)
+
+
+def test_an_sirna_reagent_lists_its_duplexes(schema_view, validate):
+    assert schema_view.induced_slot("duplexes", "MIMScreeningReagent").range == "MIMSiRNADuplex"
+    assert not {"sense_sequence", "antisense_sequence", "duplex_identifiers"} & set(
+        _slots(schema_view, "MIMScreeningReagent"))
+    reagent = {"id": "ex:sirna", "component_type": "MIMScreeningReagent", "duplexes": [
+        {"catalog_number": "D-1", "sense_sequence": "ACGUACGU", "antisense_sequence": "ACGUACGU"},
+        {"catalog_number": "D-2"},
+    ]}
+    assert validate({"id": "ex:pkg", "project": {"id": "ex:project"}, "screening_reagents": [reagent]},
+                    "MIMHCSPackage") == []
+
+
+def test_contact_person_is_a_person_and_a_developer_an_agent(schema_view):
+    assert schema_view.induced_slot("contact_person", "MIMInvestigation").range == "MIMPerson"
+    assert schema_view.induced_slot("developer", "MIMSoftwareComponent").range == "MIMAgent"
 
 
 def test_back_reference_candidates_cover_the_example(schema_view, checker):

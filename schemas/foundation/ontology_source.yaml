@@ -38,6 +38,7 @@ classes:
       - MIMIdentifiedMixin
       - MIMNamedMixin
       - MIMDescribedMixin
+      - MIMCommentedMixin
       - MIMVersionedMixin
     extra_slots:
       allowed: true

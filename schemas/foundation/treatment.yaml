@@ -15,7 +15,7 @@ imports:
   - linkml:types
   - process
   - ontology_term
-  - value
+  - quantity_value
   - reagent_component
 default_prefix: mim
 default_range: string
@@ -57,12 +57,12 @@ classes:
         slot_uri: mim:hasReagent
         inlined: false
       dose:
-        description: Quantity/concentration of the agent administered.
-        range: MIMValue
+        description: Quantity or concentration of the agent administered, with its unit.
+        range: MIMQuantityValue
         slot_uri: mim:hasDose
         inlined: true
       duration:
-        description: Exposure duration for the treatment.
-        range: MIMValue
+        description: Exposure duration for the treatment, with its unit.
+        range: MIMQuantityValue
         slot_uri: mim:hasDuration
         inlined: true

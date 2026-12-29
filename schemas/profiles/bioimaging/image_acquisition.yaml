@@ -49,8 +49,9 @@ classes:
       allowed: true
     attributes:
       imaging_method:
-        description: FBbi ontology term describing the microscopy imaging modality (e.g., confocal microscopy, bright-field
-          microscopy, fluorescence microscopy).
+        description: FBbi ontology term for the imaging method of this acquisition (e.g., confocal microscopy,
+          bright-field microscopy, fluorescence microscopy). The acquisitions of one assay can use different methods;
+          the assay's technology_type classifies the assay as a whole.
         range: MIMOntologyTerm
         slot_uri: mim:hasImagingMethod
         inlined: true

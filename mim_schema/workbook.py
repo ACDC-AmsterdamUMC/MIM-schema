@@ -32,7 +32,8 @@ Sheets
     Channels, Library, Plates, Wells
                      one row per imaging channel, reagent, plate and well
     Terms (hidden)   the ontology term lists behind the dropdowns
-    Package (hidden) the package itself: identifier namespace, name, versions and comments
+    Package (hidden) the package itself: identifier namespace, name, version, comments and the schema it
+                     conforms to
 
 Identifiers (``ns`` is the identifier namespace, ``screen`` the slug of the screen's internal ID;
 a slug is the lower-cased name with every run of other characters replaced by ``-``; a second
@@ -89,7 +90,6 @@ from mim_schema import SCHEMA_VERSION, load_schema_view
 
 DEFAULT_NAMESPACE = "https://example.org/"
 MIM_NAMESPACE = "https://w3id.org/mim/"
-HCS_PROFILE_URI = "https://w3id.org/mim/profiles/bioimaging/hcs"
 HCS_SCHEMA_URI = "https://w3id.org/mim/schemas/{version}/profiles/bioimaging/hcs"
 
 # Term lists on the Terms sheet: key -> title. The reader finds a list by its title.
@@ -201,8 +201,9 @@ PACKAGE_SECTIONS: list[tuple[str, list[Column]]] = [
             _col("Description", slot="description", cls="MIMHCSPackage"),
             _col("Version", slot="version", cls="MIMHCSPackage"),
             _col("Comment", "lines", "comments", "MIMHCSPackage"),
-            _col("MIM schema version", slot="mim_schema_version", cls="MIMProfileSpecificMetadata"),
-            _col("HCS profile version", slot="profile_version", cls="MIMProfileSpecificMetadata"),
+            _col("Conforms to", slot="conforms_to", cls="MIMProfileSpecificMetadata",
+                 note="Publication URI of the schema that the package follows, with its version. mim_schema.workbook "
+                 "write fills it in."),
         ],
     ),
 ]
@@ -229,7 +230,8 @@ PROJECT_SECTIONS: list[tuple[str, list[Column]]] = [
             _col("Title", slot="title", cls="MIMInvestigation"),
             _col("Description", slot="description", cls="MIMInvestigation"),
             _col("Contact person", "ref", "contact_person", "MIMInvestigation", target="person", note=_PERSON_NOTE),
-            _col("Contributor", "refs", "contributors", "MIMInvestigation", target="person", note=_PERSON_NOTE),
+            _col("Contributor", "refs", "contributors", "MIMInvestigation", target="person",
+                 note=_PERSON_NOTE + " The Roles column of the People sheet gives each contributor's roles."),
             _col("Comment", "lines", "comments", "MIMInvestigation"),
         ],
     ),
@@ -261,7 +263,6 @@ SCREEN_SECTIONS: list[tuple[str, list[Column]]] = [
             _col("Number of biological replicates", "int", "declared_number_of_biological_replicates", "MIMScreen"),
             _col("Number of plates", "int", "declared_number_of_plates", "MIMScreen"),
             _col("Sites per well", "int", "sites_per_well", "MIMScreen"),
-            _col("OMERO screen URL", slot="omero_screen_url", cls="MIMScreen"),
             _col("External reference", "xrefs", "external_references", "MIMScreen", note="URL or CURIE."),
             _col("Sample", "refs", "samples", "MIMScreen", target="sample",
                  note="Name from the Samples sheet. The image acquisition takes these samples as its input."),
@@ -300,7 +301,6 @@ SCREEN_SECTIONS: list[tuple[str, list[Column]]] = [
         [
             _col("Name", slot="title", cls="MIMImagingInstrument",
                  note="The microscope identifier is built from it. The image acquisition uses this microscope."),
-            _col("Microscope type", "term", "microscope_type", "MIMImagingInstrument", terms="imaging_methods"),
             _col("Manufacturer", slot="manufacturer", cls="MIMImagingInstrument"),
             _col("Model number", slot="model_number", cls="MIMImagingInstrument"),
             _col("Description", slot="description", cls="MIMImagingInstrument"),
@@ -347,7 +347,9 @@ PEOPLE = [
     _col("Institution ROR", slot="ror", cls="MIMInstitution", width=30,
          note="One for each institution, in the same order, separated by '; '. An institution that several "
          "people share needs it only once."),
-    _col("Roles", "terms", "roles", "MIMPerson", terms="roles", note="Separated by '; '."),
+    _col("Roles", "terms", "roles", "MIMContribution", terms="roles",
+         note="The person's roles in the investigation, separated by '; '. Only for a person named as a Contributor "
+         "on the Project sheet."),
     _col("Description", slot="description", cls="MIMPerson", width=40),
     _col("Comments", "lines", "comments", "MIMPerson", width=40, note="One per line."),
 ]
@@ -380,8 +382,7 @@ PROTOCOLS = [
 ]
 CHANNELS = [
     _col("Index", "int", "channel_index", "MIMImagingChannel"),
-    _col("Name", slot="title", cls="MIMImagingChannel", note="Defaults to the label."),
-    _col("Label", slot="channel_label", cls="MIMImagingChannel"),
+    _col("Label", slot="title", cls="MIMImagingChannel"),
     _col("Visualization method", "term", "visualization_method", "MIMImagingChannel", terms="visualization_methods",
          width=30),
     _col("Visualized entity", slot="visualized_entity", cls="MIMImagingChannel"),
@@ -392,7 +393,7 @@ REAGENTS = [
     _col("Name", slot="title", cls="MIMScreeningReagent", required=True, width=26,
          note="The Wells sheet refers to the reagent by this name."),
     _col("Reagent modality", "term", "reagent_modality", "MIMScreeningReagent", terms="reagent_modalities"),
-    _col("Supplier", slot="supplier", cls="MIMScreeningReagent"),
+    _col("Manufacturer", slot="manufacturer", cls="MIMScreeningReagent"),
     _col("Catalog number", slot="catalog_number", cls="MIMScreeningReagent"),
     _col("Lot number", slot="lot_number", cls="MIMScreeningReagent"),
     _col("Target gene symbol", slot="target_gene_symbol", cls="MIMScreeningReagent"),
@@ -760,9 +761,9 @@ class _Writer:
         for plate in screen.get("plates") or []:
             self.names[plate.get("id")] = _text(plate.get("title"))
 
-        versions = (profile.get("mim_schema_version"), profile.get("profile_version"))
+        conforms_to = profile.get("conforms_to")
         if not package:
-            versions = (SCHEMA_VERSION, SCHEMA_VERSION)
+            conforms_to = HCS_SCHEMA_URI.format(version=SCHEMA_VERSION)
         package_sheet = self.key_values(
             "Package",
             PACKAGE_SECTIONS,
@@ -773,8 +774,7 @@ class _Writer:
                 (PACKAGE, "Description"): package.get("description"),
                 (PACKAGE, "Version"): package.get("version"),
                 (PACKAGE, "Comment"): package.get("comments"),
-                (PACKAGE, "MIM schema version"): versions[0],
-                (PACKAGE, "HCS profile version"): versions[1],
+                (PACKAGE, "Conforms to"): conforms_to,
             },
         )
         project_sheet = self.key_values(
@@ -785,13 +785,13 @@ class _Writer:
                 (PROJECT, "Description"): project.get("description"),
                 (PROJECT, "Web link"): project.get("web_link"),
                 (PROJECT, "Institution"): project.get("institutions"),
-                (PROJECT, "Member"): project.get("members"),
+                (PROJECT, "Member"): _agents(project.get("members")),
                 (PROJECT, "Comment"): project.get("comments"),
                 (INVESTIGATION, "Internal ID"): investigation.get("internal_id"),
                 (INVESTIGATION, "Title"): investigation.get("title"),
                 (INVESTIGATION, "Description"): investigation.get("description"),
                 (INVESTIGATION, "Contact person"): investigation.get("contact_person"),
-                (INVESTIGATION, "Contributor"): investigation.get("contributors"),
+                (INVESTIGATION, "Contributor"): _agents(investigation.get("contributors")),
                 (INVESTIGATION, "Comment"): investigation.get("comments"),
                 (STUDY, "Internal ID"): study.get("internal_id"),
                 (STUDY, "Title"): study.get("title"),
@@ -803,6 +803,9 @@ class _Writer:
         )
 
         people = _Table("People", PEOPLE)
+        investigation_roles = {
+            c.get("agent"): c.get("roles") for c in investigation.get("contributors") or [] if isinstance(c, dict)
+        }
         for person in package.get("agents") or []:
             name = _person_name(person)
             user_name = _key_from_id(person.get("id"), namespace + "agent/")
@@ -812,7 +815,8 @@ class _Writer:
                 self.row(PEOPLE, person, name=name if person.get("title") else None,
                          user_name=user_name if user_name != slug(name) else None,
                          institution=[_text(institution.get("title")) for institution in affiliated],
-                         institution_ror=SEPARATOR.join(rors) if any(rors) else None)
+                         institution_ror=SEPARATOR.join(rors) if any(rors) else None,
+                         roles=investigation_roles.get(person.get("id")))
             )
 
         definitions = [d for d in package.get("sample_characteristic_definitions") or [] if isinstance(d, dict)]
@@ -863,10 +867,7 @@ class _Writer:
 
         channels = _Table("Channels", CHANNELS)
         for channel in image_data.get("channels") or []:
-            title = channel.get("title")
-            channels.rows.append(
-                self.row(CHANNELS, channel, name=None if title == channel.get("channel_label") else title)
-            )
+            channels.rows.append(self.row(CHANNELS, channel))
         reagents = _Table("Library", REAGENTS)
         for reagent in package.get("screening_reagents") or []:
             reagents.rows.append(self.row(REAGENTS, reagent))
@@ -1462,6 +1463,7 @@ class _Reader:
 
         institutions: list[dict] = []
         people = []
+        roles_of: dict[str, tuple[str, list]] = {}  # person id -> (cell, roles in the investigation)
         for row in self.table("People", PEOPLE):
             v = lambda header, row=row: self.value(row, _by_header(PEOPLE, header))  # noqa: E731
             default = " ".join(part for part in (v("First name"), v("Middle name"), v("Last name")) if part)
@@ -1470,6 +1472,8 @@ class _Reader:
                 continue
             identifier = self.mint(f"agent/{slug(v('User name') or name)}")
             self.names["person"][name] = identifier
+            if v("Roles"):
+                roles_of[identifier] = (row.cells[_by_header(PEOPLE, "Roles").key][0], v("Roles"))
             people.append(
                 _record(
                     id=identifier,
@@ -1480,7 +1484,6 @@ class _Reader:
                     title=v("Name") or default,
                     email=v("Email"),
                     affiliations=self.affiliations(row, institutions),
-                    roles=v("Roles"),
                     orcid=v("ORCID"),
                     description=v("Description"),
                     comments=v("Comments"),
@@ -1571,7 +1574,7 @@ class _Reader:
                     component_type="MIMScreeningReagent",
                     title=name,
                     reagent_modality=v("Reagent modality"),
-                    supplier=v("Supplier"),
+                    manufacturer=v("Manufacturer"),
                     catalog_number=v("Catalog number"),
                     lot_number=v("Lot number"),
                     target_gene_symbol=v("Target gene symbol"),
@@ -1590,7 +1593,6 @@ class _Reader:
                 id=self.mint(f"instrument/{slug(name)}"),
                 component_type="MIMImagingInstrument",
                 title=scr(MICROSCOPE, "Name"),
-                microscope_type=scr(MICROSCOPE, "Microscope type"),
                 manufacturer=scr(MICROSCOPE, "Manufacturer"),
                 model_number=scr(MICROSCOPE, "Model number"),
                 description=scr(MICROSCOPE, "Description"),
@@ -1631,8 +1633,7 @@ class _Reader:
                         is_transmission_channel=v("Transmission channel"),
                         visualization_method=v("Visualization method"),
                         visualized_entity=v("Visualized entity"),
-                        channel_label=v("Label"),
-                        title=v("Name") or v("Label"),
+                        title=v("Label"),
                         comments=v("Comments"),
                     )
                 )
@@ -1773,7 +1774,6 @@ class _Reader:
             declared_number_of_biological_replicates=scr(SCREEN, "Number of biological replicates"),
             declared_number_of_plates=scr(SCREEN, "Number of plates"),
             sites_per_well=scr(SCREEN, "Sites per well"),
-            omero_screen_url=scr(SCREEN, "OMERO screen URL"),
             external_references=scr(SCREEN, "External reference"),
             comments=scr(SCREEN, "Comment"),
             library=library["id"] if library else None,
@@ -1792,13 +1792,18 @@ class _Reader:
             assays=[screen],
         )
         investigation_internal_id = inv(INVESTIGATION, "Internal ID")
+        contributor_ids = inv(INVESTIGATION, "Contributor") or []
+        for person_id, (where, _) in roles_of.items():
+            if person_id not in contributor_ids:
+                self.problem(where, "Roles are the person's roles in the investigation; name the person as a "
+                             "Contributor on the Project sheet")
         investigation = _record(
             id=self.mint(f"investigation/{slug(investigation_internal_id or inv(INVESTIGATION, 'Title') or '')}"),
             internal_id=investigation_internal_id,
             title=inv(INVESTIGATION, "Title"),
             description=inv(INVESTIGATION, "Description"),
             contact_person=inv(INVESTIGATION, "Contact person"),
-            contributors=inv(INVESTIGATION, "Contributor"),
+            contributors=[_record(agent=i, roles=roles_of.get(i, ("", []))[1]) for i in contributor_ids],
             comments=inv(INVESTIGATION, "Comment"),
             studies=[study],
         )
@@ -1809,21 +1814,14 @@ class _Reader:
             description=inv(PROJECT, "Description"),
             web_link=inv(PROJECT, "Web link"),
             institutions=inv(PROJECT, "Institution"),
-            members=inv(PROJECT, "Member"),
+            members=[_record(agent=i) for i in inv(PROJECT, "Member") or []],
             comments=inv(PROJECT, "Comment"),
             investigations=[investigation],
         )
-        profile_version = pkg(PACKAGE, "HCS profile version")
-        schema_version = pkg(PACKAGE, "MIM schema version")
+        conforms_to = pkg(PACKAGE, "Conforms to")
         profile = None
-        if profile_version or schema_version:
-            profile = _record(
-                id=f"{namespace}profile-metadata/{package_name}",
-                profile_uri=HCS_PROFILE_URI,
-                profile_version=profile_version,
-                mim_schema_version=schema_version,
-                conforms_to=HCS_SCHEMA_URI.format(version=profile_version) if profile_version else None,
-            )
+        if conforms_to:
+            profile = _record(id=f"{namespace}profile-metadata/{package_name}", conforms_to=conforms_to)
         return _record(
             id=f"{namespace}package/{package_name}",
             title=pkg(PACKAGE, "Title"),
@@ -1845,6 +1843,11 @@ class _Reader:
             screen_treatments=treatments,
             profile_specific_metadata=[profile] if profile else None,
         )
+
+
+def _agents(contributions: Any) -> list[Any]:
+    """The agents of a list of contributions (records with an agent and the agent's roles)."""
+    return [c.get("agent") if isinstance(c, dict) else c for c in contributions or []]
 
 
 def _by_header(columns: list[Column], header: str) -> Column:

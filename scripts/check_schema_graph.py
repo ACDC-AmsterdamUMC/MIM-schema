@@ -783,6 +783,32 @@ def main(argv: list[str] | None = None) -> int:
             if not (extra is not None and getattr(extra, "allowed", None) is True):
                 errors.append(f"{class_name}: missing 'extra_slots: {{allowed: true}}' (project policy)")
 
+        # Project rule: every record that has an identifier can carry comments.
+        for class_name, definition in sorted(classes.items()):
+            if definition.mixin:
+                continue
+            induced = sv.class_induced_slots(class_name)
+            if any(slot.identifier for slot in induced) and not any(slot.name == "comments" for slot in induced):
+                errors.append(f"{class_name}: has an identifier but no comments; add MIMCommentedMixin (project rule)")
+
+        # Project rule: a type designator is required where its class is abstract, and defaults to the
+        # class where the class is concrete, so that a record of the class itself may leave it out.
+        for class_name, definition in sorted(classes.items()):
+            for slot_name, slot in (definition.attributes or {}).items():
+                if not slot.designates_type:
+                    continue
+                default = f"string({class_name})"
+                if definition.abstract and (not slot.required or slot.ifabsent):
+                    errors.append(
+                        f"{class_name}.{slot_name}: the type designator of an abstract class is required and has "
+                        f"no ifabsent (project rule)"
+                    )
+                elif not definition.abstract and (slot.required or slot.ifabsent != default):
+                    errors.append(
+                        f"{class_name}.{slot_name}: the type designator of a concrete class is not required and "
+                        f"defaults to the class (ifabsent: {default}) (project rule)"
+                    )
+
         tree_roots = [name for name, definition in classes.items() if definition.tree_root]
         if len(tree_roots) > 1:
             warnings.append("multiple tree roots: " + ", ".join(tree_roots))

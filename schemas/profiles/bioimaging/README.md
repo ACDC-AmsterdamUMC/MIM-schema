@@ -36,8 +36,8 @@ The first version shipped REMBI biosample templates as TAB and YAML files in a `
 | [`bioimaging.yaml`](bioimaging.yaml) | | | Index module: imports the four modules below | REMBI, MIHCSME |
 | [`image_acquisition.yaml`](image_acquisition.yaml) | `MIMImageAcquisition` | `MIMProcess` | Imaging method, instrument used, interval between time points | REMBI, MIHCSME |
 | [`image_data.yaml`](image_data.yaml) | `MIMImageData` | `MIMDataFile` | Image size in X, Y, Z, C and T; physical pixel size; the acquisition that produced it; its channels | REMBI, MIHCSME |
-| [`imaging_channel.yaml`](imaging_channel.yaml) | `MIMImagingChannel` | | Channel index; transmitted light or not; visualization method; visualized entity; label; excitation and emission wavelengths; exposure time | REMBI, MIHCSME |
-| [`imaging_instrument.yaml`](imaging_instrument.yaml) | `MIMImagingInstrument` | `MIMHardwareComponent` | Microscope type; Micro-Meta App reference; objective magnification and numerical aperture; immersion medium; detector type | REMBI, with MIM extensions |
+| [`imaging_channel.yaml`](imaging_channel.yaml) | `MIMImagingChannel` | | Channel index; transmitted light or not; visualization method; visualized entity and its ontology term; label (the channel's title); excitation and emission wavelengths; exposure time | REMBI, MIHCSME |
+| [`imaging_instrument.yaml`](imaging_instrument.yaml) | `MIMImagingInstrument` | `MIMHardwareComponent` | Micro-Meta App reference; external references; objective magnification and numerical aperture; immersion medium; detector type | REMBI, with MIM extensions |
 
 ## REMBI components in MIM
 
@@ -58,12 +58,13 @@ The `hcs` sub-profile models MIHCSME screens. Its index module, [`hcs/hcs.yaml`]
 
 | Module | Classes | Extends | What it records |
 |---|---|---|---|
-| [`hcs.yaml`](hcs/hcs.yaml) | `MIMHCSPackage` | `MIMPackage` | Root object of an HCS package; adds four registries: `imaging_instruments`, `image_data_files`, `screening_libraries`, `screening_reagents` |
-| [`screen.yaml`](hcs/screen.yaml) | `MIMScreen` | `MIMAssay` | Screen stage, declared numbers of replicates and plates, OMERO screen URL, library, plates |
+| [`hcs.yaml`](hcs/hcs.yaml) | `MIMHCSPackage` | `MIMPackage` | Root object of an HCS package; adds five registries: `imaging_instruments`, `image_data_files`, `screening_libraries`, `screening_reagents`, `screen_treatments` |
+| [`screen.yaml`](hcs/screen.yaml) | `MIMScreen` | `MIMAssay` | Screen stage, declared numbers of replicates and plates, library, plates |
 | | `MIMScreeningLibrary` | | Library type, experimental conditions, quality control, library file |
 | [`plate.yaml`](hcs/plate.yaml) | `MIMPlate` | | Plate type and format, bottom material and thickness, maximum well volume, wells |
 | [`well.yaml`](hcs/well.yaml) | `MIMWell` | | Address and coordinates, role (sample or control), quality control status, field layout, sample, treatments, image acquisition, image files |
-| [`reagent.yaml`](hcs/reagent.yaml) | `MIMScreeningReagent` | `MIMReagentComponent` | Compound, siRNA, shRNA or gRNA; sequences; target gene; annotation builds |
+| [`reagent.yaml`](hcs/reagent.yaml) | `MIMScreeningReagent` | `MIMReagentComponent` | Compound, siRNA, shRNA or gRNA; manufacturer; siRNA duplexes, each with its catalog number and sequences; target gene; annotation builds |
+| | `MIMSiRNADuplex` | | One duplex of an siRNA reagent: catalog number, sense and antisense sequence |
 | | `MIMScreenTreatment` | `MIMTreatment` | Reagent, dose, duration, solvent or vehicle |
 
 `well.yaml` also defines two mixins: `MIMReplicateMixin` (replicate identifier, used by plates and wells) and `MIMSitesPerWellMixin` (fields imaged per well, used by screens and wells).

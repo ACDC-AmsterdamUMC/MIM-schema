@@ -48,6 +48,7 @@ classes:
       - MIMIdentifiedMixin
       - MIMNamedMixin
       - MIMDescribedMixin
+      - MIMCommentedMixin
       - MIMProvenanceMixin
       - MIMAssayReferenceMixin
     broad_mappings:

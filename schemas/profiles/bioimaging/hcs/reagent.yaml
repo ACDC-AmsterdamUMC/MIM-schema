@@ -17,7 +17,6 @@ imports:
   - ../../../foundation/reagent_component
   - ../../../foundation/treatment
   - ../../../foundation/ontology_term
-  - ../../../foundation/external_reference
 default_prefix: mim
 default_range: string
 
@@ -36,7 +35,8 @@ classes:
   MIMScreeningReagent:
     class_uri: mim:ScreeningReagent
     description: HCS perturbation reagent (small molecule compound, siRNA, shRNA, gRNA/CRISPR) extending foundation
-      MIMReagentComponent (inheriting id, title, description, version, comments, catalog_number, supplier, and lot_number).
+      MIMReagentComponent (inheriting id, title, description, version, comments, external_references, catalog_number,
+      lot_number, and manufacturer).
     instantiates:
       - mim:AlignmentMetadata
     annotations:
@@ -46,8 +46,6 @@ classes:
     slot_usage:
       component_type:
         equals_string: MIMScreeningReagent
-    mixins:
-      - MIMExternalReferencesMixin
     extra_slots:
       allowed: true
     attributes:
@@ -60,19 +58,14 @@ classes:
         description: Nucleic acid reagent pooling configuration (e.g., smartpool, single).
         range: string
         slot_uri: mim:hasSirnaPoolType
-      sense_sequence:
-        description: Nucleotide sense strand sequence for RNAi/CRISPR reagents.
-        range: string
-        slot_uri: mim:hasSenseSequence
-      antisense_sequence:
-        description: Nucleotide antisense strand sequence for RNAi reagents.
-        range: string
-        slot_uri: mim:hasAntisenseSequence
-      duplex_identifiers:
-        description: Individual duplex catalog identifiers composing a pooled siRNA reagent (e.g., DuplexNumber1..4).
-        range: string
-        slot_uri: mim:hasDuplexIdentifiers
+      duplexes:
+        description: The siRNA duplexes of this reagent, each with its catalog number and its two strands. A pooled
+          reagent lists several, a single siRNA one.
+        range: MIMSiRNADuplex
+        slot_uri: mim:hasDuplexes
         multivalued: true
+        inlined: true
+        inlined_as_list: true
       target_gene_symbol:
         description: Official HGNC or species gene symbol targeted by the reagent (e.g., CDC20, AAK1, IRF9).
         range: string
@@ -105,11 +98,30 @@ classes:
         description: Genome/transcriptome annotation build used during downstream screen analysis.
         range: string
         slot_uri: mim:hasAnalysisAnnotationBuild
+
+  MIMSiRNADuplex:
+    class_uri: mim:SiRNADuplex
+    description: One siRNA duplex of a screening reagent, with its catalog number and its two strands. A pooled reagent
+      (for example a SMARTpool) has several duplexes, a single siRNA one.
+    mixins:
+      - MIMCatalogItemMixin
+    extra_slots:
+      allowed: true
+    attributes:
+      sense_sequence:
+        description: Nucleotide sequence of the sense strand.
+        range: string
+        slot_uri: mim:hasSenseSequence
+      antisense_sequence:
+        description: Nucleotide sequence of the antisense strand.
+        range: string
+        slot_uri: mim:hasAntisenseSequence
+
   MIMScreenTreatment:
     class_uri: mim:ScreenTreatment
     description: Perturbation treatment applied to wells, extending foundation MIMTreatment (inheriting treatment_type,
-      dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data). Declared once in the
-      package's screen_treatments registry and referenced by id from each well it was applied to.
+      dose [MIMQuantityValue], duration [MIMQuantityValue], protocol, input_materials, and output_data). Declared once
+      in the package's screen_treatments registry and referenced by id from each well it was applied to.
     instantiates:
       - mim:AlignmentMetadata
     annotations:

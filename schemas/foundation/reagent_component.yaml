@@ -38,10 +38,6 @@ classes:
         equals_string: MIMReagentComponent
     mixins:
       - MIMCatalogItemMixin
+      - MIMManufacturerMixin
     extra_slots:
       allowed: true
-    attributes:
-      supplier:
-        description: Commercial supplier or manufacturer of the reagent.
-        range: string
-        slot_uri: mim:hasSupplier

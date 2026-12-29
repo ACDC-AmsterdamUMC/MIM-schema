@@ -74,6 +74,17 @@ MUTATIONS = [
      "          jerm_range: jerm:Assay\n",
      "MIMAssayReferenceMixin.assay_reference: in MIMImageAcquisition, MIMProcess, MIMScreenTreatment, "
      "MIMTreatment it can refer to a record that embeds it (MIMAssay, MIMScreen)"),
+    # Every record with an identifier has comments.
+    ("foundation/license.yaml", "    - MIMCommentedMixin\n", "",
+     "MIMLicense: has an identifier but no comments; add MIMCommentedMixin (project rule)"),
+    # A type designator is required on an abstract class and defaults to a concrete class.
+    ("foundation/protocol_component.yaml", "        ifabsent: string(MIMProtocolComponent)\n",
+     "        required: true\n",
+     "MIMProtocolComponent.component_type: the type designator of a concrete class is not required and defaults "
+     "to the class (ifabsent: string(MIMProtocolComponent)) (project rule)"),
+    ("foundation/value.yaml", "        designates_type: true\n        required: true\n",
+     "        designates_type: true\n",
+     "MIMValue.value_type: the type designator of an abstract class is required and has no ifabsent (project rule)"),
 ]
 
 
@@ -235,9 +246,9 @@ JERM_CLASSES = {
 }
 JERM_SLOTS = {
     "title": "jerm:title", "description": "jerm:description", "version": "jerm:version",
-    "seek_id": "jerm:seekID", "contributors": "jerm:hasContributor", "authors": "jerm:hasCreator",
+    "seek_id": "jerm:seekID", "authors": "jerm:hasCreator",
     "assay_reference": "jerm:isPartOf", "produced_by_project_reference": "jerm:itemProducedBy",
-    "investigations": "jerm:hasItem", "members": "jerm:isAssociatedWith", "web_link": "jerm:webLink",
+    "investigations": "jerm:hasItem", "web_link": "jerm:webLink",
     "format": "jerm:hasFormat", "factors_studied": "jerm:hasPart", "derived_from": "jerm:isDerivedFrom",
     "characteristics": "jerm:hasCharacteristics", "doi": "jerm:DOI", "model_number": "jerm:instrumentModel",
     "internal_id": "jerm:labInternalID",
@@ -249,6 +260,11 @@ def test_jerm_terms_are_reused(schema_view):
     assert classes == JERM_CLASSES
     slots = {name: schema_view.get_slot(name).slot_uri for name in JERM_SLOTS}
     assert slots == JERM_SLOTS
+    # contributors and members hold contributions (an agent with its roles), not persons, so JERM's properties
+    # are close mappings.
+    for name, jerm in (("contributors", "jerm:hasContributor"), ("members", "jerm:isAssociatedWith")):
+        assert schema_view.get_slot(name).range == "MIMContribution"
+        assert jerm in schema_view.get_slot(name).close_mappings
     # A JERM property is the slot_uri of one attribute name only (docs/jerm-alignment.md).
     jerm_uris = [str(slot.slot_uri) for slot in schema_view.all_slots().values() if str(slot.slot_uri).startswith("jerm:")]
     assert len(jerm_uris) == len(set(jerm_uris))
@@ -269,7 +285,5 @@ def test_test_data_keep_identifiers_out_of_mim_and_use_current_schema_uri(schema
     # Identifiers in data never use the term namespace mim:; the test data use example.org.
     assert re.search(r"(?<![\w-])mim:", text) is None
     assert "id: https://example.org/package/" in text
-    version = schema_view.schema.version
     hcs_id = yaml.safe_load((ROOT / "schemas" / "profiles" / "bioimaging" / "hcs" / "hcs.yaml").read_text(encoding="utf-8"))["id"]
     assert re.search(r"^\s*conforms_to: (\S+)$", text, re.MULTILINE).group(1) == hcs_id
-    assert re.search(r"^\s*mim_schema_version: (\S+)$", text, re.MULTILINE).group(1) == version

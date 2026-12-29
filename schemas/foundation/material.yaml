@@ -42,6 +42,7 @@ classes:
       - MIMNamedMixin
       - MIMDescribedMixin
       - MIMProvenanceMixin
+      - MIMCommentedMixin
     abstract: true
     extra_slots:
       allowed: true

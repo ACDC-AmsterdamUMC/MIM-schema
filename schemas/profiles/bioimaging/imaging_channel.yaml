@@ -15,7 +15,6 @@ imports:
   - linkml:types
   - ../../foundation/common
   - ../../foundation/ontology_term
-  - ../../foundation/external_reference
   - ../../foundation/quantity_value
 default_prefix: mim
 default_range: string
@@ -45,6 +44,10 @@ classes:
       - MIMIdentifiedMixin
       - MIMNamedMixin
       - MIMCommentedMixin
+    slot_usage:
+      title:
+        description: Short label of the channel, as image viewers and analysis pipelines show it (e.g., Nuclei,
+          CHOP-GFP, PI, AnV).
     extra_slots:
       allowed: true
     attributes:
@@ -70,16 +73,11 @@ classes:
         range: string
         slot_uri: mim:hasVisualizedEntity
       visualized_entity_reference:
-        description: Optional external identifier (e.g., HGNC, Ensembl, UniProt, GO) for the visualized biological
-          entity.
-        range: MIMExternalReference
+        description: Optional ontology or database term for the visualized biological entity, as a CURIE with its
+          label (e.g., an HGNC, Ensembl, UniProt or GO identifier). visualized_entity keeps the text as written.
+        range: MIMOntologyTerm
         slot_uri: mim:hasVisualizedEntityReference
         inlined: true
-      channel_label:
-        description: Short human- and pipeline-readable label assigned to the channel (e.g., Nuclei, CHOP-GFP, PI,
-          AnV).
-        range: string
-        slot_uri: mim:hasChannelLabel
       excitation_wavelength:
         description: Excitation wavelength setting with unit (e.g., 488 nm).
         range: MIMQuantityValue
