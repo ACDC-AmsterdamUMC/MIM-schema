@@ -36,7 +36,9 @@ def collect(data: dict) -> dict:
     acquisitions = []
     plates = []
     wells = []
-    treatments = []
+    treatments = []  # one entry per (well, treatment); wells reference the screen_treatments registry
+    screen_treatments = data.get("screen_treatments", []) or []
+    treatment_by_id = {item.get("id", ""): item for item in screen_treatments if isinstance(item, dict)}
     for investigation in investigations:
         for study in investigation.get("studies", []) or []:
             studies.append((investigation, study))
@@ -48,7 +50,8 @@ def collect(data: dict) -> dict:
                     plates.append((investigation, study, screen, plate))
                     for well in plate.get("wells", []) or []:
                         wells.append((investigation, study, screen, plate, well))
-                        for treatment in well.get("treatments", []) or []:
+                        for item in well.get("treatments", []) or []:
+                            treatment = treatment_by_id.get(item, {"id": item}) if isinstance(item, str) else item
                             treatments.append((investigation, study, screen, plate, well, treatment))
     channels = []
     for image_data in data.get("image_data_files", []) or []:
@@ -63,6 +66,7 @@ def collect(data: dict) -> dict:
         "plates": plates,
         "wells": wells,
         "treatments": treatments,
+        "screen_treatments": screen_treatments,
         "channels": channels,
         "agents": data.get("agents", []) or [],
         "institutions": data.get("institutions", []) or [],
@@ -114,7 +118,7 @@ def metadata_rows(collected: dict, data: dict) -> list[list]:
             "data_files", "documents", "models", "presentations", "workflows",
             "ontology_sources", "factors", "publications", "funding", "licenses",
             "profile_specific_metadata", "imaging_instruments", "image_data_files",
-            "screening_libraries", "screening_reagents",
+            "screening_libraries", "screening_reagents", "screen_treatments",
         },
     )
     flatten_kv(rows, "Project", collected["project"].get("id", "project"), collected["project"], "project", exclude={"investigations"})
@@ -281,6 +285,8 @@ def registry_rows(collected: dict, data: dict) -> tuple[list[str], list[list]]:
         add("MIMImagingInstrument", instrument)
     for reagent in collected["reagents"]:
         add("MIMScreeningReagent", reagent)
+    for treatment in collected["screen_treatments"]:
+        add("MIMScreenTreatment", treatment)
     for metadata in collected["profile_metadata"]:
         add("MIMProfileSpecificMetadata", metadata)
     return ["EntityType", "ID", "Title", "AttributesJSON"], rows
@@ -383,7 +389,7 @@ def json_entities(collected: dict, data: dict) -> tuple[list[str], list[list]]:
             "data_files", "documents", "models", "presentations", "workflows",
             "ontology_sources", "factors", "publications", "funding", "licenses",
             "profile_specific_metadata", "imaging_instruments", "image_data_files",
-            "screening_libraries", "screening_reagents",
+            "screening_libraries", "screening_reagents", "screen_treatments",
         },
     )
     rows.append(["MIMHCSPackage", package_summary.get("id", ""), json.dumps(package_summary, ensure_ascii=False)])
@@ -407,7 +413,7 @@ def json_entities(collected: dict, data: dict) -> tuple[list[str], list[list]]:
         ("MIMOrganism", "organisms"), ("MIMScreeningLibrary", "libraries"),
         ("MIMDataFile", "data_files"), ("MIMImageData", "image_data_files"),
         ("MIMImagingInstrument", "imaging_instruments"), ("MIMScreeningReagent", "reagents"),
-        ("MIMProfileSpecificMetadata", "profile_metadata"),
+        ("MIMScreenTreatment", "screen_treatments"), ("MIMProfileSpecificMetadata", "profile_metadata"),
     ]:
         for item in collected[key]:
             rows.append([entity_type, item.get("id", ""), json.dumps(item, ensure_ascii=False)])

@@ -1,13 +1,13 @@
-id: https://w3id.org/mim/schemas/1.0.0/profiles/bioimaging/hcs/screen
+id: https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs/screen
 name: mim_bioimaging_hcs_screen
 title: MIM HCS screen
 description: MIHCSME-aligned high-content screening assay extending foundation MIMAssay.
-version: 1.0.0
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -17,9 +17,7 @@ imports:
   - ../../../foundation/common
   - ../../../foundation/data_file
   - ../../../foundation/ontology_term
-  - ../../../foundation/external_reference
   - plate
-  - reagent
   - well
 default_prefix: mim
 default_range: string

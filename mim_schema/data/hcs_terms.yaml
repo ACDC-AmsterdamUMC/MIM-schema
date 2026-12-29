@@ -1,0 +1,124 @@
+# Term lists of the high content screening (HCS) profile. They add to foundation_terms.yaml and
+# bioimaging_terms.yaml; a list that more than one file has is joined in that order: foundation, bioimaging,
+# HCS. foundation_terms.yaml says how the lists are checked and used.
+# The study types and assay types are lookup sheets of the MIHCSME template v3, with comment rows, entries
+# without a URI and repeated labels left out.
+lists:
+  study_types:
+    title: Study types
+    source: MIHCSME template v3 (LEI-MIHCSME.xlsx), sheet _efo_studytypes
+    terms:
+    - label: high content analysis of cells
+      curie: EFO:0005397
+    - label: high content screen
+      curie: EFO:0007550
+  assay_types:
+    title: Assay types
+    source: MIHCSME template v3 (LEI-MIHCSME.xlsx), sheet _efo_assaytypes
+    terms:
+    - label: high content analysis of cells
+      curie: EFO:0005397
+    - label: high content analysis of cells by molecular content
+      curie: EFO:0005398
+    - label: high content analysis of cells by morphological and physical properties
+      curie: EFO:0005399
+    - label: high content screen
+      curie: EFO:0007550
+    - label: high content screen of cells in a gene deletion library
+      curie: EFO:0007552
+    - label: high content screen of cells in treated with a compound library
+      curie: EFO:0007553
+    - label: high content screen of cells treated with library of siRNAs
+      curie: EFO:0007551
+  library_types:
+    title: Library types
+    source: Experimental Factor Ontology (EFO), BioAssay Ontology (BAO, where EFO has no term) and OBI (cDNA library);
+      labels checked against the EBI Ontology Lookup Service on 2026-12-24 and 2026-12-28
+    terms:
+    - label: compound library
+      curie: EFO:0007569
+    - label: FDA-approved compound library
+      curie: BAO:0700004
+    - label: RNAi library
+      curie: EFO:0007563
+    - label: siRNA library
+      curie: EFO:0007564
+    - label: shRNA library
+      curie: BAO:0002039
+    - label: miRNA library
+      curie: BAO:0000664
+    - label: gene deletion library
+      curie: EFO:0007560
+    - label: haploid deletion library
+      curie: EFO:0007561
+    - label: diploid homozygous deletion library
+      curie: EFO:0007562
+    - label: cDNA library
+      curie: OBI:0002754
+    - label: tag protein fusion library
+      curie: EFO:0007565
+    - label: GFP protein fusion library
+      curie: EFO:0007566
+    - label: YFP protein fusion library
+      curie: EFO:0007567
+    - label: HA-Flag protein fusion library
+      curie: EFO:0007568
+  reagent_modalities:
+    title: Reagent modalities
+    source: BioAssay Ontology (BAO), its screened entities; Sequence Ontology (SO) and ChEBI where BAO has no term;
+      labels checked against the EBI Ontology Lookup Service on 2026-12-28
+    terms:
+    - label: small molecule
+      curie: BAO:0000176
+    - label: siRNA
+      curie: BAO:0000324
+    - label: esiRNA
+      curie: BAO:0000544
+    - label: shRNA
+      curie: BAO:0000323
+    - label: miRNA
+      curie: BAO:0000322
+    - label: sgRNA
+      curie: SO:0001998
+    - label: morpholino oligonucleotide
+      curie: BAO:0000313
+    - label: antisense oligonucleotide
+      curie: CHEBI:76720
+    - label: cDNA
+      curie: BAO:0000315
+    - label: ORF
+      curie: SO:0000236
+    - label: antibody
+      curie: BAO:0000502
+    - label: peptide
+      curie: CHEBI:16670
+    - label: protein
+      curie: CHEBI:36080
+  protocol_types:
+    title: Protocol types
+    source: Experimental Factor Ontology (EFO), the parts of an HCS protocol; labels checked against the EBI Ontology
+      Lookup Service on 2026-12-24 and 2026-12-28; 'acquistion' is how EFO's label spells it
+    terms:
+    - label: HCS library protocol
+      curie: EFO:0007571
+    - label: HCS image acquistion and feature extraction protocol
+      curie: EFO:0007572
+    - label: HCS data analysis protocol
+      curie: EFO:0007573
+  well_roles:
+    title: Well roles
+    source: Experimental Factor Ontology (EFO), NCI Thesaurus (NCIT) and BioAssay Ontology (BAO); labels
+      checked against the EBI Ontology Lookup Service on 2026-12-24 and 2026-12-28
+    terms:
+    - label: control
+      curie: EFO:0001461
+    - label: Positive Control
+      curie: NCIT:C64356
+    - label: Negative Control
+      curie: NCIT:C64357
+    - label: Vehicle Control
+      curie: NCIT:C184728
+    - label: Untreated Control
+      curie: NCIT:C184729
+    - label: background control
+      curie: BAO:0000334

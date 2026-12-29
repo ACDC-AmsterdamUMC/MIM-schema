@@ -1,13 +1,13 @@
-id: https://w3id.org/mim/schemas/1.0.0/foundation/common
+id: https://w3id.org/mim/schemas/0.1.0/foundation/common
 name: mim_foundation_common
 title: MIM common mixins
 description: Shared local mixins for identifier, name, description, provenance, versioning, comments, and SEEK IDs.
-version: 1.0.0
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -50,9 +50,13 @@ classes:
     attributes:
       id:
         description: >-
-          Unique URI or CURIE identifier for the entity, in a namespace the data provider controls
-          (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the
-          namespace of the schema's own terms.
+          Identifier of the record. The software that creates the record fills it in (for example
+          the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or
+          CURIE, unique and stable (it stays the same when the record changes), in a namespace the
+          data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the
+          schema's own terms. Records refer to each other by it. External identifiers, such as an
+          ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not
+          repeated here.
         range: uriorcurie
         slot_uri: mim:hasId
         identifier: true
@@ -67,6 +71,18 @@ classes:
         description: SEEK identifier for the entity (e.g., https://www.ebi.ac.uk/seek/projects/1).
         range: uri
         slot_uri: jerm:seekID
+  MIMInternalIdMixin:
+    class_uri: mim:InternalIdMixin
+    description: Adds the identifier that the lab uses for the record, for example in an electronic lab notebook.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      internal_id:
+        description: Internal experimental or ELN identifier of the record, kept as written (for example the MIHCSME
+          Investigation, Study or Assay internal ID).
+        range: string
+        slot_uri: jerm:labInternalID
   MIMNamedMixin:
     class_uri: mim:NamedMixin
     mixin: true

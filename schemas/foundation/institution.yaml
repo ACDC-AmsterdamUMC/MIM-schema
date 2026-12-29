@@ -1,20 +1,21 @@
-id: https://w3id.org/mim/schemas/1.0.0/foundation/institution
+id: https://w3id.org/mim/schemas/0.1.0/foundation/institution
 name: mim_foundation_institution
 title: MIM institution
-description: Institution participating in a project, investigation, or study.
-version: 1.0.0
+description: Institutions, and the departments and groups that are part of them. All are agents (MIMAgent), so they
+  can be credited as contributors; persons name institutions as their affiliations (person.yaml).
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   jerm: http://jermontology.org/ontology/JERMOntology#
   prov: http://www.w3.org/ns/prov#
   orcid: https://orcid.org/
 
 imports:
   - linkml:types
-  - common
+  - agent
 default_prefix: mim
 default_range: string
 
@@ -32,15 +33,19 @@ annotations:
 classes:
   MIMInstitution:
     class_uri: prov:Organization
+    description: An institution, such as a university, research institute, hospital, company, or funder. It is an
+      agent (a prov:Organization is a prov:Agent), so it can be credited as a contributor or member like a person.
+      Persons name it in affiliations, departments and groups in part_of, and funding records as funder. A package
+      declares it in its institutions registry.
+    is_a: MIMAgent
     instantiates:
       - mim:AlignmentMetadata
     annotations:
       alignment_status: mim_extended_with_mapping
       aligned_standards: PROV-O
-    mixins:
-      - MIMIdentifiedMixin
-      - MIMNamedMixin
-      - MIMDescribedMixin
+    slot_usage:
+      agent_type:
+        equals_string: MIMInstitution
     extra_slots:
       allowed: true
     attributes:
@@ -56,3 +61,46 @@ classes:
         description: Official homepage URL of the institution.
         range: uri
         slot_uri: mim:hasWebPage
+
+  MIMDepartment:
+    class_uri: mim:Department
+    description: A department or other organizational unit acting as an agent.
+    is_a: MIMAgent
+    mixins:
+      - MIMPartOfMixin
+    broad_mappings:
+      - prov:Organization
+    slot_usage:
+      agent_type:
+        equals_string: MIMDepartment
+    extra_slots:
+      allowed: true
+
+  MIMGroup:
+    class_uri: mim:Group
+    description: A group of people acting as an agent, for example a research group or a consortium.
+    is_a: MIMAgent
+    mixins:
+      - MIMPartOfMixin
+    broad_mappings:
+      - prov:Organization
+    slot_usage:
+      agent_type:
+        equals_string: MIMGroup
+    extra_slots:
+      allowed: true
+
+  MIMPartOfMixin:
+    class_uri: mim:PartOfMixin
+    description: Adds the institutions that a department or group is part of.
+    mixin: true
+    extra_slots:
+      allowed: true
+    attributes:
+      part_of:
+        description: Institutions this department or group is part of, for example the university of a department or
+          of a research group.
+        range: MIMInstitution
+        slot_uri: mim:partOf
+        multivalued: true
+        inlined: false

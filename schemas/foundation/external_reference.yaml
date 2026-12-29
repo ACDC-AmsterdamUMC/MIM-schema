@@ -1,13 +1,13 @@
-id: https://w3id.org/mim/schemas/1.0.0/foundation/external_reference
+id: https://w3id.org/mim/schemas/0.1.0/foundation/external_reference
 name: mim_foundation_external_reference
 title: MIM external reference
 description: Typed resolvable external reference.
-version: 1.0.0
+version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
 prefixes:
   linkml: https://w3id.org/linkml/
-  mim: https://w3id.org/mim/v1/
+  mim: https://w3id.org/mim/v0/
   jerm: http://jermontology.org/ontology/JERMOntology#
   orcid: https://orcid.org/
 
@@ -32,10 +32,20 @@ annotations:
 classes:
   MIMExternalReference:
     class_uri: mim:ExternalReference
+    instantiates:
+      - mim:IdenticalRepeatsMetadata
+    annotations:
+      identical_repeats_allowed: true
     mixins:
       - MIMIdentifiedMixin
       - MIMNamedMixin
       - MIMDescribedMixin
+    slot_usage:
+      id:
+        description: >-
+          The address of the referenced record, for example an IDR well URL or a PubChem compound
+          URL; it is the only place for it. References with the same address are the same
+          reference, and may repeat with identical content.
     extra_slots:
       allowed: true
     attributes:

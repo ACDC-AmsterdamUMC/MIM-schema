@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
 
 import openpyxl
@@ -94,6 +95,8 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
     imaging_instruments = data.get("imaging_instruments", []) or []
     libraries = data.get("screening_libraries", []) or []
     reagents = data.get("screening_reagents", []) or []
+    screen_treatments = data.get("screen_treatments", []) or []
+    treatment_by_id = {item.get("id", ""): item for item in screen_treatments if isinstance(item, dict)}
     profile_metadata = data.get("profile_specific_metadata", []) or []
 
     workbook = openpyxl.Workbook()
@@ -113,15 +116,17 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
 
     plates = []
     wells = []
-    treatments = []
+    well_treatments = []  # one entry per (well, treatment); wells reference the screen_treatments registry
     channels = []
     for investigation, study, screen in screens:
         for plate in screen.get("plates", []) or []:
             plates.append((investigation, study, screen, plate))
             for well in plate.get("wells", []) or []:
                 wells.append((investigation, study, screen, plate, well))
-                for treatment in well.get("treatments", []) or []:
-                    treatments.append((investigation, study, screen, plate, well, treatment))
+                for item in well.get("treatments", []) or []:
+                    treatment = treatment_by_id.get(item, {"id": item}) if isinstance(item, str) else item
+                    well_treatments.append((investigation, study, screen, plate, well, treatment))
+    wells_per_treatment = Counter(treatment.get("id", "") for *_, treatment in well_treatments)
     for image_data in image_data_files:
         for channel in image_data.get("channels", []) or []:
             channels.append((image_data, channel))
@@ -141,7 +146,8 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
         ["Screens", len(screens)],
         ["Plates", len(plates)],
         ["Wells", len(wells)],
-        ["Treatments", len(treatments)],
+        ["Treatments", len(screen_treatments)],
+        ["Well treatments", len(well_treatments)],
         ["Screening reagents", len(reagents)],
         ["Protocols", len(protocols)],
         ["Image data records", len(image_data_files)],
@@ -575,7 +581,7 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
         [
             "screen_id", "plate_id", "plate_title", "id", "title", "well_address", "row_coordinate",
             "column_coordinate", "replicate_id", "sample_reference", "image_acquisition",
-            "comments", "treatment_count",
+            "comments", "treatments",
         ],
         [
             [
@@ -591,29 +597,25 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
                 well.get("sample_reference", ""),
                 well.get("image_acquisition", ""),
                 ids(well.get("comments", [])),
-                len(well.get("treatments", []) or []),
+                ids(well.get("treatments", [])),
             ]
             for investigation, study, screen, plate, well in wells
         ],
     )
 
-    # Treatments
+    # Treatments (the screen_treatments registry: each treatment once)
     add_sheet(
         workbook,
         "MIM_Treatments",
         [
-            "screen_id", "plate_title", "well_address", "well_id", "id", "process_type",
+            "id", "process_type",
             "assay_reference", "title", "treatment_type_curie", "treatment_type_label",
             "reagent", "protocol", "dose_value_type", "dose_numeric", "dose_unit_curie",
             "dose_unit_label", "duration_value_type", "duration_numeric", "duration_unit_curie",
-            "duration_unit_label",
+            "duration_unit_label", "well_count",
         ],
         [
             [
-                screen.get("id", ""),
-                plate.get("title", ""),
-                well.get("well_address", ""),
-                well.get("id", ""),
                 treatment.get("id", ""),
                 treatment.get("process_type", ""),
                 treatment.get("assay_reference", ""),
@@ -630,8 +632,9 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
                 (treatment.get("duration") or {}).get("numeric_value", "") if isinstance(treatment.get("duration"), dict) else "",
                 term_id((treatment.get("duration") or {}).get("unit")) if isinstance(treatment.get("duration"), dict) else "",
                 label((treatment.get("duration") or {}).get("unit")) if isinstance(treatment.get("duration"), dict) else "",
+                wells_per_treatment.get(treatment.get("id", ""), 0),
             ]
-            for investigation, study, screen, plate, well, treatment in treatments
+            for treatment in screen_treatments
         ],
     )
 
@@ -639,7 +642,7 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
     add_sheet(
         workbook,
         "MIM_Reagents",
-        ["id", "component_type", "title", "reagent_modality_curie", "reagent_modality_label"],
+        ["id", "component_type", "title", "reagent_modality_curie", "reagent_modality_label", "comments"],
         [
             [
                 reagent.get("id", ""),
@@ -647,6 +650,7 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
                 reagent.get("title", ""),
                 term_id(reagent.get("reagent_modality")),
                 label(reagent.get("reagent_modality")),
+                ids(reagent.get("comments", [])),
             ]
             for reagent in reagents
         ],
@@ -672,7 +676,7 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
     # MIHCSME-style flat AssayConditions sheet
     assay_conditions = []
     sample_titles = {sample.get("id", ""): sample.get("title", "") for sample in samples}
-    for investigation, study, screen, plate, well, treatment in treatments:
+    for investigation, study, screen, plate, well, treatment in well_treatments:
         dose = treatment.get("dose", {}) if isinstance(treatment.get("dose"), dict) else {}
         duration = treatment.get("duration", {}) if isinstance(treatment.get("duration"), dict) else {}
         assay_conditions.append(
@@ -711,7 +715,7 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
     workbook.save(output_path)
     print(
         f"Wrote {output_path}: {len(plates)} plates, {len(wells)} wells, "
-        f"{len(treatments)} treatments, {len(reagents)} reagents"
+        f"{len(screen_treatments)} treatments ({len(well_treatments)} well treatments), {len(reagents)} reagents"
     )
 
 

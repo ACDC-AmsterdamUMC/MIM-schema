@@ -1,0 +1,256 @@
+# Term lists of the foundation part of MIM: lists that any domain can use. The term lists of a domain add to
+# them: bioimaging_terms.yaml for bioimaging, and hcs_terms.yaml for high content screening. A list that more
+# than one file has is joined in that order: foundation, bioimaging, HCS.
+# Each term is checked in the EBI Ontology Lookup Service (https://www.ebi.ac.uk/ols4) before it is added: its
+# label is the ontology's label, and the term is not obsolete.
+# The HCS workbook (mim_schema/workbook.py) offers the lists as dropdowns. A workbook copies them into its Terms
+# sheet, together with any other term its data uses; the reader takes the lists from that sheet.
+# The MIHCSME converter (scripts/convert_mihcsme.py) takes its terms from these lists too: it matches a value to
+# a label (case ignored) or to one of the term's synonyms (case kept). The synonyms of a unit are its exact
+# synonyms in UO, as OLS gives them; a synonym written with the micro sign (µM for uM) is the same unit
+# written another way.
+lists:
+  units:
+    title: Units
+    source: Units of Measurement Ontology (UO); labels checked against the EBI Ontology Lookup Service on 2026-12-23
+      and 2026-12-28, synonyms on 2026-12-28
+    terms:
+    - label: molar
+      curie: UO:0000062
+      synonyms: [M]
+    - label: millimolar
+      curie: UO:0000063
+      synonyms: [mM]
+    - label: micromolar
+      curie: UO:0000064
+      synonyms: [uM, µM]  # µM: uM with the micro sign
+    - label: nanomolar
+      curie: UO:0000065
+      synonyms: [nM]
+    - label: picomolar
+      curie: UO:0000066
+      synonyms: [pM]
+    - label: milligram per milliliter
+      curie: UO:0000176
+      synonyms: [mg/ml, milligram per millilitre]
+    - label: microgram per milliliter
+      curie: UO:0000274
+      synonyms: [ug/ml, µg/ml, microgram per millilitre]  # µg/ml: ug/ml with the micro sign
+    - label: nanogram per milliliter
+      curie: UO:0000275
+      synonyms: [ng/ml, nanogram per millilitre]
+    - label: milligram per liter
+      curie: UO:0000273
+      synonyms: [mg/L, milligram per litre]
+    - label: percent
+      curie: UO:0000187
+      synonyms: ['%']
+    - label: volume percentage
+      curie: UO:0000165
+      synonyms: ['% (v/v)']
+    - label: mass volume percentage
+      curie: UO:0000164
+      synonyms: ['(w/v)', weight-volume percentage]
+    - label: milliliter
+      curie: UO:0000098
+      synonyms: [ml, millilitre]
+    - label: microliter
+      curie: UO:0000101
+      synonyms: [ul, µl, microlitre]  # µl: ul with the micro sign
+    - label: nanoliter
+      curie: UO:0000102
+      synonyms: [nl, nanolitre]
+    - label: millisecond
+      curie: UO:0000028
+      synonyms: [ms]
+    - label: second
+      curie: UO:0000010
+      synonyms: [s]
+    - label: minute
+      curie: UO:0000031
+      synonyms: [min]
+    - label: hour
+      curie: UO:0000032
+      synonyms: [h]
+    - label: day
+      curie: UO:0000033
+    - label: week
+      curie: UO:0000034
+    - label: degree Celsius
+      curie: UO:0000027
+      synonyms: [C]
+    - label: gray
+      curie: UO:0000134
+      synonyms: [Gy]
+  taxa:
+    title: Taxa
+    source: NCBI Taxonomy (NCBITaxon); labels checked against the EBI Ontology Lookup Service on 2026-12-24 and
+      2026-12-28
+    terms:
+    - label: Homo sapiens
+      curie: NCBITaxon:9606
+    - label: Mus musculus
+      curie: NCBITaxon:10090
+    - label: Rattus norvegicus
+      curie: NCBITaxon:10116
+    - label: Cricetulus griseus
+      curie: NCBITaxon:10029
+    - label: Mesocricetus auratus
+      curie: NCBITaxon:10036
+    - label: Chlorocebus aethiops
+      curie: NCBITaxon:9534
+    - label: Chlorocebus sabaeus
+      curie: NCBITaxon:60711
+    - label: Macaca mulatta
+      curie: NCBITaxon:9544
+    - label: Canis lupus familiaris
+      curie: NCBITaxon:9615
+    - label: Sus scrofa
+      curie: NCBITaxon:9823
+    - label: Oryctolagus cuniculus
+      curie: NCBITaxon:9986
+    - label: Gallus gallus
+      curie: NCBITaxon:9031
+    - label: Xenopus laevis
+      curie: NCBITaxon:8355
+    - label: Danio rerio
+      curie: NCBITaxon:7955
+    - label: Drosophila melanogaster
+      curie: NCBITaxon:7227
+    - label: Caenorhabditis elegans
+      curie: NCBITaxon:6239
+    - label: Arabidopsis thaliana
+      curie: NCBITaxon:3702
+    - label: Saccharomyces cerevisiae
+      curie: NCBITaxon:4932
+    - label: Schizosaccharomyces pombe
+      curie: NCBITaxon:4896
+    - label: Candida albicans
+      curie: NCBITaxon:5476
+    - label: Dictyostelium discoideum
+      curie: NCBITaxon:44689
+    - label: Escherichia coli
+      curie: NCBITaxon:562
+    - label: Bacillus subtilis
+      curie: NCBITaxon:1423
+    - label: Pseudomonas aeruginosa
+      curie: NCBITaxon:287
+    - label: Staphylococcus aureus
+      curie: NCBITaxon:1280
+    - label: Mycobacterium tuberculosis
+      curie: NCBITaxon:1773
+    - label: Plasmodium falciparum
+      curie: NCBITaxon:5833
+    - label: Toxoplasma gondii
+      curie: NCBITaxon:5811
+    - label: Trypanosoma cruzi
+      curie: NCBITaxon:5693
+    - label: Leishmania donovani
+      curie: NCBITaxon:5661
+  material_types:
+    title: Material types
+    source: Cell Line Ontology (CLO), Experimental Factor Ontology (EFO), Cell Ontology (CL), NCI Thesaurus (NCIT) and
+      Uberon; labels checked against the EBI Ontology Lookup Service on 2026-12-24 and 2026-12-28
+    terms:
+    - label: cell line
+      curie: CLO:0000031
+    - label: primary cell
+      curie: EFO:0002660
+    - label: stem cell
+      curie: CL:0000034
+    - label: induced pluripotent stem cell
+      curie: EFO:0004905
+    - label: Organoid
+      curie: NCIT:C172259
+    - label: Co-Culture
+      curie: NCIT:C93168
+    - label: tissue
+      curie: UBERON:0000479
+    - label: Tissue Section
+      curie: NCIT:C158415
+    - label: embryo
+      curie: UBERON:0000922
+    - label: multicellular organism
+      curie: UBERON:0000468
+  roles:
+    title: Roles
+    source: Contributor Role Ontology (CRO), the CRediT roles; labels checked against the EBI Ontology Lookup Service
+      on 2026-12-28
+    terms:
+    - label: conceptualization role
+      curie: CREDIT:00000001
+    - label: data curation role
+      curie: CREDIT:00000002
+    - label: formal analysis role
+      curie: CREDIT:00000003
+    - label: funding acquisition role
+      curie: CREDIT:00000004
+    - label: investigation role
+      curie: CREDIT:00000005
+    - label: methodology role
+      curie: CREDIT:00000006
+    - label: project administration role
+      curie: CREDIT:00000007
+    - label: resources role
+      curie: CREDIT:00000008
+    - label: software role
+      curie: CREDIT:00000009
+    - label: supervision role
+      curie: CREDIT:00000010
+    - label: validation role
+      curie: CREDIT:00000011
+    - label: visualization role
+      curie: CREDIT:00000012
+    - label: writing original draft role
+      curie: CREDIT:00000013
+    - label: writing review and editing role
+      curie: CREDIT:00000014
+  protocol_types:
+    title: Protocol types
+    source: Experimental Factor Ontology (EFO); labels checked against the EBI Ontology Lookup Service on 2026-12-24
+      and 2026-12-28
+    terms:
+    - label: growth protocol
+      curie: EFO:0003789
+    - label: treatment protocol
+      curie: EFO:0003969
+    - label: sample collection protocol
+      curie: EFO:0005518
+    - label: sample treatment protocol
+      curie: EFO:0003809
+    - label: dissociation protocol
+      curie: EFO:0009088
+    - label: extraction protocol
+      curie: EFO:0000490
+    - label: fixation protocol
+      curie: EFO:0920095
+    - label: labelling protocol
+      curie: EFO:0003808
+  treatment_types:
+    title: Treatment types
+    source: Environmental conditions, treatments and exposures ontology (ECTO), Ontology for Biomedical Investigations
+      (OBI), NCI Thesaurus (NCIT) and BioAssay Ontology (BAO); labels checked against the EBI Ontology Lookup Service
+      on 2026-12-28
+    terms:
+    - label: exposure to chemical
+      curie: ECTO:0000231
+    - label: exposure to drug
+      curie: ECTO:0000509
+    - label: exposure to radiation
+      curie: ECTO:0000001
+    - label: exposure to ultraviolet radiation
+      curie: ECTO:0000006
+    - label: exposure to ionizing radiation
+      curie: ECTO:7000047
+    - label: genetic transformation
+      curie: OBI:0600043
+    - label: transfection
+      curie: OBI:0001152
+    - label: Viral Transduction
+      curie: NCIT:C142787
+    - label: gene knockdown
+      curie: OBI:0002625
+    - label: gene knockout
+      curie: BAO:0002441
+    - label: gene overexpression
+      curie: BAO:0002442
