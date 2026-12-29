@@ -50,9 +50,13 @@ classes:
     attributes:
       id:
         description: >-
-          Unique URI or CURIE identifier for the entity, in a namespace the data provider controls
-          (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the
-          namespace of the schema's own terms.
+          Identifier of the record. The software that creates the record fills it in (for example
+          the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or
+          CURIE, unique and stable (it stays the same when the record changes), in a namespace the
+          data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the
+          schema's own terms. Records refer to each other by it. External identifiers, such as an
+          ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not
+          repeated here.
         range: uriorcurie
         slot_uri: mim:hasId
         identifier: true

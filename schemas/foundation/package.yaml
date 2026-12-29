@@ -71,6 +71,14 @@ classes:
       - MIMDescribedMixin
       - MIMVersionedMixin
       - MIMCommentedMixin
+    slot_usage:
+      id:
+        description: >-
+          Identifier of the package. The software that writes the package (for example the MIM
+          Portal or the HCS workbook reader) fills it in, as a urn:uuid:<uuid> or as a URI in the
+          namespace where the software is deployed; researchers do not enter it. The schema and
+          profile that the package follows are named in its profile_specific_metadata, not in this
+          identifier.
     extra_slots: 
       allowed: true
     attributes:

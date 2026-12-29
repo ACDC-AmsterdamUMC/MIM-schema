@@ -189,3 +189,20 @@ def test_back_reference_slots_are_annotated(schema_view):
         annotations = schema_view.induced_slot(slot_name, class_name).annotations
         annotation = getattr(annotations, "must_match_embedding_parent", None)
         assert str(getattr(annotation, "value", annotation)).lower() == "true", f"{class_name}.{slot_name}"
+
+
+def test_records_share_one_id_rule_except_external_references_and_packages(schema_view):
+    """Tools that show descriptions as help show the id rule on every record; only the classes whose id means
+    something else describe their own."""
+
+    def description(name: str) -> str:
+        return schema_view.induced_slot("id", name).description
+
+    rule = description("MIMProject")
+    assert "urn:uuid:" in rule and "own slots" in rule
+    own = {"MIMExternalReference", "MIMPackage", "MIMHCSPackage"}
+    for name in schema_view.all_classes():
+        if "id" in schema_view.class_slots(name):
+            assert (description(name) != rule) == (name in own), name
+    assert description("MIMHCSPackage") == description("MIMPackage")
+    assert description("MIMExternalReference").startswith("The address of the referenced record")

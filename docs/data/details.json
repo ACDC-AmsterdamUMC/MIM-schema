@@ -58,7 +58,7 @@
   "MIMAgent.id": {
     "class": "MIMAgent",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -198,7 +198,7 @@
   "MIMAssay.id": {
     "class": "MIMAssay",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -450,7 +450,7 @@
   "MIMAsset.id": {
     "class": "MIMAsset",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -772,7 +772,7 @@
   "MIMDataFile.id": {
     "class": "MIMDataFile",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -968,7 +968,7 @@
   "MIMDepartment.id": {
     "class": "MIMDepartment",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -1150,7 +1150,7 @@
   "MIMDocument.id": {
     "class": "MIMDocument",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -1262,7 +1262,7 @@
   "MIMExternalReference.id": {
     "class": "MIMExternalReference",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "The address of the referenced record, for example an IDR well URL or a PubChem compound URL; it is the only place for it. References with the same address are the same reference, and may repeat with identical content.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -1360,7 +1360,7 @@
   "MIMFactor.id": {
     "class": "MIMFactor",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -1444,7 +1444,7 @@
   "MIMFileFormat.id": {
     "class": "MIMFileFormat",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -1598,7 +1598,7 @@
   "MIMFunding.id": {
     "class": "MIMFunding",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -1710,7 +1710,7 @@
   "MIMGroup.id": {
     "class": "MIMGroup",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -1864,7 +1864,7 @@
   "MIMHCSPackage.id": {
     "class": "MIMHCSPackage",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the package. The software that writes the package (for example the MIM Portal or the HCS workbook reader) fills it in, as a urn:uuid:<uuid> or as a URI in the namespace where the software is deployed; researchers do not enter it. The schema and profile that the package follows are named in its profile_specific_metadata, not in this identifier.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -2200,7 +2200,7 @@
   "MIMHardwareComponent.id": {
     "class": "MIMHardwareComponent",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -2270,7 +2270,7 @@
   "MIMIdentifiedMixin.id": {
     "class": "MIMIdentifiedMixin",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -2326,7 +2326,7 @@
   "MIMImageAcquisition.id": {
     "class": "MIMImageAcquisition",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -2704,7 +2704,7 @@
   "MIMImageData.id": {
     "class": "MIMImageData",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -3012,7 +3012,7 @@
   "MIMImagingChannel.id": {
     "class": "MIMImagingChannel",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -3152,7 +3152,7 @@
   "MIMImagingInstrument.id": {
     "class": "MIMImagingInstrument",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -3362,7 +3362,7 @@
   "MIMInstitution.id": {
     "class": "MIMInstitution",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -3530,7 +3530,7 @@
   "MIMInvestigation.id": {
     "class": "MIMInvestigation",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -3642,7 +3642,7 @@
   "MIMLicense.id": {
     "class": "MIMLicense",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -3740,7 +3740,7 @@
   "MIMMaterial.id": {
     "class": "MIMMaterial",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -3838,7 +3838,7 @@
   "MIMMeasurement.id": {
     "class": "MIMMeasurement",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -4020,7 +4020,7 @@
   "MIMModel.id": {
     "class": "MIMModel",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -4174,7 +4174,7 @@
   "MIMOntologySource.id": {
     "class": "MIMOntologySource",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -4300,7 +4300,7 @@
   "MIMOrganism.id": {
     "class": "MIMOrganism",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -4454,7 +4454,7 @@
   "MIMPackage.id": {
     "class": "MIMPackage",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the package. The software that writes the package (for example the MIM Portal or the HCS workbook reader) fills it in, as a urn:uuid:<uuid> or as a URI in the namespace where the software is deployed; researchers do not enter it. The schema and profile that the package follows are named in its profile_specific_metadata, not in this identifier.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -4692,7 +4692,7 @@
   "MIMParameterSpecification.id": {
     "class": "MIMParameterSpecification",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -4860,7 +4860,7 @@
   "MIMPerson.id": {
     "class": "MIMPerson",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -5028,7 +5028,7 @@
   "MIMPlate.id": {
     "class": "MIMPlate",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -5266,7 +5266,7 @@
   "MIMPresentation.id": {
     "class": "MIMPresentation",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -5406,7 +5406,7 @@
   "MIMProcess.id": {
     "class": "MIMProcess",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -5602,7 +5602,7 @@
   "MIMProfileSpecificMetadata.id": {
     "class": "MIMProfileSpecificMetadata",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -5714,7 +5714,7 @@
   "MIMProject.id": {
     "class": "MIMProject",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -5938,7 +5938,7 @@
   "MIMProtocol.id": {
     "class": "MIMProtocol",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -6106,7 +6106,7 @@
   "MIMProtocolComponent.id": {
     "class": "MIMProtocolComponent",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -6302,7 +6302,7 @@
   "MIMPublication.id": {
     "class": "MIMPublication",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -6540,7 +6540,7 @@
   "MIMReagentComponent.id": {
     "class": "MIMReagentComponent",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -6764,7 +6764,7 @@
   "MIMSOP.id": {
     "class": "MIMSOP",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -6960,7 +6960,7 @@
   "MIMSample.id": {
     "class": "MIMSample",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -7072,7 +7072,7 @@
   "MIMSampleCharacteristicDefinition.id": {
     "class": "MIMSampleCharacteristicDefinition",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -7268,7 +7268,7 @@
   "MIMScreen.id": {
     "class": "MIMScreen",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -7548,7 +7548,7 @@
   "MIMScreenTreatment.id": {
     "class": "MIMScreenTreatment",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -7814,7 +7814,7 @@
   "MIMScreeningLibrary.id": {
     "class": "MIMScreeningLibrary",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -8024,7 +8024,7 @@
   "MIMScreeningReagent.id": {
     "class": "MIMScreeningReagent",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -8304,7 +8304,7 @@
   "MIMSoftwareAgent.id": {
     "class": "MIMSoftwareAgent",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -8402,7 +8402,7 @@
   "MIMSoftwareComponent.id": {
     "class": "MIMSoftwareComponent",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -8500,7 +8500,7 @@
   "MIMStrain.id": {
     "class": "MIMStrain",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -8654,7 +8654,7 @@
   "MIMStudy.id": {
     "class": "MIMStudy",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -8906,7 +8906,7 @@
   "MIMStudyDesign.id": {
     "class": "MIMStudyDesign",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -9046,7 +9046,7 @@
   "MIMTreatment.id": {
     "class": "MIMTreatment",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -9354,7 +9354,7 @@
   "MIMWell.id": {
     "class": "MIMWell",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,
@@ -9653,7 +9653,7 @@
   "MIMWorkflow.id": {
     "class": "MIMWorkflow",
     "attribute": "id",
-    "description": "Unique URI or CURIE identifier for the entity, in a namespace the data provider controls (for example an ORCID, a ROR identifier, or a SEEK or OMERO URL); never under mim:, the namespace of the schema's own terms.",
+    "description": "Identifier of the record. The software that creates the record fills it in (for example the MIM Portal or the HCS workbook reader); researchers do not enter it. It is a URI or CURIE, unique and stable (it stays the same when the record changes), in a namespace the data provider controls or a urn:uuid: URI, and never under mim:, the namespace of the schema's own terms. Records refer to each other by it. External identifiers, such as an ORCID, a ROR identifier, a DOI or a SEEK or OMERO URL, have their own slots and are not repeated here.",
     "slot_uri": "mim:hasId",
     "range": "uriorcurie",
     "required": true,

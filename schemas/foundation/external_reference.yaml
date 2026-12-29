@@ -40,6 +40,12 @@ classes:
       - MIMIdentifiedMixin
       - MIMNamedMixin
       - MIMDescribedMixin
+    slot_usage:
+      id:
+        description: >-
+          The address of the referenced record, for example an IDR well URL or a PubChem compound
+          URL; it is the only place for it. References with the same address are the same
+          reference, and may repeat with identical content.
     extra_slots:
       allowed: true
     attributes:
