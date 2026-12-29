@@ -45,6 +45,9 @@ classes:
     slot_usage:
       asset_type:
         equals_string: MIMImageData
+      location:
+        description: Where the image data are, for example the URL of a screen, plate or image in OMERO or IDR
+          (e.g., https://idr.openmicroscopy.org/webclient/?show=screen-1460).
     extra_slots:
       allowed: true
     attributes:

@@ -1,8 +1,9 @@
 id: https://w3id.org/mim/schemas/0.1.0/foundation/agent
 name: mim_foundation_agent
 title: MIM agent
-description: Agent participating in metadata. This module has the abstract MIMAgent, software agents and the
-  contributors mixin; persons are in person.yaml, and institutions, departments and groups in institution.yaml.
+description: Agent participating in metadata. This module has the abstract MIMAgent, software agents, the
+  contributors mixin and MIMContribution (an agent with its roles in a record); persons are in person.yaml, and
+  institutions, departments and groups in institution.yaml.
 version: 0.1.0
 license: https://creativecommons.org/licenses/by/4.0/
 
@@ -57,15 +58,6 @@ classes:
         range: string
         pattern: ^[^@\s]+@[^@\s]+\.[^@\s]+$
         slot_uri: mim:hasEmail
-      roles:
-        description: Ontology terms describing the agent's contributor roles (for example CRediT or CRO terms).
-          Optional, because software agents, institutions and groups often have no contributor role.
-        range: MIMOntologyTerm
-        slot_uri: mim:hasRoles
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
   MIMSoftwareAgent:
     class_uri: prov:SoftwareAgent
     description: Software acting as an agent, for example an analysis pipeline credited with a measurement.
@@ -84,13 +76,37 @@ classes:
       allowed: true
     attributes:
       contributors:
-        description: Agents who contributed to this record, for example by creating or curating a research asset, or by
-          designing or carrying out a study, assay, or investigation.
-        range: MIMAgent
-        slot_uri: jerm:hasContributor
+        description: Agents who contributed to this record, each with the roles the agent had in it, for example
+          creating or curating a research asset, or designing or carrying out a study, assay, or investigation.
+        range: MIMContribution
+        slot_uri: mim:hasContributors
         multivalued: true
+        inlined: true
+        inlined_as_list: true
+        close_mappings:
+          - jerm:hasContributor
+
+  MIMContribution:
+    class_uri: mim:Contribution
+    description: One agent's part in a record, with the roles the agent had in it. A person can have different roles
+      in different records (for example the investigation role in one study and the software role in another), so the
+      roles belong to the contribution, not to the agent's record.
+    close_mappings:
+      - prov:Attribution
+    extra_slots:
+      allowed: true
+    attributes:
+      agent:
+        description: The agent who contributed, declared in the package's agents or institutions registry.
+        range: MIMAgent
+        slot_uri: prov:agent
+        required: true
         inlined: false
-        instantiates:
-          - mim:JermRangeMetadata
-        annotations:
-          jerm_range: jerm:Person
+      roles:
+        description: Ontology terms naming the roles the agent had in this record (for example CRediT or CRO
+          terms). Optional, because a contribution is often recorded without its roles.
+        range: MIMOntologyTerm
+        slot_uri: prov:hadRole
+        multivalued: true
+        inlined: true
+        inlined_as_list: true

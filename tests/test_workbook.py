@@ -281,11 +281,37 @@ def test_recommended_fields_are_marked_and_empty_ones_are_warnings(five_wells):
 def test_round_trip_reports_what_the_workbook_cannot_hold(five_wells):
     package = copy.deepcopy(five_wells)
     _screen(package)["screen_stage"] = {"curie": "EFO:0000001", "label": "primary screen"}
-    package["screen_treatments"][0]["dose"] = {"value_type": "MIMTextValue", "text_value": "high"}
+    # The People sheet holds the roles of the investigation's contributors only.
+    package["project"]["members"][0]["roles"] = [{"curie": "CREDIT:00000001", "label": "conceptualization role"}]
     lost = check_round_trip(package)
     assert [line.split(": ", 1)[0] for line in lost] == [
+        "/project/members/0/roles",
         "/project/investigations/0/studies/0/assays/0/screen_stage",
-        "/screen_treatments/0/dose",
+    ]
+
+
+def test_roles_on_the_people_sheet_are_the_roles_in_the_investigation(five_wells):
+    workbook = _written(five_wells)
+    people = workbook["People"]
+    roles = [cell.value for cell in people[1]].index("Roles") + 1
+    people.cell(3, roles).value = "conceptualization role; data curation role"
+    package = _read(workbook)
+    assert package["project"]["investigations"][0]["contributors"] == [
+        {"agent": "https://example.org/agent/vlasveldmp", "roles": [
+            {"curie": "CREDIT:00000001", "label": "conceptualization role"},
+            {"curie": "CREDIT:00000002", "label": "data curation role"},
+        ]},
+    ]
+    assert "roles" not in package["agents"][0]
+    assert check_round_trip(package) == []
+    people.cell(4, 1).value = "A. Colleague"  # not a contributor of the investigation
+    people.cell(4, roles).value = "data curation role"
+    with pytest.raises(WorkbookError) as error:
+        _read(workbook)
+    letter = openpyxl.utils.get_column_letter(roles)
+    assert error.value.problems == [
+        f"People!{letter}4: Roles are the person's roles in the investigation; name the person as a Contributor "
+        "on the Project sheet",
     ]
 
 

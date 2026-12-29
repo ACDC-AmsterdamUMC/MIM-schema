@@ -29,7 +29,7 @@ JERM covers the core of MIM well: the ISA hierarchy (project, investigation, stu
 ## How MIM reuses JERM
 
 1. **Exact class → `class_uri`.** When a MIM class means the same as a JERM class, the JERM class is the class URI. For example, `MIMStudy` → `jerm:Study` and `MIMPerson` → `jerm:Person`. The JSON-LD context maps the class to this URI; the OWL output links the native class to it with `skos:exactMatch`.
-2. **Exact property → `slot_uri`.** When an attribute means the same as a JERM property, the JERM property is the attribute's URI. For example, `title` → `jerm:title` and `contributors` → `jerm:hasContributor`. A JERM property is the `slot_uri` of one attribute name only, so that the JSON-LD context and the OWL output stay unambiguous. `scripts/check_schema_graph.py` enforces this (duplicate `slot_uri`).
+2. **Exact property → `slot_uri`.** When an attribute means the same as a JERM property, the JERM property is the attribute's URI. For example, `title` → `jerm:title` and `authors` → `jerm:hasCreator`. A JERM property is the `slot_uri` of one attribute name only, so that the JSON-LD context and the OWL output stay unambiguous. `scripts/check_schema_graph.py` enforces this (duplicate `slot_uri`).
 3. **Partial match → builtin mappings.** A MIM element that corresponds only partly to a JERM term records it with a LinkML mapping metaslot:
    - `exact_mappings`: the same meaning, but the JERM property is already the `slot_uri` of another attribute;
    - `broad_mappings`: the JERM term is broader;
@@ -38,7 +38,7 @@ JERM covers the core of MIM well: the ISA hierarchy (project, investigation, stu
    - `related_mappings`: related, but not interchangeable.
 
    The OWL output turns these into `skos:*Match` triples.
-4. **Different range → `jerm_range`.** When MIM uses a broader or MIM-specific range than JERM, the attribute records JERM's range in the structured annotation `jerm_range`, defined in `schemas/extensions/mim_annotations.yaml`. For example, `contributors` has the range `MIMAgent`, where JERM uses `jerm:Person`.
+4. **Different range → `jerm_range`.** When MIM uses a broader or MIM-specific range than JERM, the attribute records JERM's range in the structured annotation `jerm_range`, defined in `schemas/extensions/mim_annotations.yaml`. For example, `authors` has the range `MIMAgent`, where JERM uses `jerm:Person`.
 5. **Alignment status.** Two class annotations, defined in `schemas/extensions/mim_annotations.yaml`, record how a class is aligned. `alignment_status` gives the kind of alignment (`aligned`, `aligned_with_mim_extensions` or `mim_extended_with_mapping`) and names no standard. `aligned_standards` names the standards: JERM, PROV-O, MIHCSME or REMBI, for example `PROV-O / JERM`. A profile for a new standard needs no change to the extension.
 
 ## Classes
@@ -85,7 +85,6 @@ Notes:
 | `assay_reference` | `MIMAssayReferenceMixin` | `jerm:isPartOf` (slot_uri) | `MIMAssay` | `jerm:Assay` |
 | `authors` | `MIMPublication` | `jerm:hasCreator` (slot_uri) | `MIMAgent` | `jerm:Person` |
 | `characteristics` | `MIMSample` | `jerm:hasCharacteristics` (slot_uri) | `MIMSampleCharacteristicValue` | |
-| `contributors` | `MIMContributorsMixin` | `jerm:hasContributor` (slot_uri) | `MIMAgent` | `jerm:Person` |
 | `derived_from` | `MIMSample` | `jerm:isDerivedFrom` (slot_uri) | `MIMMaterial` | |
 | `description` | `MIMDescribedMixin` | `jerm:description` (slot_uri) | `string` | |
 | `doi` | `MIMPublication` | `jerm:DOI` (slot_uri) | `uri` | |
@@ -93,7 +92,6 @@ Notes:
 | `format` | `MIMFormatMixin` (`MIMDataFile`, `MIMModel`) | `jerm:hasFormat` (slot_uri) | `MIMFileFormat` | `jerm:Data_file_format` (data files), `jerm:Model_format` (models) |
 | `internal_id` | `MIMInternalIdMixin` (`MIMInvestigation`, `MIMStudy`, `MIMAssay`) | `jerm:labInternalID` (slot_uri) | `string` | |
 | `investigations` | `MIMProject` | `jerm:hasItem` (slot_uri) | `MIMInvestigation` | |
-| `members` | `MIMProject` | `jerm:isAssociatedWith` (slot_uri) | `MIMAgent` | `jerm:Person` |
 | `model_number` | `MIMHardwareComponent` | `jerm:instrumentModel` (slot_uri) | `string` | |
 | `produced_by_project_reference` | `MIMAsset` | `jerm:itemProducedBy` (slot_uri) | `MIMProject` | `jerm:Project` |
 | `seek_id` | `MIMSeekIDMixin` | `jerm:seekID` (slot_uri) | `uri` | |
@@ -112,7 +110,9 @@ Notes:
 | `performers` | `MIMProcess` | `jerm:hasContributor` (broad mapping) | `MIMAgent` | |
 | `refseq_accession` | `MIMScreeningReagent` | `jerm:sequenceAccession` (broad mapping) | `string` | |
 | `manufacturer` | `MIMManufacturerMixin` | `jerm:manufacturer` (narrow mapping) | `string` | |
+| `contributors` | `MIMContributorsMixin` | `jerm:hasContributor` (close mapping) | `MIMContribution` | |
 | `license` | `MIMLicenseMixin` | `jerm:termsOfDistribution` (close mapping) | `MIMLicense` | |
+| `members` | `MIMProject` | `jerm:isAssociatedWith` (close mapping) | `MIMContribution` | |
 | `taxon` | `MIMOrganism` | `jerm:NCBI_ID` (close mapping) | `MIMOntologyTerm` | |
 | `unit` | `MIMUnitMixin` | `jerm:units` (close mapping) | `MIMOntologyTerm` | |
 
@@ -122,7 +122,7 @@ Why some exact matches are mappings, not URIs:
 
 - `jerm:hasPart` already identifies `MIMSOP.factors_studied` (JERM: an SOP has part some factors studied).
 - `jerm:isPartOf` already identifies `assay_reference`.
-- `jerm:hasContributor` already identifies `contributors`.
+- `contributors` and `members` hold contributions (`MIMContribution`: an agent and the roles it had in the record), not persons, so `jerm:hasContributor` and `jerm:isAssociatedWith`, which link a record to a person, are close mappings. A contribution's `agent` is `prov:agent` and its `roles` are `prov:hadRole`, as in PROV-O's qualified attribution.
 
 Making another attribute name share one of these URIs would map two JSON-LD terms to one property. Where two classes hold the same thing, they share one attribute instead: data files and models both use `format`, defined once in `MIMFormatMixin` with `jerm:hasFormat`, and each class records its JERM range (`jerm:Data_file_format`, `jerm:Model_format`) in `slot_usage`.
 
@@ -154,7 +154,8 @@ These concepts are not specific to a domain and fit the scope of JERM and SEEK.
 | Concept | MIM elements | In JERM | Suggested update |
 |---|---|---|---|
 | Agents other than persons | `MIMAgent`, `MIMInstitution`, `MIMDepartment`, `MIMGroup`, `MIMSoftwareAgent` | Only `jerm:Person`; `jerm:hasContributor` and `jerm:hasCreator` have the range `jerm:Person` | Widen the range of `hasContributor`/`hasCreator` to `prov:Agent` (JERM already makes `jerm:Person` a `prov:Person`); add organization and group classes, or reuse `prov:Organization` |
-| Person details | `MIMPerson.first_name`, `middle_name`, `last_name`, `orcid`, `affiliations`; `MIMAgent.email`, `roles` | `jerm:Person` has only `seekID` | Add name, ORCID, email and affiliation properties (or reuse FOAF/schema.org) |
+| Person details | `MIMPerson.first_name`, `middle_name`, `last_name`, `orcid`, `affiliations`; `MIMAgent.email` | `jerm:Person` has only `seekID` | Add name, ORCID, email and affiliation properties (or reuse FOAF/schema.org) |
+| Contributor roles | `MIMContribution` (`agent`, `roles`) in `contributors` and `members` | `jerm:hasContributor` links a record to a person directly, with no place for the role the person had in that record | Add a qualified contribution (an agent with its roles), or reuse PROV-O `qualifiedAttribution` with `hadRole` |
 | Institutions | `MIMInstitution` (`ror`, `address`, `web_page`), `MIMDepartment.part_of`, `MIMGroup.part_of` | None | Add an institution class with a ROR identifier, as a subclass of `prov:Organization` |
 | Funding | `MIMFunding` (`funder`, `award_number`, `award_url`, `applicants`), `funding` | `jerm:Programme` ("multiple scientific investigations from the same funding initiative") is the closest | Add a funding/grant class and a `hasFunding` property |
 | Licenses | `MIMLicense`, `license` | `jerm:termsOfDistribution`, a string, used only on `jerm:Model` | Use `dct:license` (with a license resource) for every asset |
@@ -166,7 +167,7 @@ These concepts are not specific to a domain and fit the scope of JERM and SEEK.
 | Parameters | `MIMParameterSpecification`, `MIMParameterValue` | None | Add parameter classes (protocol parameter, parameter value) |
 | Treatment conditions | `MIMHCSPackage.screen_treatments`: a treatment (agent, dose, duration) declared once and referenced from every well that received it | `jerm:treatment` is a process, that is one event; nothing describes a condition that many samples share apart from the events that applied it | Distinguish a treatment condition (what is applied, as factor values) from a treatment process (one application, with date and performer). MIM uses a shared `MIMScreenTreatment` for the condition and leaves its date and performers empty |
 | Measurements and typed values | `MIMMeasurement`, `MIMValue` and its subclasses (quantity with unit, categorical, date, text) | `jerm:units` (a string) and `jerm:timepoint` (an integer) on factors studied; `jerm:Measured_item` has no terms | Add a value pattern with units (or reuse QUDT/OBI/schema.org `QuantitativeValue`) |
-| Reagents and protocol components | `MIMProtocolComponent`, `MIMReagentComponent` (`catalog_number`, `lot_number`, `supplier`) | `jerm:Instrument` and `jerm:Software` exist; `jerm:Compound` is a biological entity, not a reagent; no "protocol has component" property | Add a reagent class and a `hasComponent` property for protocols |
+| Reagents and protocol components | `MIMProtocolComponent`, `MIMReagentComponent` (`catalog_number`, `lot_number`, `manufacturer`) | `jerm:Instrument` and `jerm:Software` exist; `jerm:Compound` is a biological entity, not a reagent; no "protocol has component" property | Add a reagent class and a `hasComponent` property for protocols |
 | File details | `MIMDataFile.location`, `checksum`; `MIMFileFormat.media_type`, `file_extension` | None | Reuse DCAT (`dcat:downloadURL`, `dcat:mediaType`) and SPDX (`spdx:checksum`) |
 | Ontology-term records | `MIMOntologyTerm`, `MIMOntologySource` | Not needed: JERM terms are themselves classes | No update; these classes are how MIM records terms from any ontology |
 

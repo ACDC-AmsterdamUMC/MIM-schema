@@ -58,15 +58,14 @@ classes:
         multivalued: true
         inlined: false
       members:
-        description: Agents who are members of this project.
-        range: MIMAgent
-        slot_uri: jerm:isAssociatedWith
+        description: Agents who are members of this project, each with the roles the agent has in it.
+        range: MIMContribution
+        slot_uri: mim:hasMembers
         multivalued: true
-        inlined: false
-        instantiates:
-          - mim:JermRangeMetadata
-        annotations:
-          jerm_range: jerm:Person
+        inlined: true
+        inlined_as_list: true
+        close_mappings:
+          - jerm:isAssociatedWith
       investigations:
         description: Embedded investigations belonging to this project.
         range: MIMInvestigation

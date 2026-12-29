@@ -71,6 +71,9 @@ classes:
       - MIMDescribedMixin
       - MIMVersionedMixin
       - MIMCommentedMixin
+      - MIMProvenanceMixin
+      - MIMLicenseMixin
+      - MIMContributorsMixin
     slot_usage:
       id:
         description: >-

@@ -1,8 +1,8 @@
 {
   "summary": {
-    "classes_count": 83,
+    "classes_count": 85,
     "enums_count": 1,
-    "total_fields": 696
+    "total_fields": 723
   },
   "classes": [
     {
@@ -66,16 +66,6 @@
           "required": true,
           "multivalued": false,
           "inlined": false,
-          "declared_in": "MIMAgent",
-          "is_enum": false
-        },
-        {
-          "path": "MIMAgent.roles",
-          "name": "roles",
-          "range": "MIMOntologyTerm",
-          "required": false,
-          "multivalued": true,
-          "inlined": true,
           "declared_in": "MIMAgent",
           "is_enum": false
         },
@@ -144,10 +134,10 @@
         {
           "path": "MIMAssay.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMAssay",
           "is_enum": false
         },
@@ -358,10 +348,10 @@
         {
           "path": "MIMAsset.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMAsset",
           "is_enum": false
         },
@@ -572,6 +562,37 @@
       ]
     },
     {
+      "class": "MIMContribution",
+      "description": "One agent's part in a record, with the roles the agent had in it. A person can have different roles in different records (for example the investigation role in one study and the software role in another), so the roles belong to the contribution, not to the agent's record.",
+      "module": "agent",
+      "profile": "foundation",
+      "abstract": false,
+      "is_a": null,
+      "mixins": [],
+      "fields": [
+        {
+          "path": "MIMContribution.agent",
+          "name": "agent",
+          "range": "MIMAgent",
+          "required": true,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMContribution",
+          "is_enum": false
+        },
+        {
+          "path": "MIMContribution.roles",
+          "name": "roles",
+          "range": "MIMOntologyTerm",
+          "required": false,
+          "multivalued": true,
+          "inlined": true,
+          "declared_in": "MIMContribution",
+          "is_enum": false
+        }
+      ]
+    },
+    {
       "class": "MIMContributorsMixin",
       "description": "Adds the agents who contributed to a record.",
       "module": "agent",
@@ -583,10 +604,10 @@
         {
           "path": "MIMContributorsMixin.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMContributorsMixin",
           "is_enum": false
         }
@@ -646,10 +667,10 @@
         {
           "path": "MIMDataFile.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMDataFile",
           "is_enum": false
         },
@@ -878,16 +899,6 @@
           "is_enum": false
         },
         {
-          "path": "MIMDepartment.roles",
-          "name": "roles",
-          "range": "MIMOntologyTerm",
-          "required": false,
-          "multivalued": true,
-          "inlined": true,
-          "declared_in": "MIMDepartment",
-          "is_enum": false
-        },
-        {
           "path": "MIMDepartment.title",
           "name": "title",
           "range": "string",
@@ -964,10 +975,10 @@
         {
           "path": "MIMDocument.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMDocument",
           "is_enum": false
         },
@@ -1093,9 +1104,20 @@
       "mixins": [
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
-        "MIMDescribedMixin"
+        "MIMDescribedMixin",
+        "MIMCommentedMixin"
       ],
       "fields": [
+        {
+          "path": "MIMExternalReference.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMExternalReference",
+          "is_enum": false
+        },
         {
           "path": "MIMExternalReference.description",
           "name": "description",
@@ -1170,9 +1192,20 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
+        "MIMCommentedMixin",
         "MIMProvenanceMixin"
       ],
       "fields": [
+        {
+          "path": "MIMFactor.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMFactor",
+          "is_enum": false
+        },
         {
           "path": "MIMFactor.created_on",
           "name": "created_on",
@@ -1245,9 +1278,20 @@
       "mixins": [
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
-        "MIMDescribedMixin"
+        "MIMDescribedMixin",
+        "MIMCommentedMixin"
       ],
       "fields": [
+        {
+          "path": "MIMFileFormat.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMFileFormat",
+          "is_enum": false
+        },
         {
           "path": "MIMFileFormat.description",
           "name": "description",
@@ -1363,6 +1407,7 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
+        "MIMCommentedMixin",
         "MIMProvenanceMixin"
       ],
       "fields": [
@@ -1392,6 +1437,16 @@
           "range": "uri",
           "required": false,
           "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMFunding",
+          "is_enum": false
+        },
+        {
+          "path": "MIMFunding.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
           "inlined": false,
           "declared_in": "MIMFunding",
           "is_enum": false
@@ -1551,16 +1606,6 @@
           "is_enum": false
         },
         {
-          "path": "MIMGroup.roles",
-          "name": "roles",
-          "range": "MIMOntologyTerm",
-          "required": false,
-          "multivalued": true,
-          "inlined": true,
-          "declared_in": "MIMGroup",
-          "is_enum": false
-        },
-        {
           "path": "MIMGroup.title",
           "name": "title",
           "range": "string",
@@ -1597,6 +1642,26 @@
           "range": "string",
           "required": false,
           "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMHCSPackage",
+          "is_enum": false
+        },
+        {
+          "path": "MIMHCSPackage.contributors",
+          "name": "contributors",
+          "range": "MIMContribution",
+          "required": false,
+          "multivalued": true,
+          "inlined": true,
+          "declared_in": "MIMHCSPackage",
+          "is_enum": false
+        },
+        {
+          "path": "MIMHCSPackage.created_on",
+          "name": "created_on",
+          "range": "datetime",
+          "required": false,
+          "multivalued": false,
           "inlined": false,
           "declared_in": "MIMHCSPackage",
           "is_enum": false
@@ -1692,6 +1757,16 @@
           "is_enum": false
         },
         {
+          "path": "MIMHCSPackage.license",
+          "name": "license",
+          "range": "MIMLicense",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMHCSPackage",
+          "is_enum": false
+        },
+        {
           "path": "MIMHCSPackage.licenses",
           "name": "licenses",
           "range": "MIMLicense",
@@ -1708,6 +1783,16 @@
           "required": false,
           "multivalued": true,
           "inlined": true,
+          "declared_in": "MIMHCSPackage",
+          "is_enum": false
+        },
+        {
+          "path": "MIMHCSPackage.modified_on",
+          "name": "modified_on",
+          "range": "datetime",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
           "declared_in": "MIMHCSPackage",
           "is_enum": false
         },
@@ -1888,7 +1973,7 @@
           "path": "MIMHardwareComponent.component_type",
           "name": "component_type",
           "range": "string",
-          "required": true,
+          "required": false,
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMHardwareComponent",
@@ -1901,6 +1986,16 @@
           "required": false,
           "multivalued": false,
           "inlined": false,
+          "declared_in": "MIMHardwareComponent",
+          "is_enum": false
+        },
+        {
+          "path": "MIMHardwareComponent.external_references",
+          "name": "external_references",
+          "range": "MIMExternalReference",
+          "required": false,
+          "multivalued": true,
+          "inlined": true,
           "declared_in": "MIMHardwareComponent",
           "is_enum": false
         },
@@ -1992,6 +2087,16 @@
           "range": "MIMAssay",
           "required": false,
           "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMImageAcquisition",
+          "is_enum": false
+        },
+        {
+          "path": "MIMImageAcquisition.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
           "inlined": false,
           "declared_in": "MIMImageAcquisition",
           "is_enum": false
@@ -2250,10 +2355,10 @@
         {
           "path": "MIMImageData.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMImageData",
           "is_enum": false
         },
@@ -2483,16 +2588,6 @@
           "is_enum": false
         },
         {
-          "path": "MIMImagingChannel.channel_label",
-          "name": "channel_label",
-          "range": "string",
-          "required": false,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMImagingChannel",
-          "is_enum": false
-        },
-        {
           "path": "MIMImagingChannel.comments",
           "name": "comments",
           "range": "string",
@@ -2585,7 +2680,7 @@
         {
           "path": "MIMImagingChannel.visualized_entity_reference",
           "name": "visualized_entity_reference",
-          "range": "MIMExternalReference",
+          "range": "MIMOntologyTerm",
           "required": false,
           "multivalued": false,
           "inlined": true,
@@ -2596,7 +2691,7 @@
     },
     {
       "class": "MIMImagingInstrument",
-      "description": "Microscope system and optical hardware extending foundation MIMHardwareComponent (inheriting id, title, description, version, comments, manufacturer, and model_number).",
+      "description": "Microscope system and optical hardware extending foundation MIMHardwareComponent (inheriting id, title, description, version, comments, external_references, manufacturer, and model_number).",
       "module": "imaging_instrument",
       "profile": "bioimaging",
       "abstract": false,
@@ -2617,7 +2712,7 @@
           "path": "MIMImagingInstrument.component_type",
           "name": "component_type",
           "range": "string",
-          "required": true,
+          "required": false,
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMImagingInstrument",
@@ -2639,6 +2734,16 @@
           "range": "MIMOntologyTerm",
           "required": false,
           "multivalued": false,
+          "inlined": true,
+          "declared_in": "MIMImagingInstrument",
+          "is_enum": false
+        },
+        {
+          "path": "MIMImagingInstrument.external_references",
+          "name": "external_references",
+          "range": "MIMExternalReference",
+          "required": false,
+          "multivalued": true,
           "inlined": true,
           "declared_in": "MIMImagingInstrument",
           "is_enum": false
@@ -2677,16 +2782,6 @@
           "path": "MIMImagingInstrument.micrometa_reference",
           "name": "micrometa_reference",
           "range": "MIMExternalReference",
-          "required": false,
-          "multivalued": false,
-          "inlined": true,
-          "declared_in": "MIMImagingInstrument",
-          "is_enum": false
-        },
-        {
-          "path": "MIMImagingInstrument.microscope_type",
-          "name": "microscope_type",
-          "range": "MIMOntologyTerm",
           "required": false,
           "multivalued": false,
           "inlined": true,
@@ -2752,7 +2847,9 @@
       "profile": "foundation",
       "abstract": false,
       "is_a": "MIMAgent",
-      "mixins": [],
+      "mixins": [
+        "MIMSeekIDMixin"
+      ],
       "fields": [
         {
           "path": "MIMInstitution.address",
@@ -2815,19 +2912,19 @@
           "is_enum": false
         },
         {
-          "path": "MIMInstitution.roles",
-          "name": "roles",
-          "range": "MIMOntologyTerm",
+          "path": "MIMInstitution.ror",
+          "name": "ror",
+          "range": "uriorcurie",
           "required": false,
-          "multivalued": true,
-          "inlined": true,
+          "multivalued": false,
+          "inlined": false,
           "declared_in": "MIMInstitution",
           "is_enum": false
         },
         {
-          "path": "MIMInstitution.ror",
-          "name": "ror",
-          "range": "uriorcurie",
+          "path": "MIMInstitution.seek_id",
+          "name": "seek_id",
+          "range": "uri",
           "required": false,
           "multivalued": false,
           "inlined": false,
@@ -2910,7 +3007,7 @@
         {
           "path": "MIMInvestigation.contact_person",
           "name": "contact_person",
-          "range": "MIMAgent",
+          "range": "MIMPerson",
           "required": false,
           "multivalued": false,
           "inlined": false,
@@ -2920,10 +3017,10 @@
         {
           "path": "MIMInvestigation.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMInvestigation",
           "is_enum": false
         },
@@ -3039,9 +3136,20 @@
       "mixins": [
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
-        "MIMDescribedMixin"
+        "MIMDescribedMixin",
+        "MIMCommentedMixin"
       ],
       "fields": [
+        {
+          "path": "MIMLicense.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMLicense",
+          "is_enum": false
+        },
         {
           "path": "MIMLicense.description",
           "name": "description",
@@ -3137,9 +3245,20 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
-        "MIMProvenanceMixin"
+        "MIMProvenanceMixin",
+        "MIMCommentedMixin"
       ],
       "fields": [
+        {
+          "path": "MIMMaterial.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMMaterial",
+          "is_enum": false
+        },
         {
           "path": "MIMMaterial.created_on",
           "name": "created_on",
@@ -3213,6 +3332,7 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
+        "MIMCommentedMixin",
         "MIMProvenanceMixin"
       ],
       "fields": [
@@ -3220,6 +3340,16 @@
           "path": "MIMMeasurement.attribution",
           "name": "attribution",
           "range": "MIMAgent",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMMeasurement",
+          "is_enum": false
+        },
+        {
+          "path": "MIMMeasurement.comments",
+          "name": "comments",
+          "range": "string",
           "required": false,
           "multivalued": true,
           "inlined": false,
@@ -3342,10 +3472,10 @@
         {
           "path": "MIMModel.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMModel",
           "is_enum": false
         },
@@ -3503,9 +3633,20 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
+        "MIMCommentedMixin",
         "MIMVersionedMixin"
       ],
       "fields": [
+        {
+          "path": "MIMOntologySource.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMOntologySource",
+          "is_enum": false
+        },
         {
           "path": "MIMOntologySource.description",
           "name": "description",
@@ -3619,9 +3760,21 @@
       "mixins": [
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
-        "MIMDescribedMixin"
+        "MIMDescribedMixin",
+        "MIMCommentedMixin",
+        "MIMSeekIDMixin"
       ],
       "fields": [
+        {
+          "path": "MIMOrganism.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMOrganism",
+          "is_enum": false
+        },
         {
           "path": "MIMOrganism.common_name",
           "name": "common_name",
@@ -3647,6 +3800,16 @@
           "name": "id",
           "range": "uriorcurie",
           "required": true,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMOrganism",
+          "is_enum": false
+        },
+        {
+          "path": "MIMOrganism.seek_id",
+          "name": "seek_id",
+          "range": "uri",
+          "required": false,
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMOrganism",
@@ -3696,7 +3859,10 @@
         "MIMNamedMixin",
         "MIMDescribedMixin",
         "MIMVersionedMixin",
-        "MIMCommentedMixin"
+        "MIMCommentedMixin",
+        "MIMProvenanceMixin",
+        "MIMLicenseMixin",
+        "MIMContributorsMixin"
       ],
       "fields": [
         {
@@ -3715,6 +3881,26 @@
           "range": "string",
           "required": false,
           "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMPackage",
+          "is_enum": false
+        },
+        {
+          "path": "MIMPackage.contributors",
+          "name": "contributors",
+          "range": "MIMContribution",
+          "required": false,
+          "multivalued": true,
+          "inlined": true,
+          "declared_in": "MIMPackage",
+          "is_enum": false
+        },
+        {
+          "path": "MIMPackage.created_on",
+          "name": "created_on",
+          "range": "datetime",
+          "required": false,
+          "multivalued": false,
           "inlined": false,
           "declared_in": "MIMPackage",
           "is_enum": false
@@ -3790,6 +3976,16 @@
           "is_enum": false
         },
         {
+          "path": "MIMPackage.license",
+          "name": "license",
+          "range": "MIMLicense",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMPackage",
+          "is_enum": false
+        },
+        {
           "path": "MIMPackage.licenses",
           "name": "licenses",
           "range": "MIMLicense",
@@ -3806,6 +4002,16 @@
           "required": false,
           "multivalued": true,
           "inlined": true,
+          "declared_in": "MIMPackage",
+          "is_enum": false
+        },
+        {
+          "path": "MIMPackage.modified_on",
+          "name": "modified_on",
+          "range": "datetime",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
           "declared_in": "MIMPackage",
           "is_enum": false
         },
@@ -3941,9 +4147,20 @@
       "mixins": [
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
-        "MIMDescribedMixin"
+        "MIMDescribedMixin",
+        "MIMCommentedMixin"
       ],
       "fields": [
+        {
+          "path": "MIMParameterSpecification.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMParameterSpecification",
+          "is_enum": false
+        },
         {
           "path": "MIMParameterSpecification.description",
           "name": "description",
@@ -4047,7 +4264,9 @@
       "profile": "foundation",
       "abstract": false,
       "is_a": "MIMAgent",
-      "mixins": [],
+      "mixins": [
+        "MIMSeekIDMixin"
+      ],
       "fields": [
         {
           "path": "MIMPerson.affiliations",
@@ -4150,12 +4369,12 @@
           "is_enum": false
         },
         {
-          "path": "MIMPerson.roles",
-          "name": "roles",
-          "range": "MIMOntologyTerm",
+          "path": "MIMPerson.seek_id",
+          "name": "seek_id",
+          "range": "uri",
           "required": false,
-          "multivalued": true,
-          "inlined": true,
+          "multivalued": false,
+          "inlined": false,
           "declared_in": "MIMPerson",
           "is_enum": false
         },
@@ -4385,10 +4604,10 @@
         {
           "path": "MIMPresentation.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMPresentation",
           "is_enum": false
         },
@@ -4515,6 +4734,7 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
+        "MIMCommentedMixin",
         "MIMProvenanceMixin",
         "MIMAssayReferenceMixin"
       ],
@@ -4525,6 +4745,16 @@
           "range": "MIMAssay",
           "required": false,
           "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMProcess",
+          "is_enum": false
+        },
+        {
+          "path": "MIMProcess.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
           "inlined": false,
           "declared_in": "MIMProcess",
           "is_enum": false
@@ -4683,20 +4913,31 @@
     },
     {
       "class": "MIMProfileSpecificMetadata",
-      "description": "Open profile-scoped metadata block. The profile_uri identifies the profile that defines the additional fields. Profile-owned fields are permitted through extra_slots and should follow that profile's schema.",
+      "description": "Open profile-scoped metadata block. conforms_to names the published schema, with its version, that the package and the profile-owned fields of this block follow. Profile-owned fields are permitted through extra_slots and should follow that profile's schema.",
       "module": "profile_specific_metadata",
       "profile": "foundation",
       "abstract": false,
       "is_a": null,
       "mixins": [
-        "MIMIdentifiedMixin"
+        "MIMIdentifiedMixin",
+        "MIMCommentedMixin"
       ],
       "fields": [
+        {
+          "path": "MIMProfileSpecificMetadata.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMProfileSpecificMetadata",
+          "is_enum": false
+        },
         {
           "path": "MIMProfileSpecificMetadata.conforms_to",
           "name": "conforms_to",
           "range": "uri",
-          "required": false,
+          "required": true,
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMProfileSpecificMetadata",
@@ -4707,36 +4948,6 @@
           "name": "id",
           "range": "uriorcurie",
           "required": true,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMProfileSpecificMetadata",
-          "is_enum": false
-        },
-        {
-          "path": "MIMProfileSpecificMetadata.mim_schema_version",
-          "name": "mim_schema_version",
-          "range": "string",
-          "required": false,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMProfileSpecificMetadata",
-          "is_enum": false
-        },
-        {
-          "path": "MIMProfileSpecificMetadata.profile_uri",
-          "name": "profile_uri",
-          "range": "uri",
-          "required": true,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMProfileSpecificMetadata",
-          "is_enum": false
-        },
-        {
-          "path": "MIMProfileSpecificMetadata.profile_version",
-          "name": "profile_version",
-          "range": "string",
-          "required": false,
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMProfileSpecificMetadata",
@@ -4834,10 +5045,10 @@
         {
           "path": "MIMProject.members",
           "name": "members",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMProject",
           "is_enum": false
         },
@@ -4935,10 +5146,10 @@
         {
           "path": "MIMProtocol.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMProtocol",
           "is_enum": false
         },
@@ -5076,7 +5287,8 @@
         "MIMNamedMixin",
         "MIMDescribedMixin",
         "MIMVersionedMixin",
-        "MIMCommentedMixin"
+        "MIMCommentedMixin",
+        "MIMExternalReferencesMixin"
       ],
       "fields": [
         {
@@ -5093,7 +5305,7 @@
           "path": "MIMProtocolComponent.component_type",
           "name": "component_type",
           "range": "string",
-          "required": true,
+          "required": false,
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMProtocolComponent",
@@ -5106,6 +5318,16 @@
           "required": false,
           "multivalued": false,
           "inlined": false,
+          "declared_in": "MIMProtocolComponent",
+          "is_enum": false
+        },
+        {
+          "path": "MIMProtocolComponent.external_references",
+          "name": "external_references",
+          "range": "MIMExternalReference",
+          "required": false,
+          "multivalued": true,
+          "inlined": true,
           "declared_in": "MIMProtocolComponent",
           "is_enum": false
         },
@@ -5224,10 +5446,10 @@
         {
           "path": "MIMPublication.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMPublication",
           "is_enum": false
         },
@@ -5435,7 +5657,8 @@
       "abstract": false,
       "is_a": "MIMProtocolComponent",
       "mixins": [
-        "MIMCatalogItemMixin"
+        "MIMCatalogItemMixin",
+        "MIMManufacturerMixin"
       ],
       "fields": [
         {
@@ -5462,7 +5685,7 @@
           "path": "MIMReagentComponent.component_type",
           "name": "component_type",
           "range": "string",
-          "required": true,
+          "required": false,
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMReagentComponent",
@@ -5475,6 +5698,16 @@
           "required": false,
           "multivalued": false,
           "inlined": false,
+          "declared_in": "MIMReagentComponent",
+          "is_enum": false
+        },
+        {
+          "path": "MIMReagentComponent.external_references",
+          "name": "external_references",
+          "range": "MIMExternalReference",
+          "required": false,
+          "multivalued": true,
+          "inlined": true,
           "declared_in": "MIMReagentComponent",
           "is_enum": false
         },
@@ -5499,8 +5732,8 @@
           "is_enum": false
         },
         {
-          "path": "MIMReagentComponent.supplier",
-          "name": "supplier",
+          "path": "MIMReagentComponent.manufacturer",
+          "name": "manufacturer",
           "range": "string",
           "required": false,
           "multivalued": false,
@@ -5605,10 +5838,10 @@
         {
           "path": "MIMSOP.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMSOP",
           "is_enum": false
         },
@@ -5762,7 +5995,8 @@
       "abstract": false,
       "is_a": "MIMMaterial",
       "mixins": [
-        "MIMCommentedMixin"
+        "MIMSeekIDMixin",
+        "MIMExternalReferencesMixin"
       ],
       "fields": [
         {
@@ -5816,6 +6050,16 @@
           "is_enum": false
         },
         {
+          "path": "MIMSample.external_references",
+          "name": "external_references",
+          "range": "MIMExternalReference",
+          "required": false,
+          "multivalued": true,
+          "inlined": true,
+          "declared_in": "MIMSample",
+          "is_enum": false
+        },
+        {
           "path": "MIMSample.id",
           "name": "id",
           "range": "uriorcurie",
@@ -5856,6 +6100,16 @@
           "is_enum": false
         },
         {
+          "path": "MIMSample.seek_id",
+          "name": "seek_id",
+          "range": "uri",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMSample",
+          "is_enum": false
+        },
+        {
           "path": "MIMSample.strain",
           "name": "strain",
           "range": "MIMStrain",
@@ -5888,6 +6142,7 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
+        "MIMCommentedMixin",
         "MIMUnitMixin"
       ],
       "fields": [
@@ -5898,6 +6153,16 @@
           "required": false,
           "multivalued": false,
           "inlined": true,
+          "declared_in": "MIMSampleCharacteristicDefinition",
+          "is_enum": false
+        },
+        {
+          "path": "MIMSampleCharacteristicDefinition.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
           "declared_in": "MIMSampleCharacteristicDefinition",
           "is_enum": false
         },
@@ -6020,10 +6285,10 @@
         {
           "path": "MIMScreen.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMScreen",
           "is_enum": false
         },
@@ -6128,16 +6393,6 @@
           "is_enum": false
         },
         {
-          "path": "MIMScreen.omero_screen_url",
-          "name": "omero_screen_url",
-          "range": "uri",
-          "required": false,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMScreen",
-          "is_enum": false
-        },
-        {
           "path": "MIMScreen.plates",
           "name": "plates",
           "range": "MIMPlate",
@@ -6231,7 +6486,7 @@
     },
     {
       "class": "MIMScreenTreatment",
-      "description": "Perturbation treatment applied to wells, extending foundation MIMTreatment (inheriting treatment_type, dose [MIMValue], duration [MIMValue], protocol, input_materials, and output_data). Declared once in the package's screen_treatments registry and referenced by id from each well it was applied to.",
+      "description": "Perturbation treatment applied to wells, extending foundation MIMTreatment (inheriting treatment_type, dose [MIMQuantityValue], duration [MIMQuantityValue], protocol, input_materials, and output_data). Declared once in the package's screen_treatments registry and referenced by id from each well it was applied to.",
       "module": "reagent",
       "profile": "bioimaging/hcs",
       "abstract": false,
@@ -6244,6 +6499,16 @@
           "range": "MIMAssay",
           "required": false,
           "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMScreenTreatment",
+          "is_enum": false
+        },
+        {
+          "path": "MIMScreenTreatment.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
           "inlined": false,
           "declared_in": "MIMScreenTreatment",
           "is_enum": false
@@ -6271,7 +6536,7 @@
         {
           "path": "MIMScreenTreatment.dose",
           "name": "dose",
-          "range": "MIMValue",
+          "range": "MIMQuantityValue",
           "required": false,
           "multivalued": false,
           "inlined": true,
@@ -6281,7 +6546,7 @@
         {
           "path": "MIMScreenTreatment.duration",
           "name": "duration",
-          "range": "MIMValue",
+          "range": "MIMQuantityValue",
           "required": false,
           "multivalued": false,
           "inlined": true,
@@ -6570,28 +6835,16 @@
     },
     {
       "class": "MIMScreeningReagent",
-      "description": "HCS perturbation reagent (small molecule compound, siRNA, shRNA, gRNA/CRISPR) extending foundation MIMReagentComponent (inheriting id, title, description, version, comments, catalog_number, supplier, and lot_number).",
+      "description": "HCS perturbation reagent (small molecule compound, siRNA, shRNA, gRNA/CRISPR) extending foundation MIMReagentComponent (inheriting id, title, description, version, comments, external_references, catalog_number, lot_number, and manufacturer).",
       "module": "reagent",
       "profile": "bioimaging/hcs",
       "abstract": false,
       "is_a": "MIMReagentComponent",
-      "mixins": [
-        "MIMExternalReferencesMixin"
-      ],
+      "mixins": [],
       "fields": [
         {
           "path": "MIMScreeningReagent.analysis_annotation_build",
           "name": "analysis_annotation_build",
-          "range": "string",
-          "required": false,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMScreeningReagent",
-          "is_enum": false
-        },
-        {
-          "path": "MIMScreeningReagent.antisense_sequence",
-          "name": "antisense_sequence",
           "range": "string",
           "required": false,
           "multivalued": false,
@@ -6623,7 +6876,7 @@
           "path": "MIMScreeningReagent.component_type",
           "name": "component_type",
           "range": "string",
-          "required": true,
+          "required": false,
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMScreeningReagent",
@@ -6640,12 +6893,12 @@
           "is_enum": false
         },
         {
-          "path": "MIMScreeningReagent.duplex_identifiers",
-          "name": "duplex_identifiers",
-          "range": "string",
+          "path": "MIMScreeningReagent.duplexes",
+          "name": "duplexes",
+          "range": "MIMSiRNADuplex",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMScreeningReagent",
           "is_enum": false
         },
@@ -6672,6 +6925,16 @@
         {
           "path": "MIMScreeningReagent.lot_number",
           "name": "lot_number",
+          "range": "string",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMScreeningReagent",
+          "is_enum": false
+        },
+        {
+          "path": "MIMScreeningReagent.manufacturer",
+          "name": "manufacturer",
           "range": "string",
           "required": false,
           "multivalued": false,
@@ -6720,28 +6983,8 @@
           "is_enum": false
         },
         {
-          "path": "MIMScreeningReagent.sense_sequence",
-          "name": "sense_sequence",
-          "range": "string",
-          "required": false,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMScreeningReagent",
-          "is_enum": false
-        },
-        {
           "path": "MIMScreeningReagent.sirna_pool_type",
           "name": "sirna_pool_type",
-          "range": "string",
-          "required": false,
-          "multivalued": false,
-          "inlined": false,
-          "declared_in": "MIMScreeningReagent",
-          "is_enum": false
-        },
-        {
-          "path": "MIMScreeningReagent.supplier",
-          "name": "supplier",
           "range": "string",
           "required": false,
           "multivalued": false,
@@ -6818,6 +7061,59 @@
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMSeekIDMixin",
+          "is_enum": false
+        }
+      ]
+    },
+    {
+      "class": "MIMSiRNADuplex",
+      "description": "One siRNA duplex of a screening reagent, with its catalog number and its two strands. A pooled reagent (for example a SMARTpool) has several duplexes, a single siRNA one.",
+      "module": "reagent",
+      "profile": "bioimaging/hcs",
+      "abstract": false,
+      "is_a": null,
+      "mixins": [
+        "MIMCatalogItemMixin"
+      ],
+      "fields": [
+        {
+          "path": "MIMSiRNADuplex.antisense_sequence",
+          "name": "antisense_sequence",
+          "range": "string",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMSiRNADuplex",
+          "is_enum": false
+        },
+        {
+          "path": "MIMSiRNADuplex.catalog_number",
+          "name": "catalog_number",
+          "range": "string",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMSiRNADuplex",
+          "is_enum": false
+        },
+        {
+          "path": "MIMSiRNADuplex.lot_number",
+          "name": "lot_number",
+          "range": "string",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMSiRNADuplex",
+          "is_enum": false
+        },
+        {
+          "path": "MIMSiRNADuplex.sense_sequence",
+          "name": "sense_sequence",
+          "range": "string",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
+          "declared_in": "MIMSiRNADuplex",
           "is_enum": false
         }
       ]
@@ -6903,16 +7199,6 @@
           "is_enum": false
         },
         {
-          "path": "MIMSoftwareAgent.roles",
-          "name": "roles",
-          "range": "MIMOntologyTerm",
-          "required": false,
-          "multivalued": true,
-          "inlined": true,
-          "declared_in": "MIMSoftwareAgent",
-          "is_enum": false
-        },
-        {
           "path": "MIMSoftwareAgent.title",
           "name": "title",
           "range": "string",
@@ -6947,7 +7233,7 @@
           "path": "MIMSoftwareComponent.component_type",
           "name": "component_type",
           "range": "string",
-          "required": true,
+          "required": false,
           "multivalued": false,
           "inlined": false,
           "declared_in": "MIMSoftwareComponent",
@@ -6966,10 +7252,20 @@
         {
           "path": "MIMSoftwareComponent.developer",
           "name": "developer",
-          "range": "string",
+          "range": "MIMAgent",
           "required": false,
           "multivalued": false,
           "inlined": false,
+          "declared_in": "MIMSoftwareComponent",
+          "is_enum": false
+        },
+        {
+          "path": "MIMSoftwareComponent.external_references",
+          "name": "external_references",
+          "range": "MIMExternalReference",
+          "required": false,
+          "multivalued": true,
+          "inlined": true,
           "declared_in": "MIMSoftwareComponent",
           "is_enum": false
         },
@@ -7026,7 +7322,8 @@
         "MIMIdentifiedMixin",
         "MIMNamedMixin",
         "MIMDescribedMixin",
-        "MIMCommentedMixin"
+        "MIMCommentedMixin",
+        "MIMSeekIDMixin"
       ],
       "fields": [
         {
@@ -7076,6 +7373,16 @@
           "required": false,
           "multivalued": false,
           "inlined": true,
+          "declared_in": "MIMStrain",
+          "is_enum": false
+        },
+        {
+          "path": "MIMStrain.seek_id",
+          "name": "seek_id",
+          "range": "uri",
+          "required": false,
+          "multivalued": false,
+          "inlined": false,
           "declared_in": "MIMStrain",
           "is_enum": false
         },
@@ -7136,10 +7443,10 @@
         {
           "path": "MIMStudy.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMStudy",
           "is_enum": false
         },
@@ -7344,10 +7651,10 @@
         {
           "path": "MIMStudyDesign.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMStudyDesign",
           "is_enum": false
         },
@@ -7474,6 +7781,16 @@
           "is_enum": false
         },
         {
+          "path": "MIMTreatment.comments",
+          "name": "comments",
+          "range": "string",
+          "required": false,
+          "multivalued": true,
+          "inlined": false,
+          "declared_in": "MIMTreatment",
+          "is_enum": false
+        },
+        {
           "path": "MIMTreatment.created_on",
           "name": "created_on",
           "range": "datetime",
@@ -7496,7 +7813,7 @@
         {
           "path": "MIMTreatment.dose",
           "name": "dose",
-          "range": "MIMValue",
+          "range": "MIMQuantityValue",
           "required": false,
           "multivalued": false,
           "inlined": true,
@@ -7506,7 +7823,7 @@
         {
           "path": "MIMTreatment.duration",
           "name": "duration",
-          "range": "MIMValue",
+          "range": "MIMQuantityValue",
           "required": false,
           "multivalued": false,
           "inlined": true,
@@ -7960,10 +8277,10 @@
         {
           "path": "MIMWorkflow.contributors",
           "name": "contributors",
-          "range": "MIMAgent",
+          "range": "MIMContribution",
           "required": false,
           "multivalued": true,
-          "inlined": false,
+          "inlined": true,
           "declared_in": "MIMWorkflow",
           "is_enum": false
         },

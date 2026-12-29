@@ -41,6 +41,7 @@ classes:
     - MIMIdentifiedMixin
     - MIMNamedMixin
     - MIMDescribedMixin
+    - MIMCommentedMixin
     - MIMProvenanceMixin
     broad_mappings:
       - jerm:Experimental_factors

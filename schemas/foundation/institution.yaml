@@ -38,6 +38,8 @@ classes:
       Persons name it in affiliations, departments and groups in part_of, and funding records as funder. A package
       declares it in its institutions registry.
     is_a: MIMAgent
+    mixins:
+      - MIMSeekIDMixin
     instantiates:
       - mim:AlignmentMetadata
     annotations:

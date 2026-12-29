@@ -42,6 +42,8 @@ classes:
       aligned_standards: JERM
     broad_mappings:
       - prov:Person
+    mixins:
+      - MIMSeekIDMixin
     slot_usage:
       agent_type:
         equals_string: MIMPerson

@@ -27,8 +27,8 @@
 # - MIHCSME has no field for the plate format: 384, given with --plate-format.
 # - Channel Transmission id is NA in the source: no channel is a transmission channel.
 # - The source states no treatment type, reagent modality or data-owner role, so none is written.
-# - 'Assay data URL' is the OMERO screen (omero_screen_url, image data location). 'Assay External URL' is NA
-#   in the source, so the screen has no external_references.
+# - 'Assay data URL' is the OMERO screen, the image data's location. 'Assay External URL' is NA in the
+#   source, so the screen has no external_references.
 #
 id: https://example.org/package/20230120-v3h-lei-mihcsme-imv01smv03amv01
 title: MIM HCS metadata package
@@ -46,7 +46,7 @@ project:
   institutions:
   - https://example.org/institution/lacdr
   members:
-  - https://example.org/agent/vlasveldmp
+  - agent: https://example.org/agent/vlasveldmp
   investigations:
   - id: https://example.org/investigation/imv01
     internal_id: iMV01
@@ -54,7 +54,7 @@ project:
     description: Development of High-throughput screening pipeline for Drug Safety Assessment
     contact_person: https://example.org/agent/vlasveldmp
     contributors:
-    - https://example.org/agent/vlasveldmp
+    - agent: https://example.org/agent/vlasveldmp
     studies:
     - id: https://example.org/study/smv03
       internal_id: sMV03
@@ -86,7 +86,6 @@ project:
         declared_number_of_biological_replicates: 3
         declared_number_of_plates: 24
         sites_per_well: 2
-        omero_screen_url: https://omeroweb.services.universiteitleiden.nl/webclient/?show=screen-1460
         comments:
         - 'Assay External URL is NA in the source workbook: the screen has no external reference.'
         library: https://example.org/library/amv01
@@ -271,10 +270,6 @@ samples:
     assigned_value:
       value_type: MIMTextValue
       text_value: N2 tank 4th flour
-  - definition: https://example.org/chardef/number-of-cell-lines-used
-    assigned_value:
-      value_type: MIMTextValue
-      text_value: '1'
 sample_characteristic_definitions:
 - id: https://example.org/chardef/clone-number
   title: clone number
@@ -282,8 +277,6 @@ sample_characteristic_definitions:
   title: passage number
 - id: https://example.org/chardef/storage-location
   title: storage location
-- id: https://example.org/chardef/number-of-cell-lines-used
-  title: number of cell lines used
 organisms:
 - id: https://example.org/organism/ncbitaxon-9606
   title: Homo sapiens
@@ -315,9 +308,6 @@ imaging_instruments:
 - id: https://example.org/instrument/nikon-3
   component_type: MIMImagingInstrument
   title: Nikon 3
-  microscope_type:
-    curie: FBbi:00000251
-    label: confocal microscopy
 image_data_files:
 - id: https://example.org/imagedata/amv01
   asset_type: MIMImageData
@@ -338,7 +328,6 @@ image_data_files:
       curie: FBbi:00000052
       label: Hoechst 33342
     visualized_entity: DNA
-    channel_label: Nuclei
     title: Nuclei
   - id: https://example.org/channel/amv01/ch-2
     channel_index: 2
@@ -347,7 +336,6 @@ image_data_files:
       curie: FBbi:00000405
       label: fluorescent protein tag
     visualized_entity: DDIT3
-    channel_label: CHOP-GFP
     title: CHOP-GFP
   - id: https://example.org/channel/amv01/ch-3
     channel_index: 3
@@ -356,7 +344,6 @@ image_data_files:
       curie: FBbi:00000047
       label: propidium iodide
     visualized_entity: DNA
-    channel_label: PI
     title: PI
   comments:
   - Source workbook reports Image number of channels = 2; Size C is 3, the channels it describes (Channel 1, 2 and 3).
@@ -463,7 +450,4 @@ screen_treatments:
       label: hour
 profile_specific_metadata:
 - id: https://example.org/profile-metadata/20230120-v3h-lei-mihcsme-imv01smv03amv01
-  profile_uri: https://w3id.org/mim/profiles/bioimaging/hcs
-  profile_version: 0.1.0
-  mim_schema_version: 0.1.0
   conforms_to: https://w3id.org/mim/schemas/0.1.0/profiles/bioimaging/hcs

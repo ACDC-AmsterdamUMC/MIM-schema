@@ -18,6 +18,7 @@ imports:
 - publication
 - funding
 - agent
+- person
 default_prefix: mim
 default_range: string
 
@@ -65,6 +66,6 @@ classes:
           - jerm:hasPart
       contact_person:
         description: Primary contact person for this investigation.
-        range: MIMAgent
+        range: MIMPerson
         slot_uri: mim:hasContactPerson
         inlined: false

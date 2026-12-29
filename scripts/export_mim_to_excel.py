@@ -45,6 +45,18 @@ def ids(values) -> str:
     return "; ".join(str(v) for v in values)
 
 
+def contributions(values) -> str:
+    """Contributions (an agent with its roles) as text: each agent, with its roles in parentheses."""
+    parts = []
+    for value in values or []:
+        if not isinstance(value, dict):
+            parts.append(str(value))
+            continue
+        roles = ", ".join(f"{term_id(r)}:{label(r)}" for r in value.get("roles") or [])
+        parts.append(f"{value.get('agent', '')} ({roles})" if roles else str(value.get("agent", "")))
+    return "; ".join(parts)
+
+
 def resolve_definition(characteristic: dict, definitions_by_id: dict) -> dict:
     """Return the characteristic definition record for a characteristic value.
 
@@ -139,8 +151,7 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
         ["Description", data.get("description", "")],
         ["Package version", data.get("version", "")],
         ["Comments", ids(data.get("comments", []))],
-        ["MIM schema version", profile_metadata[0].get("mim_schema_version", "") if profile_metadata else ""],
-        ["Profile version", profile_metadata[0].get("profile_version", "") if profile_metadata else ""],
+        ["Conforms to", profile_metadata[0].get("conforms_to", "") if profile_metadata else ""],
         ["Investigations", len(investigations)],
         ["Studies", len(studies)],
         ["Screens", len(screens)],
@@ -189,7 +200,7 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
                 project.get("title", ""),
                 project.get("description", ""),
                 ids(project.get("institutions", [])),
-                ids(project.get("members", [])),
+                contributions(project.get("members", [])),
                 len(investigations),
             ]
         ],
@@ -207,7 +218,7 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
                 investigation.get("description", ""),
                 project.get("id", ""),
                 investigation.get("contact_person", ""),
-                ids(investigation.get("contributors", [])),
+                contributions(investigation.get("contributors", [])),
                 len(investigation.get("studies", []) or []),
             ]
             for investigation in investigations
@@ -245,7 +256,7 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
             "id", "study_reference", "assay_category", "internal_id", "title", "description",
             "assay_type_curie", "assay_type_label", "technology_type_curie", "technology_type_label",
             "declared_number_of_biological_replicates", "declared_number_of_plates",
-            "sites_per_well", "omero_screen_url", "library", "samples", "processes",
+            "sites_per_well", "library", "samples", "processes",
             "external_references", "plate_count",
         ],
         [
@@ -263,7 +274,6 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
                 screen.get("declared_number_of_biological_replicates", ""),
                 screen.get("declared_number_of_plates", ""),
                 screen.get("sites_per_well", ""),
-                screen.get("omero_screen_url", ""),
                 screen.get("library", ""),
                 ids(screen.get("samples", [])),
                 ids([p.get("id", "") for p in (screen.get("processes", []) or [])]),
@@ -297,7 +307,7 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
     add_sheet(
         workbook,
         "MIM_Agents",
-        ["id", "agent_type", "title", "first_name", "middle_name", "last_name", "email", "orcid", "affiliations", "roles"],
+        ["id", "agent_type", "title", "first_name", "middle_name", "last_name", "email", "orcid", "affiliations"],
         [
             [
                 agent.get("id", ""),
@@ -309,7 +319,6 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
                 agent.get("email", ""),
                 agent.get("orcid", ""),
                 ids(agent.get("affiliations", [])),
-                ids([f"{term_id(r)}:{label(r)}" if term_id(r) or label(r) else "" for r in (agent.get("roles", []) or [])]),
             ]
             for agent in agents
         ],
@@ -511,8 +520,7 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
         "MIM_Channels",
         [
             "image_data_id", "id", "channel_index", "is_transmission_channel",
-            "visualization_method_curie", "visualization_method_label", "visualized_entity",
-            "channel_label", "title",
+            "visualization_method_curie", "visualization_method_label", "visualized_entity", "title",
         ],
         [
             [
@@ -523,7 +531,6 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
                 term_id(channel.get("visualization_method")),
                 label(channel.get("visualization_method")),
                 channel.get("visualized_entity", ""),
-                channel.get("channel_label", ""),
                 channel.get("title", ""),
             ]
             for image_data, channel in channels
@@ -534,14 +541,12 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
     add_sheet(
         workbook,
         "MIM_ImagingInstruments",
-        ["id", "component_type", "title", "microscope_type_curie", "microscope_type_label", "manufacturer", "model_number"],
+        ["id", "component_type", "title", "manufacturer", "model_number"],
         [
             [
                 instrument.get("id", ""),
                 instrument.get("component_type", ""),
                 instrument.get("title", ""),
-                term_id(instrument.get("microscope_type")),
-                label(instrument.get("microscope_type")),
                 instrument.get("manufacturer", ""),
                 instrument.get("model_number", ""),
             ]
@@ -660,13 +665,10 @@ def export_mim_to_excel(input_path: Path, output_path: Path) -> None:
     add_sheet(
         workbook,
         "MIM_ProfileMetadata",
-        ["id", "profile_uri", "profile_version", "mim_schema_version", "conforms_to"],
+        ["id", "conforms_to"],
         [
             [
                 item.get("id", ""),
-                item.get("profile_uri", ""),
-                item.get("profile_version", ""),
-                item.get("mim_schema_version", ""),
                 item.get("conforms_to", ""),
             ]
             for item in profile_metadata

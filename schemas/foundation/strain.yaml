@@ -42,6 +42,7 @@ classes:
       - MIMNamedMixin
       - MIMDescribedMixin
       - MIMCommentedMixin
+      - MIMSeekIDMixin
     extra_slots:
       allowed: true
     attributes:

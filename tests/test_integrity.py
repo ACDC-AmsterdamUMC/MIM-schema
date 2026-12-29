@@ -10,7 +10,7 @@ from helpers import AGENT, codes, hcs_package, package, project_with_assays
 
 def test_valid_package_has_no_issues(checker, validate):
     pkg = package(agents=[AGENT])
-    pkg["project"]["members"] = ["ex:alice"]
+    pkg["project"]["members"] = [{"agent": "ex:alice"}]
     assert validate(pkg) == []
     assert checker.check(pkg, "MIMPackage") == []
 
@@ -62,16 +62,16 @@ def test_identical_repeat_as_two_different_classes_is_still_reported(checker):
 
 def test_dangling_reference_is_an_error(checker, validate):
     pkg = package()
-    pkg["project"]["members"] = ["ex:nobody"]
+    pkg["project"]["members"] = [{"agent": "ex:nobody"}]
     assert validate(pkg) == []  # JSON Schema cannot see this
     issues = checker.check(pkg, "MIMPackage")
     assert codes(issues) == ["DANGLING_REFERENCE"]
-    assert issues[0].path == "/project/members/0"
+    assert issues[0].path == "/project/members/0/agent"
 
 
 def test_reference_to_an_object_of_the_wrong_class_is_an_error(checker):
     pkg = package(samples=[{"id": "ex:sample"}])
-    pkg["project"]["members"] = ["ex:sample"]
+    pkg["project"]["members"] = [{"agent": "ex:sample"}]
     assert codes(checker.check(pkg, "MIMPackage")) == ["REFERENCE_TYPE"]
 
 
@@ -189,7 +189,8 @@ def test_institution_is_an_agent_that_persons_departments_and_projects_reference
     department = {"id": "ex:department", "agent_type": "MIMDepartment", "part_of": ["ex:institute"]}
     pkg = package(agents=[{**AGENT, "affiliations": ["ex:institute"]}, department], institutions=[INSTITUTION])
     pkg["project"]["institutions"] = ["ex:institute"]
-    pkg["project"]["members"] = ["ex:alice", "ex:institute"]  # an institution can be credited like a person
+    # an institution can be credited like a person
+    pkg["project"]["members"] = [{"agent": "ex:alice"}, {"agent": "ex:institute"}]
     assert validate(pkg) == []
     assert checker.check(pkg, "MIMPackage", strict=True) == []
 
@@ -276,5 +277,43 @@ def test_embedded_characteristic_definition_is_rejected_by_the_schema(validate):
     assert validate(pkg) != []
 
 
-def test_agent_roles_are_optional(validate):
-    assert validate(package(agents=[{"id": "ex:pipeline", "agent_type": "MIMSoftwareAgent"}])) == []
+def test_a_contribution_needs_no_roles(validate):
+    pkg = package(agents=[{"id": "ex:pipeline", "agent_type": "MIMSoftwareAgent"}])
+    pkg["contributors"] = [{"agent": "ex:pipeline"}]
+    assert validate(pkg) == []
+
+
+def _imaged_package() -> dict:
+    """An HCS package whose well, acquisition and image data name one another consistently."""
+    pkg = hcs_package({"image_acquisition": "ex:acq", "image_files": ["ex:image"], "sample_reference": "ex:s1"})
+    screen = _screen(pkg)
+    screen["samples"] = ["ex:s1"]
+    screen["processes"] = [{"id": "ex:acq", "process_type": "MIMImageAcquisition", "assay_reference": "ex:screen",
+                            "output_data": ["ex:image"]}]
+    pkg["samples"] = [{"id": "ex:s1"}, {"id": "ex:s2"}]
+    pkg["image_data_files"] = [{"id": "ex:image", "asset_type": "MIMImageData", "acquisition": "ex:acq"}]
+    return pkg
+
+
+def test_links_stored_in_both_directions_that_agree_are_accepted(checker, validate):
+    pkg = _imaged_package()
+    assert validate(pkg, "MIMHCSPackage") == []
+    assert checker.check(pkg, "MIMHCSPackage", strict=True) == []
+
+
+def test_links_stored_in_both_directions_must_agree(checker):
+    pkg = _imaged_package()
+    _screen(pkg)["processes"].append({"id": "ex:acq2", "process_type": "MIMImageAcquisition",
+                                      "assay_reference": "ex:screen", "output_data": ["ex:other"]})
+    pkg["image_data_files"].append({"id": "ex:other", "asset_type": "MIMImageData", "acquisition": "ex:acq2"})
+    pkg["image_data_files"][0]["acquisition"] = "ex:acq2"
+    well = _screen(pkg)["plates"][0]["wells"][0]
+    well["sample_reference"] = "ex:s2"
+    issues = checker.check(pkg, "MIMHCSPackage")
+    screen_path = "/project/investigations/0/studies/0/assays/0"
+    assert sorted((i.code, i.path) for i in issues) == [
+        ("LINK_MISMATCH", "/image_data_files/0/acquisition"),
+        ("LINK_MISMATCH", f"{screen_path}/plates/0/wells/0/image_files/0"),
+        ("LINK_MISMATCH", f"{screen_path}/plates/0/wells/0/sample_reference"),
+        ("LINK_MISMATCH", f"{screen_path}/processes/0/output_data/0"),
+    ]

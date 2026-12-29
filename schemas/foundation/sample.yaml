@@ -17,6 +17,7 @@ imports:
 - material
 - organism
 - strain
+- external_reference
 - sample_characteristic_value
 default_prefix: mim
 default_range: string
@@ -42,7 +43,8 @@ classes:
       aligned_standards: JERM
     is_a: MIMMaterial
     mixins:
-      - MIMCommentedMixin
+      - MIMSeekIDMixin
+      - MIMExternalReferencesMixin
     extra_slots:
       allowed: true
     attributes:

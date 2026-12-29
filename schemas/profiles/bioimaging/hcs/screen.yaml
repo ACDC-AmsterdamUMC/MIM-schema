@@ -110,10 +110,6 @@ classes:
         range: integer
         slot_uri: mim:hasDeclaredNumberOfPlates
         minimum_value: 1
-      omero_screen_url:
-        description: Direct OMERO or IDR webclient URI for the screen (e.g., show=screen-1460).
-        range: uri
-        slot_uri: mim:hasOmeroScreenUrl
       library:
         description: Reference to reusable screening-library metadata.
         range: MIMScreeningLibrary

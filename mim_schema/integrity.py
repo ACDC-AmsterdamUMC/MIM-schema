@@ -20,6 +20,11 @@ Errors
                              ``MIMScreenTreatment`` outside ``screen_treatments`` (for example in a screen's
                              ``processes``)
     WELL_COORDINATES         ``well_address`` disagrees with ``row_coordinate``/``column_coordinate``
+    LINK_MISMATCH            a link stored in both directions disagrees: an acquisition lists an image data
+                             file in ``output_data`` that names another ``acquisition``, or an image data file
+                             names an acquisition whose ``output_data`` leaves it out; a well's image file names
+                             an acquisition other than the well's ``image_acquisition``; a well's
+                             ``sample_reference`` is not among the ``samples`` of its assay
 
 Warnings
     DUPLICATE_ID_IDENTICAL   one identifier is declared twice with identical content. Not reported when
@@ -96,6 +101,8 @@ class _State:
     declarations: dict[str, list[tuple[str, str, dict]]] = field(default_factory=dict)
     references: list[_Reference] = field(default_factory=list)
     issues: list[IntegrityIssue] = field(default_factory=list)
+    # (well, path, identified ancestors) of every well, for the checks of links stored in both directions
+    wells: list[tuple[dict, str, tuple[tuple[str, str], ...]]] = field(default_factory=list)
 
 
 class IntegrityChecker:
@@ -191,6 +198,7 @@ class IntegrityChecker:
         issues.extend(self._check_references(state))
         issues.extend(self._check_referenced_processes(state))
         issues.extend(self._check_registry_placement(state, target_class))
+        issues.extend(self._check_links(state))
         if strict:
             issues = [replace(issue, level=ERROR) for issue in issues]
         return issues
@@ -207,6 +215,7 @@ class IntegrityChecker:
 
         if "MIMWell" in self._classes and class_name in self.descendants("MIMWell"):
             state.issues.extend(_check_well_coordinates(obj, path))
+            state.wells.append((obj, path, ancestors))
 
         slots = self.slots(class_name)
         for key, value in obj.items():
@@ -371,6 +380,77 @@ class IntegrityChecker:
                             f"in {registry}, and {referrers} reference it by id.",
                         ))
         return issues
+
+
+    def _check_links(self, state: _State) -> list[IntegrityIssue]:
+        """Links that are stored in both directions must agree where both are given.
+
+        An acquisition's ``output_data`` and the ``acquisition`` of each image data file; a well's
+        ``image_acquisition`` and the ``acquisition`` of each of its ``image_files``; a well's
+        ``sample_reference`` and the ``samples`` of the assay it is in. A side that is left out is not checked.
+        """
+        names = ("MIMProcess", "MIMDataFile", "MIMImageData", "MIMAssay")
+        if any(name not in self._classes for name in names):
+            return []
+        processes, data_files, images, assays = (self.descendants(name) for name in names)
+
+        def declared(identifier: str | None, classes: frozenset[str]) -> dict | None:
+            return next((obj for cls, _, obj in state.declarations.get(identifier or "", []) if cls in classes), None)
+
+        issues = []
+        for identifier, records in state.declarations.items():
+            for class_name, path, obj in records:
+                if class_name in processes:
+                    for index, data_id in enumerate(_ids(obj.get("output_data"))):
+                        acquisition = _id((declared(data_id, images) or {}).get("acquisition"))
+                        if acquisition and acquisition != identifier:
+                            issues.append(IntegrityIssue(
+                                ERROR, "LINK_MISMATCH", f"{path}/output_data/{index}",
+                                f"{class_name} '{identifier}' lists '{data_id}' in output_data, but that image data "
+                                f"names '{acquisition}' as its acquisition.",
+                            ))
+                elif class_name in images:
+                    acquisition = _id(obj.get("acquisition"))
+                    outputs = _ids((declared(acquisition, processes) or {}).get("output_data"))
+                    if outputs and identifier not in outputs:
+                        issues.append(IntegrityIssue(
+                            ERROR, "LINK_MISMATCH", f"{path}/acquisition",
+                            f"{class_name} '{identifier}' names '{acquisition}' as its acquisition, but the "
+                            "acquisition's output_data does not list it.",
+                        ))
+        for well, path, ancestors in state.wells:
+            acquisition = _id(well.get("image_acquisition"))
+            if acquisition:
+                for index, file_id in enumerate(_ids(well.get("image_files"))):
+                    file_acquisition = _id((declared(file_id, data_files) or {}).get("acquisition"))
+                    if file_acquisition and file_acquisition != acquisition:
+                        issues.append(IntegrityIssue(
+                            ERROR, "LINK_MISMATCH", f"{path}/image_files/{index}",
+                            f"The well's image_acquisition is '{acquisition}', but its image file '{file_id}' "
+                            f"names '{file_acquisition}' as its acquisition.",
+                        ))
+            sample = _id(well.get("sample_reference"))
+            assay_id = next((pid for pcls, pid in reversed(ancestors) if pcls in assays), None)
+            samples = _ids((declared(assay_id, assays) or {}).get("samples"))
+            if sample and samples and sample not in samples:
+                issues.append(IntegrityIssue(
+                    ERROR, "LINK_MISMATCH", f"{path}/sample_reference",
+                    f"The well's sample '{sample}' is not among the samples of its assay '{assay_id}'.",
+                ))
+        return issues
+
+
+def _id(value: Any) -> str | None:
+    """The identifier of a reference: the string itself, or the id of an inlined record."""
+    if isinstance(value, dict):
+        value = value.get("id")
+    return value if isinstance(value, str) and value else None
+
+
+def _ids(value: Any) -> list[str]:
+    """The identifiers of a reference or a list of references."""
+    items = value if isinstance(value, list) else [value]
+    return [identifier for identifier in (_id(item) for item in items) if identifier]
 
 
 def _annotation_value(annotations: Any, tag: str) -> Any:

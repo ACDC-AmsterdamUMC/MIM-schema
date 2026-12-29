@@ -617,7 +617,6 @@ def main(argv: list[str] | None = None) -> int:
         ("clone number", assay.get("Cell lines clone number", "")),
         ("passage number", assay.get("Cell lines Passage number", "")),
         ("storage location", assay.get("Cell lines storage location", "")),
-        ("number of cell lines used", study.get("Number of cell lines used", "")),
     ]:
         if value:
             definition_id = f"{ns}chardef/{slug(label)}"
@@ -669,13 +668,12 @@ def main(argv: list[str] | None = None) -> int:
     if library["library_type"] is None:
         del library["library_type"]
 
-    # Imaging instrument, acquisition, image data
+    # Imaging instrument (when the workbook names the microscope), acquisition, image data
     instrument = {
         "id": instrument_id,
         "component_type": "MIMImagingInstrument",
         "title": assay.get("Microscope id", ""),
-        "microscope_type": technology_type,
-    }
+    } if assay.get("Microscope id") else None
     acquisition = {
         "id": acquisition_id,
         "process_type": "MIMImageAcquisition",
@@ -683,7 +681,7 @@ def main(argv: list[str] | None = None) -> int:
         "assay_reference": screen_id,
         "protocol": protocol_ids.get("imaging"),
         "imaging_method": technology_type,
-        "instrument": instrument_id,
+        "instrument": instrument_id if instrument else None,
         "input_materials": list(sample_ids.values()) or None,
         "output_data": [imagedata_id],
     }
@@ -711,8 +709,7 @@ def main(argv: list[str] | None = None) -> int:
                                                    assay.cell(f"Channel {index} visualization method"),
                                                    fbbi_visualization),
                 "visualized_entity": entity,
-                "channel_label": label,
-                "title": label or entity or method,
+                "title": label,
             }
         )
     if transmission_id and not any(channel["is_transmission_channel"] for channel in channels):
@@ -895,7 +892,6 @@ def main(argv: list[str] | None = None) -> int:
         "declared_number_of_biological_replicates": integer(assay, "Assay number of biological replicates"),
         "declared_number_of_plates": integer(assay, "Number of plates"),
         "sites_per_well": integer(assay, "Image sites per well"),
-        "omero_screen_url": assay.get("Assay data URL", ""),
         **({"external_references": external_references} if external_references else {}),
         **({"comments": ["Assay External URL is NA in the source workbook: the screen has no external reference."]}
            if external_url.upper() == "NA" else {}),
@@ -920,7 +916,7 @@ def main(argv: list[str] | None = None) -> int:
         "title": investigation.get("Investigation Title", ""),
         "description": investigation.get("Investigation description", ""),
         "contact_person": agent_id,
-        "contributors": [agent_id, *(person["id"] for person in collaborators)],
+        "contributors": [{"agent": agent_id}, *({"agent": person["id"]} for person in collaborators)],
         "studies": [study_record],
     }
     project = {
@@ -928,16 +924,13 @@ def main(argv: list[str] | None = None) -> int:
         "title": investigation.get("Project ID", ""),
         "description": investigation.get("Investigation description", ""),
         "institutions": [institution_id],
-        "members": [agent_id],
+        "members": [{"agent": agent_id}],
         "investigations": [investigation_record],
     }
 
     schema_version, hcs_uri = schema_release()
     profile_metadata = {
         "id": f"{ns}profile-metadata/{package_key}",
-        "profile_uri": "https://w3id.org/mim/profiles/bioimaging/hcs",
-        "profile_version": schema_version,
-        "mim_schema_version": schema_version,
         "conforms_to": hcs_uri,
     }
 
@@ -967,7 +960,7 @@ def main(argv: list[str] | None = None) -> int:
         "sample_characteristic_definitions": characteristic_definitions,
         "organisms": [organism],
         "data_files": [library_file, *sop_files.values()],
-        "imaging_instruments": [instrument],
+        "imaging_instruments": [instrument] if instrument else None,
         "image_data_files": [image_data],
         "screening_libraries": [library],
         "screening_reagents": reagents,
@@ -1060,7 +1053,7 @@ def main(argv: list[str] | None = None) -> int:
         else "Channel Transmission id is NA in the source: no channel is a transmission channel." if transmission_stated
         else "Channel Transmission id is empty in the source, so is_transmission_channel is not written.",
         "The source states no treatment type, reagent modality or data-owner role, so none is written.",
-        "'Assay data URL' is the OMERO screen (omero_screen_url, image data location). "
+        "'Assay data URL' is the OMERO screen, the image data's location. "
         + ("'Assay External URL' is NA in the source, so the screen has no external_references."
            if external_url.upper() == "NA" else "'Assay External URL' is the screen's external reference."
            if external_url else "'Assay External URL' is empty in the source."),

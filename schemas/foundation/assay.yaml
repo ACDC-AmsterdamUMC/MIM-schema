@@ -75,7 +75,9 @@ classes:
         annotations:
           jerm_range: jerm:Assay_type
       technology_type:
-        description: ontology term describing the technology type used in the assay.
+        description: Ontology term for the technology the assay uses (for an imaging assay an FBbi imaging method,
+          for example confocal microscopy). It classifies the assay as a whole; the method of each image
+          acquisition is that acquisition's imaging_method.
         range: MIMOntologyTerm
         slot_uri: mim:hasTechnologyType
         inlined: true

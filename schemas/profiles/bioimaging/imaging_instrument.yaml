@@ -34,7 +34,7 @@ classes:
   MIMImagingInstrument:
     class_uri: mim:ImagingInstrument
     description: Microscope system and optical hardware extending foundation MIMHardwareComponent (inheriting id,
-      title, description, version, comments, manufacturer, and model_number).
+      title, description, version, comments, external_references, manufacturer, and model_number).
     instantiates:
       - mim:AlignmentMetadata
     annotations:
@@ -47,12 +47,6 @@ classes:
     extra_slots:
       allowed: true
     attributes:
-      microscope_type:
-        description: Ontology term (e.g., FBbi) describing the microscope modality (e.g., confocal microscope, widefield
-          microscope).
-        range: MIMOntologyTerm
-        slot_uri: mim:hasMicroscopeType
-        inlined: true
       micrometa_reference:
         description: Resolvable reference to a Micro-Meta App hardware configuration file or instrument record.
         range: MIMExternalReference
